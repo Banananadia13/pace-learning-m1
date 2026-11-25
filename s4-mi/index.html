@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body style="margin:0">
+<title>PACE M1 Motivational Interviewing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Lato:wght@400;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+
+/* PACE workshop console: sticky navy header with tab nav; each view is a bench (stage + controls) that stacks on phones. Shared by every PACE workshop: do not change tokens. */
+:root{
+  --bg:#F5F6FB; --surface:#FFFFFF; --surface-2:#EDEFF8; --line:#D8DBEA;
+  --fg:#23264A; --muted:#5C607D; --head:#1F1B4F;
+  --navy:#1F1B4F; --on-navy:#FFFFFF;
+  --teal:#1A9C86; --teal-ink:#0F7D6B; --teal-soft:#E3F3EF; --orange:#D9841F; --orange-ink:#9A5A0B; --orange-soft:#FCEFD9;
+  --rose:#C2413A; --rose-soft:#FAE3E3; --lav-soft:#ECEFFA; --on-accent:#FFFFFF;
+  --f-display:"Noto Serif", Georgia, "Times New Roman", serif;
+  --f-body:"Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
+h1,h2,h3{font-family:var(--f-display);color:var(--head);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:clamp(24px,3vw,32px)} h3{font-size:18px}
+p{margin:0} ul,ol{margin:0;padding-left:1.2em} li+li{margin-top:5px}
+a{color:var(--teal-ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .tiny{font-size:13px;color:var(--muted)}
+.wrap{max-width:1260px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stack{display:grid;gap:14px;align-content:start;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.mode-client .team-only{display:none!important} body.mode-team .client-only{display:none!important}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:var(--on-navy)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-block:10px}
+.brand{display:grid;line-height:1.15}
+.brand .eyebrow{color:rgba(255,255,255,.72)}
+.brand strong{font-family:var(--f-display);font-size:20px}
+.nav{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 480px}
+.nav a{color:var(--on-navy);text-decoration:none;font-weight:700;font-size:14.5px;padding:7px 11px;border-radius:999px;opacity:.84}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+.nav a[aria-current="page"]{opacity:1;background:var(--teal);color:var(--on-accent)}
+.modebox{display:flex;align-items:center;gap:8px;font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:22px;background:var(--surface-2);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:7px 13px;min-height:36px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
+.seg.teal button[aria-pressed="true"]{background:var(--teal);color:var(--on-accent)}
+.top .seg{background:transparent;border-color:rgba(255,255,255,.35)}
+.top .seg button{color:var(--on-navy);min-height:30px;padding:4px 12px}
+.top .seg button[aria-pressed="true"]{background:var(--on-navy);color:var(--navy)}
+
+main{padding-block:22px 60px}
+.view-head{display:grid;gap:8px;margin-bottom:18px;max-width:78ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel.soft{background:var(--surface-2);border-color:transparent}
+.bench{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);align-items:start}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.callout{border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:0 var(--r) var(--r) 0;padding:11px 14px}
+.callout.warn{border-color:var(--orange);background:var(--orange-soft)} .callout.stop{border-color:var(--rose);background:var(--rose-soft)}
+.callout.navy{border-color:var(--navy);background:var(--lav-soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--lav-soft)}
+.tag.g{background:var(--teal-soft);color:var(--teal-ink)} .tag.a{background:var(--orange-soft);color:var(--orange-ink)} .tag.r{background:var(--rose-soft);color:var(--rose)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--teal)} .btn.primary{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;min-height:38px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.chip[aria-pressed="true"].dim{background:var(--rose-soft);border-color:var(--rose)} .chip[aria-pressed="true"].sim{background:var(--teal-soft);border-color:var(--teal)}
+.chip[aria-pressed="true"].ctx{background:var(--orange-soft);border-color:var(--orange)}
+.svg-host svg{display:block;width:100%;height:auto}
+.svg-host{background:var(--surface-2);border-radius:8px;overflow:hidden}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:700;font-size:14.5px}
+.ctl-top output{font-family:var(--f-mono);font-weight:600;font-size:13.5px;color:var(--teal-ink)}
+input[type=range]{width:100%;min-height:34px;accent-color:var(--teal-ink)}
+.lab{font-weight:700;font-size:14.5px}
+.meters{display:grid;gap:8px}
+.meter{display:grid;grid-template-columns:minmax(110px,150px) 1fr minmax(64px,auto);gap:10px;align-items:center;font-size:14px}
+.meter .track{height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.meter .track i{display:block;height:100%;border-radius:999px;background:var(--teal);transition:width .25s}
+.meter b{font-family:var(--f-mono);font-weight:600;font-size:12.5px;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.tile{background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font-family:var(--f-mono);font-size:20px;font-weight:600;color:var(--head)}
+.tile span{font-size:12.5px;color:var(--muted)}
+details.acc{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+details.acc>summary{cursor:pointer;list-style:none;padding:13px 15px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:center}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"+";font-family:var(--f-mono);color:var(--teal-ink);width:1ch}
+details.acc[open]>summary::before{content:"\2212"}
+details.acc .body{padding:0 15px 15px;display:grid;gap:10px}
+.ladder{display:grid;gap:6px}
+.rung{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;min-height:46px;cursor:pointer;font-weight:700}
+.rung .n{font-family:var(--f-mono);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2)}
+.rung[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.rung.off{opacity:.5}
+.rung small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.light{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border-radius:var(--r);padding:12px 14px;border:2px solid var(--line)}
+.light .dot{width:34px;height:34px;border-radius:50%}
+.light.g{border-color:var(--teal);background:var(--teal-soft)} .light.g .dot{background:var(--teal)}
+.light.a{border-color:var(--orange);background:var(--orange-soft)} .light.a .dot{background:var(--orange)}
+.light.r{border-color:var(--rose);background:var(--rose-soft)} .light.r .dot{background:var(--rose)}
+select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 8px;width:100%;min-width:0}
+.quiz fieldset{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px;margin:0;min-width:0}
+.quiz legend{font-weight:700;padding:0 6px}
+.quiz label{display:flex;gap:10px;align-items:flex-start;min-height:42px;padding:7px 6px;border-radius:8px;cursor:pointer}
+.quiz label:hover{background:var(--surface-2)}
+.quiz input{margin-top:4px;width:18px;height:18px;accent-color:var(--teal-ink)}
+.quiz .fb{margin-top:6px;font-size:15px} .right{color:var(--teal-ink);font-weight:700} .wrong{color:var(--rose);font-weight:700}
+.sources{font-size:14px} .sources li{overflow-wrap:anywhere}
+svg text{font-family:var(--f-body)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* ---- PACE Module 1 kit components (keep with the kit JS) ---- */
+.nav a .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;background:rgba(255,255,255,.35);vertical-align:middle}
+.nav a.seen .dot{background:var(--teal)} .nav a[aria-current="page"] .dot{background:var(--on-accent)}
+.next-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.kit-q{font-family:var(--f-display);font-size:clamp(18px,2.1vw,22px);line-height:1.35;color:var(--head)}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:11px 14px;min-height:46px;cursor:pointer;font-weight:700}
+.opt:hover{border-color:var(--teal)}
+.opt[disabled]{cursor:default;opacity:.75}
+.opt.good{border-color:var(--teal);background:var(--teal-soft);opacity:1} .opt.bad{border-color:var(--rose);background:var(--rose-soft);opacity:1} .opt.ok{border-color:var(--orange);background:var(--orange-soft);opacity:1}
+.fbk{border-radius:var(--r);padding:10px 13px;background:var(--surface-2)}
+.fbk.good{background:var(--teal-soft)} .fbk.bad{background:var(--rose-soft)} .fbk.ok{background:var(--orange-soft)}
+.sort-card{border:2px dashed var(--line);border-radius:var(--r);padding:16px;background:var(--surface);font-family:var(--f-display);font-size:19px;color:var(--head);min-height:84px;display:grid;align-items:center}
+.sort-buckets{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.sort-log{display:grid;gap:6px;font-size:14px}
+.sort-log div{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.pips{display:flex;gap:4px;flex-wrap:wrap}
+.pips i{width:14px;height:6px;border-radius:3px;background:var(--surface-2)} .pips i.good{background:var(--teal)} .pips i.bad{background:var(--rose)} .pips i.ok{background:var(--orange)}
+.chat{display:grid;gap:10px}
+.bub{max-width:min(92%,620px);border-radius:14px;padding:10px 14px;background:var(--surface-2)}
+.bub.you{justify-self:end;background:var(--lav-soft);border:1px solid var(--line)}
+.bub .who{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.bub.note{justify-self:center;background:transparent;border:1px dashed var(--line);font-size:14px;max-width:100%}
+.scn-meters{display:grid;gap:8px}
+.scale{display:flex;gap:4px;flex-wrap:wrap}
+.scale button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-family:var(--f-mono);font-weight:600;cursor:pointer}
+.scale button[aria-pressed="true"]{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.plink{border:1px solid var(--line);border-left:4px solid var(--navy);background:var(--lav-soft);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;display:grid;gap:8px}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;resize:vertical}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal-ink)}
+@media (max-width:760px){.nav{flex-wrap:nowrap;overflow-x:auto;flex:1 1 100%;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex:none}}
+[hidden]{display:none!important}
+/* ---- shared with Session 1 ---- */
+h4{margin:0;font-size:13px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.maptile{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:grid;gap:4px;border:2px solid transparent;font-size:14.5px}
+.maptile.now{border-color:var(--teal);background:var(--teal-soft)}
+.maptile b{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.goals{list-style:none;padding:0;display:grid;gap:10px}
+.goals li{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:0}
+.goals .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:transparent}
+.goals li.done .tick{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.goals small{display:block;color:var(--teal-ink);font-weight:700;font-size:14px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--navy);color:var(--on-navy);display:grid;place-items:center;font-family:var(--f-display);font-size:20px;font-weight:700;flex:none}
+.sit{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)} .sit:last-child{border:0;padding-bottom:0}
+.two{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pick{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.keypts li{margin-top:4px}
+input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 10px;width:100%;min-width:0}
+.mt{margin-top:16px}
+.grid2{align-items:start}
+.chart-host{background:var(--surface-2);border-radius:8px;overflow:hidden;touch-action:pan-y}
+.chart-host svg{display:block;width:100%;height:auto}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .chip{font-size:13.5px}
+.thought{position:relative;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 16px;font-family:var(--f-display);font-size:17px;color:var(--head);line-height:1.35}
+.thought.hi{border-color:var(--rose)} .thought.mid{border-color:var(--orange)} .thought.lo{border-color:var(--teal)}
+.switch{display:inline-flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px 6px 6px;min-height:42px}
+.switch i{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:left .2s}
+.switch[aria-pressed="true"] i{background:var(--teal-ink)} .switch[aria-pressed="true"] i::after{left:19px}
+.story-card{border-radius:var(--r);padding:14px;display:grid;gap:6px;border-top:4px solid var(--rose);background:var(--surface)}
+.story-card.sim{border-top-color:var(--teal)}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:38px;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--teal-ink)}
+.story-card .tag{justify-self:start}
+.toggles{display:grid;gap:6px}
+.tg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;min-height:44px;cursor:pointer;text-align:left;font-weight:700;font-size:14px}
+.tg .box{width:20px;height:20px;border-radius:5px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent}
+.tg[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.tg[aria-pressed="true"] .box{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.tg[disabled]{cursor:default;opacity:.85}
+.tg .fx{font-family:var(--f-mono);font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tg.dimx{border-left:4px solid var(--rose)} .tg.simx{border-left:4px solid var(--teal)} .tg.mixx{border-left:4px solid var(--orange)}
+.menu{display:grid;gap:6px}
+.menu .opt{font-size:14.5px}
+.menu .opt[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.order-picks{display:grid;gap:6px}
+.order-picks .opt .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-family:var(--f-mono);margin-right:8px;font-size:12.5px}
+.lights{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lights .opt{text-align:center;padding:10px 6px}
+.lights .opt i{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto 4px}
+.readout{display:flex;flex-wrap:wrap;gap:8px}
+.readout .tile{flex:1 1 120px}
+.tlog{display:grid;gap:4px;font-size:13.5px;max-height:240px;overflow:auto}
+/* ---- Session 4 only ---- */
+.cards3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.line-host svg{display:block;width:100%;height:auto}
+.stage-btns{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.quote{font-family:var(--f-display);font-size:19px;color:var(--head);line-height:1.35}
+.pinned{display:flex;flex-wrap:wrap;gap:6px}
+.pinned span{font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--surface-2)}
+.toolkit{display:grid;gap:8px}
+.toolkit h4{margin-top:4px}
+.ct-row{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ct-row:last-child{border:0}
+.ct-row p{font-weight:700}
+.ct-kinds{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.alloc{display:grid;gap:8px}
+.alloc .arow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:520px){.alloc .arow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.abox{border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;gap:4px;text-align:center;background:var(--surface)}
+.abox b{font-size:12.5px}
+.abox .v{font-family:var(--f-display);font-size:24px;color:var(--head)}
+.abox .pm{display:flex;gap:4px;justify-content:center}
+.abox .pm button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-weight:700;font-size:18px;cursor:pointer}
+.dm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dm .cell{border:1px solid var(--line);border-radius:8px;padding:8px;min-height:96px;background:var(--surface);display:grid;gap:4px;align-content:start;cursor:pointer;text-align:left}
+.dm .cell b{font-size:12.5px;font-family:var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.dm .cell.bar{border-color:var(--rose)} .dm .cell.ct{border-color:var(--teal)}
+.dm .cell span{font-size:13.5px}
+.chipbank{display:flex;flex-wrap:wrap;gap:6px}
+.chipbank .chip[aria-pressed="true"]{outline:3px solid var(--teal);outline-offset:1px}
+.quad{position:relative}
+.sand-host svg{display:block;width:100%;height:auto;max-width:420px;margin:0 auto;background:var(--surface-2);border-radius:8px}
+.kind-card{display:grid;gap:8px}
+.kind-card dl{display:grid;gap:6px;margin:0}
+.kind-card dt{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.kind-card dd{margin:0}
+.epe{display:grid;gap:6px;counter-reset:epe;list-style:none;padding:0}
+.epe li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;margin:0}
+.epe li::before{counter-increment:epe;content:counter(epe);width:26px;height:26px;border-radius:50%;background:var(--teal-ink);color:var(--on-accent);display:grid;place-items:center;font-family:var(--f-mono);font-size:12px}
+.epe em{display:block;font-style:normal;color:var(--muted);font-size:13.5px}
+.var4{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.var4 button{min-height:70px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:15px;cursor:pointer}
+.var4 button[aria-pressed="true"]{border:2px solid var(--teal);background:var(--teal-soft)}
+.msg-draft{font-size:16px;line-height:1.7}
+.msg-draft mark{background:var(--rose-soft);color:inherit;padding:1px 3px;border-radius:4px}
+.msg-draft mark.fixed{background:var(--teal-soft)}
+.nug{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
+.nug button{min-width:40px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-size:18px;cursor:pointer;color:var(--muted)}
+.nug button[aria-pressed="true"]{color:var(--orange);border-color:var(--orange)}
+.gm-head{display:flex;gap:12px;align-items:center}
+.gm-probe{display:grid;gap:6px}
+.gm-probe .ans{font-size:14.5px;padding:8px 12px;border-left:3px solid var(--orange);background:var(--orange-soft);border-radius:0 8px 8px 0}
+.gm-steps{display:flex;gap:6px;flex-wrap:wrap}
+.gm-steps span{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.gm-steps span.on{background:var(--teal-soft);color:var(--teal-ink)}
+.gm-steps span.done{background:var(--teal-ink);color:var(--on-accent)}
+.stars{font-size:16px;letter-spacing:2px;color:var(--orange)} .stars .off{color:var(--line)}
+.gm-board{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.gm-board button{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:10px;text-align:left;cursor:pointer;display:grid;gap:3px}
+.gm-board button[aria-pressed="true"]{border:2px solid var(--teal);background:var(--teal-soft)}
+.gm-board b{font-family:var(--f-display);font-size:16px;color:var(--head)}
+.gm-board small{color:var(--muted);font-size:12.5px}
+.solved{border:2px solid var(--teal);background:var(--teal-soft);border-radius:var(--r);padding:14px;display:grid;gap:6px}
+.mt-ex{display:grid;gap:6px}
+.mt-ex p{padding:8px 12px;border-radius:8px}
+.mt-ex .d{background:var(--rose-soft)} .mt-ex .s{background:var(--teal-soft)}
+.mc-row{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mc-row:last-child{border:0}
+.mc-row p{font-weight:700}
+.mc-kinds{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.mc-kinds .opt{font-size:13px;padding:7px 8px;min-height:38px}
+.dx-row{display:grid;gap:6px;grid-template-columns:minmax(0,170px) minmax(0,1fr);align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.dx-row:last-child{border:0}
+.dx-row b{font-family:var(--f-display);font-size:17px;color:var(--head)}
+@media (max-width:620px){.dx-row{grid-template-columns:minmax(0,1fr)}}
+.alt2{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.alt2 svg{display:block;width:100%;height:auto;background:var(--surface-2);border-radius:8px}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="eyebrow">PACE Health · Module 1 · Session 4</span><strong>Motivational interviewing and misconceptions</strong></div>
+    <nav class="nav" id="nav" aria-label="Workshop sections"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ================= START ================= -->
+<section class="view" id="view-start">
+  <div class="view-head"><p class="eyebrow">The question for today</p>
+    <h2>You know exercise would help. They half know it too. Why doesn't telling them work, and what does?</h2>
+    <p class="muted">Answer three quick questions, then go and test them. You will have three conversations, use three task tools, reshape some sand, and finish in the misconception clinic.</p></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="panel" id="pr1"></div>
+      <div class="panel" id="pr2"></div>
+      <div class="panel" id="pr3"></div>
+    </div>
+    <div class="stack">
+      <div class="panel stack"><h3>By the end you can</h3>
+        <ol><li>Describe motivational interviewing and its spirit.</li>
+          <li>Identify a client's stage of change and your primary task at that stage.</li>
+          <li>Use OARS, RULE and change talk in conversation.</li>
+          <li>Use resource allocation, the decision matrix and scaling questions.</li>
+          <li>Recognise the five kinds of misconception and use MI to reshape each one.</li>
+          <li>Shape a message that is comprehensible, plausible, coherent and compelling.</li>
+          <li>Tell superficial from deep conceptual change.</li></ol></div>
+      <div class="panel" id="checkin"></div>
+      <div class="panel stack"><h3>Module 1</h3><div class="grid3" id="modmap"></div></div>
+    </div>
+  </div>
+  <div class="cards3 mt">
+    <div class="panel stack"><h4>What is it?</h4><p>A patient-centred, directive method for enhancing intrinsic motivation to change by exploring and resolving ambivalence.</p></div>
+    <div class="panel stack"><h4>How does it work?</h4><p>It uses strategies that are empathic and non-confrontational. The practitioner does not impose change; they cultivate and support self-directed change.</p></div>
+    <div class="panel stack"><h4>How did it start?</h4><p>Developed in the 1980s by clinical psychologists William R. Miller and Stephen Rollnick to support people with substance use disorders. Now an established, evidence-based practice for all sorts of health professionals.</p></div>
+  </div>
+</section>
+
+<!-- ================= SPIRIT ================= -->
+<section class="view" id="view-spirit" hidden>
+  <div class="view-head"><p class="eyebrow">The spirit</p><h2>Two ways to talk about change</h2>
+    <p class="muted">Fourteen clinician lines. Which ones carry the spirit of MI, and which are the authoritative style?</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel" id="spirit-sort"></div></div>
+    <div class="stack"><div class="panel stack"><h3>The spirit of MI</h3>
+      <p><strong>Collaboration:</strong> a partnership; joint decision making; the practitioner acknowledges the client's expertise about themselves.</p>
+      <p><strong>Evocation:</strong> the practitioner activates the client's own motivation by evoking their reasons for change, connecting behaviour change to what the client cares about.</p>
+      <p><strong>Honouring autonomy:</strong> the practitioner informs and advises, and acknowledges the client's right and freedom not to change. “It's up to you.”</p>
+      <h3 style="margin-top:6px">The authoritative style</h3>
+      <p><strong>Confrontation:</strong> assumes the client's perspective is impaired, imposes “insight”, tries to persuade or coerce.</p>
+      <p><strong>Education:</strong> presumes the client lacks insight, knowledge or skills; tells them what to do.</p>
+      <p><strong>Authority:</strong> instructs the client to change.</p>
+      <p class="callout">Sharing information is fine. Ask permission first, and connect it to what they care about.</p></div></div>
+  </div>
+  <div class="panel stack mt"><h3>The four processes, in order</h3><p class="muted">Tap them in the order they happen.</p>
+    <div class="order-picks" id="proc"></div><div class="fbk" id="proc-fb" role="status" hidden></div><button type="button" class="btn sm" id="proc-reset">Start again</button></div>
+</section>
+
+<!-- ================= STAGES ================= -->
+<section class="view" id="view-stages" hidden>
+  <div class="view-head"><p class="eyebrow">Stages of change</p><h2>Where is this person on the readiness line?</h2>
+    <p class="muted">Twelve things clients say. Tap the stage for each one and watch it pin to the line.</p></div>
+  <div class="panel stack">
+    <div class="line-host" id="rl" role="img" aria-label="Readiness line: precontemplation, contemplation, preparation, action, maintenance, with relapse looping back"></div>
+    <div class="line-host" id="bcp" role="img" aria-label="Behaviour change pathway"></div></div>
+  <div class="bench mt">
+    <div class="stack"><div class="panel stack"><div class="row" style="justify-content:space-between"><h3 id="q-title">Quote 1 of 12</h3><span class="mono tiny" id="q-score"></span></div>
+      <p class="quote" id="q-text"></p><div class="stage-btns" id="q-btns"></div><div class="fbk" id="q-fb" role="status" aria-live="polite" hidden></div>
+      <button type="button" class="btn" id="q-next" hidden>Next quote →</button></div></div>
+    <div class="stack"><div class="panel stack"><h3>Pinned so far</h3><div id="q-pinned" class="stack" style="gap:8px"></div></div></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>The primary task at each stage</h3><div id="task-sort"></div></div>
+    <div class="panel stack"><h3>Mismatch</h3><p class="muted">Set where the client is and what you do. Watch the fit.</p>
+      <label class="ctl" for="mm-s"><span class="ctl-top"><span>Client's stage</span><output id="mm-s-out"></output></span><input id="mm-s" type="range" min="0" max="4" value="0"></label>
+      <label class="ctl" for="mm-a"><span class="ctl-top"><span>What you do</span><output id="mm-a-out"></output></span><input id="mm-a" type="range" min="0" max="5" value="5"></label>
+      <div id="mm-meter"></div><div class="callout" id="mm-read" role="status" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<!-- ================= TALK ================= -->
+<section class="view" id="view-talk" hidden>
+  <div class="view-head"><p class="eyebrow">The conversation</p><h2>Have the conversation. Watch what your words do.</h2></div>
+  <div class="panel stack" style="margin-bottom:16px"><div class="seg teal" id="talk-who" role="group" aria-label="Client"><button type="button" data-v="susan">Susan</button><button type="button" data-v="dave">Dave</button><button type="button" data-v="grace">Grace</button></div><p class="tiny" id="talk-brief"></p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel" id="talk-scn"></div><div class="callout" id="talk-sum" hidden></div></div>
+    <div class="stack"><details class="acc" open id="toolkit-acc"><summary>Your toolkit</summary><div class="body toolkit">
+      <h4>OARS</h4><p>Open-ended questions · Affirmations · Reflections · Summaries</p>
+      <h4>RULE</h4><p>Resist the righting reflex · Understand the client's own motivations · Listen with empathy · Empower the client</p>
+      <h4>Change talk to listen for and invite</h4><p>Disadvantages of the status quo · Advantages of change · Optimism for change · Intention to change</p>
+      <h4>Silence</h4><p>Wait until 8. After an open question, count to eight before you speak.</p></div></details></div>
+  </div>
+  <div class="panel stack mt"><h3>Spot the change talk</h3><p class="muted">Ten things clients say. Is it change talk or sustain talk? If it is change talk, which kind?</p><div id="ct"></div><p class="tiny" id="ct-score" role="status"></p></div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section class="view" id="view-tools" hidden>
+  <div class="view-head"><p class="eyebrow">Task tools</p><h2>Three tools that let the client do the thinking</h2></div>
+  <div class="panel stack" style="margin-bottom:16px"><div class="seg teal" id="tool-who" role="group" aria-label="Client"><button type="button" data-v="susan">Susan</button><button type="button" data-v="dave">Dave</button><button type="button" data-v="grace">Grace</button></div></div>
+  <div class="grid2">
+    <div class="panel stack"><h3>1. Resource allocation</h3><p class="tiny">Ten points between four areas. Rule: recovery should be at least half of physical activity, or at least 2 points.</p><div class="alloc" id="alloc"></div><div class="callout" id="alloc-read" role="status" aria-live="polite"></div>
+      <details class="acc"><summary>What does this tool tell you?</summary><div class="body"><p>Where their energy goes now, what they would be willing to trade, and whether recovery is being squeezed.</p></div></details></div>
+    <div class="panel stack"><h3>2. Decision matrix</h3><p class="tiny" id="dm-help"></p><div class="chipbank" id="dm-bank"></div><div class="dm" id="dm"></div>
+      <div class="row"><button type="button" class="btn sm" id="dm-cmp">Compare with a suggested version</button><button type="button" class="btn sm" id="dm-reset">Start again</button></div>
+      <p class="tiny">The two “cons of change” boxes are the barriers. The “cons of staying” and “pros of change” boxes are change talk waiting to be said out loud.</p></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>3. Scaling questions</h3><p class="tiny">Set what you think the client would say.</p><div id="sc-i"></div><div id="sc-c"></div>
+      <div class="svg-host" id="sc-quad" role="img" aria-label="Importance against confidence"></div><div class="callout" id="sc-read" role="status" aria-live="polite"></div>
+      <p class="lab">Follow-up questions</p><div class="opts" id="sc-fu"></div><div class="fbk" id="sc-fb" hidden></div></div>
+    <div class="stack">
+      <div class="panel stack" id="goal-box"></div>
+      <div class="panel stack"><h3>Turning motivation into a habit</h3><p class="tiny">Four laws of behaviour change (adapted from Atomic Habits, James Clear). Pick one for each.</p><div id="habit"></div><div class="callout" id="habit-plan"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SAND ================= -->
+<section class="view" id="view-sand" hidden>
+  <div class="view-head"><p class="eyebrow">Part 2 · Misconceptions</p><h2>Some beliefs are a loose grain of sand. Some are a sandcastle. Some have set like stone.</h2>
+    <p class="muted">Each needs a different tool. Tap each kind to see its shape, where it comes from, and how to reshape it.</p></div>
+  <div class="panel stack"><div class="seg teal" id="kind-pick" role="group" aria-label="Kind of misconception"></div></div>
+  <div class="bench mt">
+    <div class="stack"><div class="panel stack"><div class="sand-host" id="kind-sand" role="img" aria-label="Sand"></div><p class="tiny" id="kind-cap"></p></div></div>
+    <div class="stack"><div class="panel kind-card" id="kind-card"></div></div>
+  </div>
+  <div class="grid2 mt" id="emerge-wrap">
+    <div class="panel stack"><h3>Linear or emergent?</h3>
+      <p><strong>Linear patterns</strong> have a leader or a starting event and happen in order: a mother duck leading her ducklings across a road. <strong>Emergent patterns</strong> arise from many parts interacting, with no leader and no set start or end: a locust swarm, a stadium applauding. Pain is emergent. People without a neurotag for emergent patterns keep looking for the one cause.</p><div id="em-sort"></div></div>
+    <div class="panel stack"><h3>Gap filling in real time</h3><p>Missing bits are the easiest kind. Some people change quickly once you fill a few gaps: “gap info responders”. Gap filling can include:</p>
+      <ul><li>affirming what the person already has right</li><li>comparing healing rates (disc tissue heals more slowly than muscle)</li><li>nuggets that fill a specific gap</li><li>explaining why a review by another professional is, or isn’t, needed</li><li>linking their symptoms to a common pain mechanism</li><li>suggesting good websites, books or videos</li></ul>
+      <p class="tiny">There is still no recipe. You have to find the gaps first.</p></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Why the size of the tool matters</h3>
+      <p>Conceptual change research (Chi, drawn on by Explain Pain Supercharged) separates <strong>missing knowledge</strong>, which you can simply add to, from <strong>false beliefs</strong>, which a clear, respectful alternative can revise, and <strong>flawed mental models</strong>, which are coherent but wrong.</p>
+      <p>Correcting a flawed model one grain at a time often fails: the person fits each new fact into the old model (assimilation). Comparing their whole picture with the accurate picture, side by side, works better. This is holistic confrontation.</p>
+      <p>A belief only shifts when four conditions are met: the person is <strong>dissatisfied</strong> with the old idea, and the new one is <strong>intelligible</strong>, <strong>plausible</strong> and <strong>fruitful</strong> (it helps them do something they want). MI builds the dissatisfaction from the inside. You supply the other three.</p>
+      <p class="tiny">Chi 2008; Gadgil, Nokes-Malach and Chi 2012; Posner et al. 1982.</p></div>
+    <div class="panel stack"><h3>Using MI to reshape a belief</h3><ol class="epe">
+      <li><span><strong>Ask permission.</strong><em>“Would it be OK if we talked about what you think is going on?”</em></span></li>
+      <li><span><strong>Elicit their model.</strong> Words, a drawing, a story.<em>“What do you picture happening in your back when you bend?”</em></span></li>
+      <li><span><strong>Find where it came from.</strong> It tells you how stuck it is.<em>“Where did that idea come from?” “How sure are you, 0 to 10?”</em></span></li>
+      <li><span><strong>Reflect the kernel of truth.</strong> There is usually something real in it.<em>“After what happened to your dad, it makes sense to be careful.”</em></span></li>
+      <li><span><strong>Develop discrepancy.</strong> Set the belief beside their goals.<em>“And it means you're not picking up your daughter. How does that sit with you?”</em></span></li>
+      <li><span><strong>Offer the right-sized tool.</strong> Nugget, alternative, holistic confrontation, framework or experience.<em>“Can I show you a different picture of what discs do?”</em></span></li>
+      <li><span><strong>Elicit again.</strong> Let them weigh it up and choose.<em>“What do you make of that?”</em></span></li></ol>
+      <p class="tiny">Steps 1, 2, 6 and 7 are the MI pattern “elicit, provide, elicit” (ask, offer, ask).</p></div>
+  </div>
+  <div class="view-head mt" style="margin-top:28px"><h3>Practise it with Susan</h3><p class="muted">Susan believes the rows at the gym made her disc bulge worse. Watch her belief grip and her trust.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel" id="mi-scn"></div></div>
+    <div class="stack"><div class="panel stack"><h3>Traps when a belief is wrong</h3>
+      <ul><li><strong>The righting reflex:</strong> correcting straight away makes them defend the belief.</li><li><strong>“Yes, but”:</strong> agreeing then contradicting cancels the agreement.</li><li><strong>Fact-flooding:</strong> lots of facts get absorbed into the old model.</li><li><strong>Winning the argument:</strong> if you win, they lose. Aim for them to change their own mind.</li></ul></div>
+      <div id="sand-pain"></div></div>
+  </div>
+  <div class="view-head mt" style="margin-top:28px"><h3>The sand lab</h3><p class="muted">Ten statements. Classify each one, then choose a tool. Watch it work, or bounce off.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack"><div class="row" style="justify-content:space-between"><h3 id="lab-title">Statement 1 of 10</h3><span class="mono tiny" id="lab-score"></span></div>
+      <p class="quote" id="lab-text"></p><div class="sand-host" id="lab-sand" role="img" aria-label="Sand"></div><div class="fbk" id="lab-fb" role="status" aria-live="polite" hidden></div></div></div>
+    <div class="stack"><div class="panel stack" id="lab-ctl"></div></div>
+  </div>
+</section>
+
+<!-- ================= METAPHORS ================= -->
+<section class="view" id="view-metaphor" hidden>
+  <div class="view-head"><p class="eyebrow">Metaphors and sandcastles</p><h2>Clinics are a fountain of metaphors. Some are DIMs. Many can become SIMs.</h2>
+    <p class="muted">“My knee is like a rusty hinge.” “I’ve slipped a disc.” Metaphors show you how someone thinks about their body, and they shape what the body does. Learn to spot them, explore them and turn them around.</p></div>
+  <div class="panel stack"><h3>Seven kinds of pain metaphor</h3><p class="tiny">Tap a kind to see what it does and how it sounds as a DIM and as a SIM.</p><div class="seg teal" id="mt-pick" role="group" aria-label="Kind of metaphor"></div><div class="grid2" id="mt-card"></div></div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Classify the metaphor</h3><p class="muted">Fourteen things clients say. Which kind of metaphor, and is it a DIM or a SIM?</p><div id="mc"></div><p class="tiny" id="mc-score" role="status"></p></div>
+    <div class="stack">
+      <div class="panel stack"><h3>Metaphors are an invitation</h3><p class="muted">Before you change a metaphor, explore it. Pick the follow-up that opens it up.</p><div id="mi-inv" class="stack"></div></div>
+      <div class="panel stack"><h3>Watch your own language</h3><div id="ml-sort"></div></div>
+    </div>
+  </div>
+  <div class="view-head mt" style="margin-top:28px"><h3>The metaphor transformer</h3><p class="muted">Eight client metaphors. Choose the response that turns the DIM into a SIM without adding a new one.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack"><div class="row" style="justify-content:space-between"><h3 id="tf-title"></h3><span class="mono tiny" id="tf-score"></span></div><p class="quote" id="tf-quote"></p><p class="tiny" id="tf-kind"></p>
+      <div class="opts" id="tf-opts"></div><div class="fbk" id="tf-fb" role="status" aria-live="polite" hidden></div><button type="button" class="btn" id="tf-next" hidden>Next metaphor →</button></div></div>
+    <div class="stack"><div class="panel stack"><h3>Three ways to respond</h3>
+      <p><strong>Reframe it.</strong> Keep what is true, change the frame. “It’s not a knife. It’s stiff and inflamed, and the tissues would love some special movements.”</p>
+      <p><strong>Convert it.</strong> Swap the word: a hinge becomes a joint, a bad leg becomes your left leg.</p>
+      <p><strong>Explain why it matters.</strong> Threatening words and thoughts keep the danger system on alert. That gives them a reason to try new language.</p>
+      <p class="callout">Never add an invasive metaphor of your own. Many of the worst ones, such as slipped discs, backs that go out and bone on bone, were started by clinicians.</p></div></div>
+  </div>
+  <div class="panel stack mt"><h3>Diagnostic metaphors: what they actually mean</h3><p class="muted">Many diagnoses are metaphors handed out with no explanation, and they are nearly always DIMs. Pick the literal meaning.</p><div id="dx" class="stack"></div></div>
+  <div class="view-head mt" style="margin-top:28px"><h3>Two ways to deal with a sandcastle</h3>
+    <p class="muted">Marco: “If I bend with a round back, my disc will slip out.” His belief is a sandcastle held up by several grains. You can wear it down grain by grain, or present an alternative sandcastle. The two can be combined.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack"><div class="row" style="justify-content:space-between"><div class="seg teal" id="sx-mode" role="group" aria-label="Method"><button type="button" data-v="grain">Grain by grain</button><button type="button" data-v="alt">Alternative sandcastle</button></div><span class="mono tiny" id="sx-waves"></span></div>
+      <div class="svg-host" id="sx-svg" role="img" aria-label="Marco's sandcastle and the grains holding it up"></div>
+      <div class="callout" id="sx-read" role="status" aria-live="polite"></div>
+      <button type="button" class="btn sm" id="sx-reset">Rebuild the castle</button></div></div>
+    <div class="stack"><div class="panel stack" id="sx-side"></div></div>
+  </div>
+</section>
+
+<!-- ================= MESSAGE ================= -->
+<section class="view" id="view-message" hidden>
+  <div class="view-head"><p class="eyebrow">The message</p><h2>Four things decide whether a belief changes</h2></div>
+  <div class="grid2">
+    <div class="panel stack"><div class="var4" id="var4" role="group" aria-label="Learning variables"></div><div class="callout" id="var4-read" role="status" aria-live="polite"></div></div>
+    <div class="panel stack"><h3>Fix Susan's message</h3><p class="tiny">Tap a highlighted sentence and pick a better one.</p><p class="msg-draft" id="msg"></p><div id="msg-opts"></div><div id="msg-meters"></div></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Nuggets and novellas</h3>
+      <p><strong>Nugget:</strong> like a piece of gold, a precious little block of information: a quick de-threatener or a piece of emergency analgesic education. Short stories, usually verbal, sometimes with images. Targets single or multiple grains. A DIM destroyer or a SIM enhancer.</p>
+      <p><strong>Novella:</strong> a longer story (2 to 10 minutes) that works best with multimedia: pictures, video, props. Targets multiple grains and sandcastles.</p>
+      <div id="nn-sort"></div></div>
+    <div class="panel stack"><h3>Nugget library</h3><p class="tiny">Star the ones you will use. Kept on this device.</p><div class="stack" style="gap:6px" id="nug"></div>
+      <label class="ctl" for="nug-own"><span class="lab">Write one of your own</span><textarea id="nug-own" placeholder="One or two sentences."></textarea></label></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>How deep did it go?</h3>
+      <p><strong>Assimilation:</strong> responding by using what you have learnt before.</p><p><strong>Accommodation:</strong> modifying concepts and constructing new neurotags.</p>
+      <p><strong>Superficial conceptual change:</strong> a new neurotag that has no influence on other neurotags. Weak or no behaviour change.</p>
+      <p><strong>Deep conceptual change:</strong> a new neurotag that influences other neurotags. Durable and transferable to other situations.</p>
+      <p class="callout">Signs of deep change: they use it in a new situation, explain it to someone else, or act on it when it is hard.</p>
+      <h4>How fast can it happen?</h4><p>Usually gradually: brain cells that fire together wire together. But rapid, even single-session change is possible, especially through powerful experiential learning, such as someone deadlifting who believed it was impossible. It works best on a strong, coherent explanation (see the Session 3 lab).</p></div>
+    <div class="panel" id="deep-sort"></div>
+  </div>
+</section>
+
+<!-- ================= CASES ================= -->
+<section class="view" id="view-cases" hidden>
+  <div class="view-head"><p class="eyebrow">Three clients</p><h2>Work through each case</h2><p class="muted">Your answers stay on this device. Compare with one reasonable view.</p></div>
+  <div class="panel stack" style="margin-bottom:16px"><div class="seg teal" id="case-who" role="group" aria-label="Client"><button type="button" data-v="susan">Susan</button><button type="button" data-v="dave">Dave</button><button type="button" data-v="grace">Grace</button></div></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="case-text"></div></div>
+    <div class="stack"><div class="panel stack" id="case-ws"></div></div>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section class="view" id="view-game" hidden>
+  <div class="view-head"><p class="eyebrow">The misconception clinic</p><h2>Six clients. Find the belief, size it up, reshape it.</h2>
+    <p class="muted">Listen, ask up to two probing questions, name the kind of misconception, then work through it with MI. Up to three stars per client.</p></div>
+  <div class="panel stack"><div class="row" style="justify-content:space-between"><h3>Waiting room</h3><span class="mono tiny" id="gm-total"></span></div><div class="gm-board" id="gm-board"></div></div>
+  <div class="bench mt">
+    <div class="stack"><div class="panel stack"><div class="gm-head" id="gm-head"></div><div class="gm-steps" id="gm-steps"></div>
+      <div class="sand-host" id="gm-sand" role="img" aria-label="Sand"></div><div id="gm-meters"></div><div class="callout" id="gm-say" role="status" aria-live="polite"></div></div></div>
+    <div class="stack"><div class="panel stack" id="gm-ctl"></div></div>
+  </div>
+</section>
+
+<!-- ================= CLINIC ================= -->
+<section class="view" id="view-clinic" hidden>
+  <div class="view-head"><p class="eyebrow">Take it to clinic</p><h2>One action for the next fortnight, one question for your mentor</h2></div>
+  <div class="grid2"><div class="panel" id="commit"></div><div class="stack" id="clinic-links"></div></div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Why don’t they “get it”?</h3>
+      <p>Every clinician has told a story that bounced off a blank wall. The client’s existing knowledge framework is a learner variable. If you miss it, it becomes a deliverer variable: yours.</p>
+      <p class="lab">Signs a client may be on the superficial pathway. Tick any you have seen this month.</p><div class="checks" id="sp-checks"></div>
+      <p class="tiny">It takes effort and time to process new concepts deeply. It is not necessarily their fault.</p></div>
+    <div class="panel stack"><h3>Reflect</h3><div id="note-dl"></div><div id="note-dl2"></div></div>
+  </div>
+</section>
+
+<!-- ================= CHECK ================= -->
+<section class="view" id="view-check" hidden>
+  <div class="view-head"><p class="eyebrow">Check yourself</p><h2>Twelve questions</h2><p class="muted">Ten or more correct and you are ready for Session 5.</p></div>
+  <div id="quiz"></div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Take-aways</h3>
+      <ul><li>People believe what they hear themselves say. Draw out their reasons.</li>
+        <li>Match what you do to their stage of change.</li>
+        <li>OARS, RULE and silence create room for change talk.</li>
+        <li>Size the tool to the belief: nugget, alternative, grain by grain or an alternative sandcastle, a slow approach within their concept for sandstone, or a framework first.</li>
+        <li>Treat metaphors as an invitation. Explore, then reframe or convert. Never add an invasive one.</li>
+        <li>Ask, offer, ask. Let them change their own mind.</li>
+        <li>Deep change shows up in new situations, not in the session.</li></ul></div>
+    <div class="panel stack"><h3>Sources</h3><ol class="sources">
+      <li>Miller WR, Rollnick S. Motivational Interviewing: Helping People Change. 3rd ed. Guilford; 2013.</li>
+      <li>Prochaska JO, DiClemente CC. Stages and processes of self-change of smoking. J Consult Clin Psychol. 1983.</li>
+      <li>Moseley GL, Butler DS. Explain Pain Supercharged. Noigroup; 2017.</li>
+      <li>Chi MTH. Three types of conceptual change: belief revision, mental model transformation, and categorical shift. In: Vosniadou S, ed. International Handbook of Research on Conceptual Change. 2008.</li>
+      <li>Gadgil S, Nokes-Malach TJ, Chi MTH. Effectiveness of holistic mental model confrontation in driving conceptual change. Learn Instr. 2012;22:47–61.</li>
+      <li>Posner GJ, Strike KA, Hewson PW, Gertzog WA. Accommodation of a scientific conception. Sci Educ. 1982.</li>
+      <li>Moseley GL, Butler DS. Explain Pain Supercharged, chapters 5 (conceptual change and misconceptions) and 7 (metaphors). Noigroup; 2017.</li>
+      <li>Lakoff G, Johnson M. Metaphors We Live By. 1980.</li>
+      <li>Clear J. Atomic Habits. 2018.</li>
+      <li>PACE Health Mentorship Handbook, Session 4.</li></ol>
+      <p class="tiny">The meters, sand and client stories are illustrative teaching tools, not measurements.</p></div>
+  </div>
+</section>
+</main>
+
+<script>window.PACE_WORKSHOP={id:"m1-s4-mi",prefix:"pace-m1-s4-",rule:"quiz",min:2,title:"Session 4"};</script><script>/* PACE Learning bridge (GitHub trial build only). Records that this workshop was opened and,
+   when its end-of-session check is passed, that the app is complete. Progress lives in this
+   browser only (localStorage key pace-learning-progress-v1), where the hub reads it. */
+(function(){
+  var W = window.PACE_WORKSHOP, K = 'pace-learning-progress-v1', ls;
+  try { ls = window.localStorage; } catch (e) { return; }
+  var orig = Storage.prototype.setItem, lastTouch = 0;
+  function rd(){ try { return JSON.parse(ls.getItem(K) || '{}') || {}; } catch (e) { return {}; } }
+  function mark(field){
+    var p = rd(), r = p[W.id] = p[W.id] || {}, now = new Date().toISOString(), first = field && !r[field];
+    if (first) r[field] = now; r.last = now;
+    try { orig.call(ls, K, JSON.stringify(p)); } catch (e) {}
+    if (first && field === 'app') done();
+  }
+  function check(k, raw){
+    var v; try { v = JSON.parse(raw); } catch (e) { return; }
+    if (W.rule === 'quiz' && k === 'quiz') { var t = document.querySelectorAll('#quiz fieldset[data-q]').length; if (t && v / t >= 0.8) return mark('app'); }
+    if (W.rule === 'tt' && k === 'tt' && v >= W.min) return mark('app');
+    if (W.rule === 'c6' && k === 'c6' && v && v.task >= 0) return mark('app');
+    if (Date.now() - lastTouch > 15000) { lastTouch = Date.now(); mark(null); }
+  }
+  Storage.prototype.setItem = function(k, v){
+    orig.apply(this, arguments);
+    try { if (this === ls && String(k).indexOf(W.prefix) === 0) check(String(k).slice(W.prefix.length), v); } catch (e) {}
+  };
+  function done(){
+    var t = document.createElement('div');
+    t.className = 'pl-done'; t.setAttribute('role', 'status');
+    t.innerHTML = '<b>' + W.title + ' is complete.</b> It is saved on your journey. <a href="../#journey">Back to my journey</a> <button type="button" aria-label="Close">×</button>';
+    t.querySelector('button').onclick = function(){ t.remove(); };
+    document.body.appendChild(t);
+  }
+  function addBack(){
+    var w = document.querySelector('.top .wrap'); if (!w || document.querySelector('.pl-back')) return;
+    var a = document.createElement('a'); a.className = 'pl-back'; a.href = '../#journey';
+    a.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> My journey';
+    w.insertBefore(a, w.firstChild);
+  }
+  var css = document.createElement('style');
+  css.textContent = '.pl-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;color:var(--on-navy,#fff);text-decoration:none;font-size:14px;white-space:nowrap}.pl-back:hover{background:rgba(255,255,255,.1)}'
+    + '.pl-done{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--navy,#1F1B4F);color:var(--on-navy,#fff);padding:14px 44px 14px 18px;border-radius:12px;max-width:calc(100% - 32px);width:max-content;font-size:15px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.25)}'
+    + '.pl-done a{color:inherit;font-weight:700}.pl-done button{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer;border-radius:8px}';
+  document.head.appendChild(css);
+  mark('open');
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBack); else addBack();
+})();
+</script><script>
+/* ================= PACE Module 1 kit =================
+   Shared helpers for every Module 1 workshop. Copy unchanged; build the workshop below it.
+   P.setId(id)           call FIRST (e.g. 'm1-s2'): sets the storage prefix before any component reads saved values
+   P.app(cfg)            call LAST: header nav, hash routing, visited dots, Next buttons
+   P.seg(el,attr,fn,val) segmented control
+   P.predict(el,cfg)     one predict-then-reveal question
+   P.sorter(el,cfg)      one card at a time into buckets, with reasons
+   P.scenario(el,cfg)    branching conversation or decision game with meters
+   P.quiz(el,items,cfg)  check yourself
+   P.checkIn(el)         "How are you going?" five sliders, kept on this device
+   P.scale(el,cfg)       0-10 scaling question
+   P.acc(el,rows)        reveal list
+   P.painLink(el,cfg)    link card into the Understanding Pain app
+   P.commit(el,cfg)      "Take it to clinic" action + mentor question, kept on this device
+   P.meters(el,rows)     labelled bars  [[label, 0..1, word, colour?]]
+   ====================================================== */
+const P=(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const el=q=>typeof q==='string'?$(q):q;
+let PREFIX='pace-m1-';
+const store={get(k,d){try{const v=localStorage.getItem(PREFIX+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}};
+const PAIN='https://banananadia13.github.io/pace-pain-sandbox/';
+
+function seg(q,attr,fn,val){const e=el(q);const set=v=>$$('button',e).forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute(attr)===String(v))));
+  e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;set(b.getAttribute(attr));fn(b.getAttribute(attr));});set(val);return set;}
+
+/* cfg: {id:'m1-s2', views:[['start','Start'],...], onShow(viewId)} — sections are <section class="view" id="view-<id>"> */
+function setId(id){PREFIX='pace-'+id+'-';}
+function app(cfg){setId(cfg.id);const seen=new Set(store.get('seen',[]));const nav=$('#nav');
+  function draw(cur){nav.innerHTML=cfg.views.map(v=>`<a href="#${v[0]}" class="${seen.has(v[0])?'seen':''}"${v[0]===cur?' aria-current="page"':''}>${esc(v[1])}<span class="dot" aria-hidden="true"></span></a>`).join('');}
+  function route(){let v=(location.hash||'').slice(1);if(!cfg.views.some(x=>x[0]===v))v=cfg.views[0][0];
+    $$('.view').forEach(s=>s.hidden=s.id!=='view-'+v);seen.add(v);store.set('seen',[...seen]);draw(v);window.scrollTo(0,0);const cu=$('[aria-current]',nav);if(cu)nav.scrollLeft=cu.offsetLeft-nav.clientWidth/2+cu.offsetWidth/2;topH();
+    const i=cfg.views.findIndex(x=>x[0]===v),sec=$('#view-'+v);let row=$('.next-row',sec);if(!row){row=document.createElement('div');row.className='next-row';sec.appendChild(row);}
+    const pv=cfg.views[i-1],nx=cfg.views[i+1];row.innerHTML=(pv?`<a class="btn" href="#${pv[0]}">← ${esc(pv[1])}</a>`:'<span></span>')+(nx?`<a class="btn primary" href="#${nx[0]}">Next: ${esc(nx[1])} →</a>`:'<span></span>');
+    if(cfg.onShow)cfg.onShow(v);}
+  const topH=()=>{const t=$('.top');if(t)document.documentElement.style.setProperty('--top-h',t.offsetHeight+'px');};window.addEventListener('resize',topH);
+  window.addEventListener('hashchange',route);route();return{route,seen};}
+
+/* cfg: {q, opts:[..], answer:index | [indexes], why, onAnswer(correct)} */
+function predict(q,cfg){const e=el(q);const right=i=>Array.isArray(cfg.answer)?cfg.answer.includes(i):cfg.answer===i;
+  e.innerHTML=`<div class="stack"><p class="eyebrow">${esc(cfg.label||'Predict first')}</p><p class="kit-q">${esc(cfg.q)}</p><div class="opts">${cfg.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`;
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;const i=+b.dataset.i,ok=right(i);
+    $$('.opt',e).forEach((x,k)=>{x.disabled=true;if(right(k))x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('.fbk',e);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?(cfg.yes||'Yes.'):(cfg.no||'Not quite.')}</strong> ${esc(cfg.why)}`;if(cfg.onAnswer)cfg.onAnswer(ok);});}
+
+/* cfg: {buckets:[{id,label}], cards:[{t, b:'id' | ['id','id'], why}], shuffle:true, title, onDone(score,total)} */
+function sorter(q,cfg){const e=el(q);let order,i,log;
+  const start=()=>{order=cfg.cards.map((_,k)=>k);if(cfg.shuffle!==false)for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]];}i=0;log=[];draw();};
+  const fits=(c,b)=>Array.isArray(c.b)?c.b.includes(b):c.b===b, name=b=>(cfg.buckets.find(x=>x.id===b)||{}).label;
+  function draw(){const done=i>=order.length,c=done?null:cfg.cards[order[i]],n=log.filter(x=>x.ok).length;
+    e.innerHTML=`<div class="stack"><div class="row" style="justify-content:space-between"><p class="eyebrow">${esc(cfg.title||'Sort it')}</p><span class="mono tiny">${Math.min(i+1,order.length)} / ${order.length}</span></div>
+      <div class="pips" aria-hidden="true">${order.map((_,k)=>`<i class="${log[k]?(log[k].ok?'good':'bad'):''}"></i>`).join('')}</div>
+      ${done?`<div class="fbk good"><strong>${n} of ${order.length} first time.</strong> ${esc(cfg.doneText||'')}</div><button type="button" class="btn" data-again>Shuffle and go again</button>`
+        :`<div class="sort-card">${esc(c.t)}</div><div class="sort-buckets">${cfg.buckets.map(b=>`<button type="button" class="opt" data-b="${esc(b.id)}">${esc(b.label)}</button>`).join('')}</div>`}
+      <div class="fbk" role="status" aria-live="polite" ${log.length&&!done?'':'hidden'}>${log.length?`<strong>${log[log.length-1].ok?'Yes.':'Not quite: '+esc(name(log[log.length-1].want))+'.'}</strong> ${esc(log[log.length-1].why||'')}`:''}</div>
+      ${done?`<div class="sort-log">${log.map(l=>`<div><span class="tag ${l.ok?'g':'r'}">${esc(name(l.want))}</span><span>${esc(l.t)}</span></div>`).join('')}</div>`:''}</div>`;
+    if(log.length&&!done){const f=$('.fbk',e);f.className='fbk '+(log[log.length-1].ok?'good':'bad');}
+    if(done&&cfg.onDone)cfg.onDone(n,order.length);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return start();const b=ev.target.closest('[data-b]');if(!b)return;const c=cfg.cards[order[i]],ok=fits(c,b.dataset.b);
+    log.push({ok,t:c.t,why:c.why,want:Array.isArray(c.b)?c.b[0]:c.b});i++;draw();});
+  start();return{restart:start};}
+
+/* cfg: {start:'n1', meters:[{id,label,max,start,good:true}], you:'You', them:'Greg',
+         nodes:{id:{say, note, opts:[{t, tag, fb, tone:'good'|'ok'|'bad', d:{meterId:+1}, to:'id'}], end:true, endText}},
+         onEnd(state)}  — tag is a short label shown after choosing (e.g. "Open question", "Righting reflex") */
+function scenario(q,cfg){const e=el(q);let st;
+  const begin=()=>{st={node:cfg.start,m:Object.fromEntries((cfg.meters||[]).map(m=>[m.id,m.start||0])),log:[],tags:[]};draw();};
+  function draw(){const n=cfg.nodes[st.node],ms=cfg.meters||[];
+    e.innerHTML=`<div class="stack">${ms.length?`<div class="scn-meters">${ms.map(m=>`<div class="meter"><span>${esc(m.label)}</span><div class="track"><i style="width:${clamp(st.m[m.id]/m.max,0,1)*100}%;background:${m.good===false?'var(--rose)':'var(--teal)'}"></i></div><b>${st.m[m.id]} / ${m.max}</b></div>`).join('')}</div>`:''}
+      <div class="chat" role="log" aria-live="polite">${st.log.map(l=>`<div class="bub ${l.c}">${l.who?`<span class="who">${esc(l.who)}</span>`:''}${l.h}</div>`).join('')}
+        ${n.note?`<div class="bub note">${esc(n.note)}</div>`:''}${n.say?`<div class="bub"><span class="who">${esc(cfg.them||'Client')}</span>${esc(n.say)}</div>`:''}</div>
+      ${n.end?`<div class="fbk good"><strong>${esc(n.endTitle||'End of conversation.')}</strong> ${esc(n.endText||'')}</div>${st.tags.length?`<p class="tiny">You used: ${esc([...new Set(st.tags)].join(', '))}.</p>`:''}<button type="button" class="btn" data-again>Replay and try other choices</button>`
+        :`<div class="opts">${n.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`}</div>`;
+    const lg=$('.chat',e);if(lg&&lg.lastElementChild&&st.log.length)lg.lastElementChild.scrollIntoView({block:'nearest'});
+    if(n.end&&cfg.onEnd)cfg.onEnd(st);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return begin();const b=ev.target.closest('[data-k]');if(!b)return;const n=cfg.nodes[st.node],o=n.opts[+b.dataset.k];
+    if(n.say)st.log.push({c:'',who:cfg.them||'Client',h:esc(n.say)});
+    st.log.push({c:'you',who:cfg.you||'You',h:esc(o.t)});
+    if(o.fb||o.tag)st.log.push({c:'note',h:`${o.tag?`<span class="tag ${o.tone==='good'?'g':o.tone==='bad'?'r':'a'}">${esc(o.tag)}</span> `:''}${esc(o.fb||'')}`});
+    if(o.tag)st.tags.push(o.tag);Object.entries(o.d||{}).forEach(([k,v])=>{const m=(cfg.meters||[]).find(x=>x.id===k);st.m[k]=clamp((st.m[k]||0)+v,0,m?m.max:99);});
+    st.node=o.to;draw();});
+  begin();return{restart:begin};}
+
+/* items: [[question, [4 options], answerIndex, explanation]]  cfg:{pass:.8, onPass()} */
+function quiz(q,items,cfg){cfg=cfg||{};const e=el(q),id=e.id||'quiz';e.classList.add('quiz','stack');
+  e.innerHTML=items.map((it,i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${esc(it[0])}</legend>${it[1].map((o,j)=>`<label><input type="radio" name="${id}q${i}" id="${id}q${i}o${j}" value="${j}"><span>${esc(o)}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')+
+    `<div class="panel" role="status" aria-live="polite"><p class="kit-q" data-res>Answer every question, then check.</p></div><div class="row"><button class="btn primary" type="button" data-check>Check my answers</button><button class="btn" type="button" data-clear>Clear</button></div>`;
+  e.addEventListener('click',ev=>{const res=$('[data-res]',e);
+    if(ev.target.closest('[data-clear]')){$$('input',e).forEach(x=>x.checked=false);$$('.fb',e).forEach(f=>f.hidden=true);res.textContent='Answer every question, then check.';return;}
+    if(!ev.target.closest('[data-check]'))return;let n=0;const miss=items.findIndex((_,i)=>!$(`input[name=${id}q${i}]:checked`,e));
+    if(miss>=0){res.textContent=`Question ${miss+1} still needs an answer.`;$(`#${id}q${miss}o0`).focus();return;}
+    items.forEach((it,i)=>{const ok=+$(`input[name=${id}q${i}]:checked`,e).value===it[2];if(ok)n++;const fb=$(`[data-q="${i}"] .fb`,e);fb.hidden=false;fb.innerHTML=`<span class="${ok?'right':'wrong'}">${ok?'Correct.':'Not quite.'}</span> ${esc(it[3])}`;});
+    const pass=n/items.length>=(cfg.pass||.8);res.textContent=`${n} of ${items.length}. ${pass?'Well done.':'Read the explanations and try again.'}`;if(pass){store.set('quiz',n);if(cfg.onPass)cfg.onPass(n);}});}
+
+const CHECKIN=['Workload','Stress management','Sleep quality','Diet and hydration','Social life'];
+function checkIn(q){const e=el(q);let v=store.get('checkin',null);try{const g=localStorage.getItem('pace-m1-checkin');if(!v&&g)v=JSON.parse(g);}catch(x){}v=v||[5,5,5,5,5];
+  const msg=()=>{const lo=CHECKIN.filter((_,i)=>v[i]<=3);return lo.length?`Low right now: ${lo.join(', ').toLowerCase()}. Worth raising with your mentor. Your own DIMs and SIMs shape how you show up for clients.`:'Thanks for checking in. This stays on your device.';};
+  e.innerHTML=`<div class="stack"><h3>How are you going?</h3><p class="tiny">1 = struggling, 10 = going really well. Only you can see this.</p>${CHECKIN.map((c,i)=>`<label class="ctl" for="ci${i}"><span class="ctl-top"><span>${c}</span><output id="ci${i}o">${v[i]}</output></span><input id="ci${i}" type="range" min="1" max="10" value="${v[i]}" data-i="${i}"></label>`).join('')}<p class="tiny" data-msg role="status">${esc(msg())}</p></div>`;
+  e.addEventListener('input',ev=>{const i=+ev.target.dataset.i;v[i]=+ev.target.value;$('#ci'+i+'o').textContent=v[i];store.set('checkin',v);try{localStorage.setItem('pace-m1-checkin',JSON.stringify(v));}catch(x){}$('[data-msg]',e).textContent=msg();});}
+
+/* cfg: {id, q, lo:'Least', hi:'Most', value, onChange(v)} */
+function scale(q,cfg){const e=el(q);let v=cfg.value==null?null:cfg.value;
+  const draw=()=>{e.innerHTML=`<div class="stack"><p class="lab">${esc(cfg.q)}</p><div class="scale" role="group" aria-label="${esc(cfg.q)}">${Array.from({length:11},(_,i)=>`<button type="button" data-v="${i}" aria-pressed="${v===i}">${i}</button>`).join('')}</div><p class="tiny">0 = ${esc(cfg.lo||'least')} · 10 = ${esc(cfg.hi||'most')}</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;v=+b.dataset.v;draw();if(cfg.onChange)cfg.onChange(v);});draw();return{get:()=>v};}
+
+function acc(q,rows){el(q).innerHTML=rows.map(r=>`<details class="acc"><summary>${esc(r[0])}</summary><div class="body">${r[1]}</div></details>`).join('');}
+function meters(q,rows){el(q).innerHTML=`<div class="meters">${rows.map(m=>`<div class="meter"><span>${esc(m[0])}</span><div class="track"><i style="width:${Math.round(clamp(m[1],0,1)*100)}%${m[3]?';background:'+m[3]:''}"></i></div><b>${esc(m[2]||'')}</b></div>`).join('')}</div>`;}
+
+/* cfg: {hash:'healing', label:'Twin Peaks: protection over time', why:'See the two lines move as tissue heals.'} */
+function painLink(q,cfg){el(q).innerHTML=`<div class="plink"><p class="eyebrow">Understanding Pain</p><p><strong>${esc(cfg.label)}</strong> ${esc(cfg.why||'')}</p><div class="row"><a class="btn sm" href="${PAIN}#${esc(cfg.hash||'start')}" target="_blank" rel="noopener">Open in Understanding Pain ↗</a></div></div>`;}
+
+/* cfg: {actions:[..], mentorQ:'Question to take to your mentor'} */
+function commit(q,cfg){const e=el(q);let s=store.get('commit',{a:-1,own:'',q:''});
+  const draw=()=>{e.innerHTML=`<div class="stack"><h3>Take it to clinic</h3><p class="muted">Pick one thing to try before the next session.</p><div class="opts">${cfg.actions.map((a,i)=>`<button type="button" class="opt${s.a===i?' good':''}" data-a="${i}">${esc(a)}</button>`).join('')}</div>
+    <label class="ctl" for="cm-own"><span class="lab">Or write your own</span><textarea id="cm-own" placeholder="No client names or details.">${esc(s.own)}</textarea></label>
+    <div class="callout navy"><strong>Bring to your mentor:</strong> ${esc(cfg.mentorQ)}</div>
+    <label class="ctl" for="cm-q"><span class="lab">A question of your own for your mentor</span><textarea id="cm-q">${esc(s.q)}</textarea></label><p class="tiny">Kept on this device only.</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;s.a=+b.dataset.a;store.set('commit',s);draw();});
+  e.addEventListener('input',ev=>{if(ev.target.id==='cm-own')s.own=ev.target.value;if(ev.target.id==='cm-q')s.q=ev.target.value;store.set('commit',s);});draw();}
+
+return{$,$$,esc,clamp,store,setId,seg,app,predict,sorter,scenario,quiz,checkIn,scale,acc,meters,painLink,commit,PAIN};
+})();
+
+/* ================= Workshop code starts here: Session 4 ================= */
+(function(){
+const {$,$$,esc,clamp,store,seg}=P;
+P.setId('m1-s4');
+const narrow=()=>window.innerWidth<620;
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- small helpers (same as Session 1) ---------- */
+function note(q,cfg){const e=$(q),k='note-'+cfg.id;
+  e.innerHTML=`<div class="stack"><label class="ctl" for="nt-${cfg.id}"><span class="lab">${esc(cfg.q)}</span><textarea id="nt-${cfg.id}" placeholder="Your own words. No client names or details.">${esc(store.get(k,''))}</textarea></label>
+    <div class="row"><button type="button" class="btn sm" data-cmp>${esc(cfg.btn||'Compare with some examples')}</button><span class="tiny">Kept on this device only.</span></div>
+    <div class="callout" hidden>${cfg.ex.length>1?`<ul>${cfg.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(cfg.ex[0])}</p>`}</div></div>`;
+  $('textarea',e).addEventListener('input',ev=>store.set(k,ev.target.value));
+  $('[data-cmp]',e).addEventListener('click',()=>{const c=$('.callout',e);c.hidden=!c.hidden;});}
+function goals(q,list){const e=$(q);const done=list.map(()=>false);
+  const draw=()=>{e.innerHTML=list.map((g,i)=>`<li class="${done[i]?'done':''}"><span class="tick" aria-hidden="true">✓</span><span>${esc(g.t)}${done[i]?`<small>${esc(g.shows)}</small>`:''}</span></li>`).join('');};
+  draw();return{check(){let ch=false;list.forEach((g,i)=>{if(!done[i]&&g.test()){done[i]=true;ch=true;}});if(ch)draw();},reset(){done.fill(false);draw();}};}
+/* one question, a reason for every option, retry until right */
+function choice(q,cfg){const e=$(q);
+  e.innerHTML=`<div class="stack"><p class="eyebrow">${esc(cfg.label||'What would you say?')}</p><p class="kit-q">${esc(cfg.q)}</p><div class="opts">${cfg.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${esc(o[0])}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`;
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;const o=cfg.opts[+b.dataset.i];b.classList.add(o[1]?'good':'bad');
+    if(o[1])$$('.opt',e).forEach(x=>x.disabled=true);const f=$('.fbk',e);f.hidden=false;f.className='fbk '+(o[1]?'good':'bad');f.innerHTML=`<strong>${o[1]?'Yes.':'Not this one.'}</strong> ${esc(o[2])}`;});}
+/* two-button situations with a reason (Session 1 pattern) */
+function sits(q,cfg){const e=$(q);let n=0;
+  e.innerHTML=cfg.items.map((s,i)=>`<div class="sit" data-i="${i}"><p><strong>${i+1}.</strong> ${esc(s.t)}</p><div class="two">${cfg.choices.map(c=>`<button type="button" class="opt" data-a="${c[0]}">${esc(c[1])}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`).join('');
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;const box=b.closest('.sit'),s=cfg.items[+box.dataset.i],ok=s.a===b.dataset.a;
+    if(!box.dataset.done){box.dataset.done=1;n++;}
+    $$('.opt',box).forEach(x=>{x.classList.remove('good','bad');if(x.dataset.a===s.a)x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('.fbk',box);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?'Yes.':'Have another look.'}</strong> ${esc(s.why)}`;
+    if(n===cfg.items.length&&cfg.onDone)cfg.onDone();});}
+function chips(q,list,set,cls,fn){const e=$(q);
+  const draw=()=>{e.innerHTML=list.map(c=>`<button type="button" class="chip ${cls}" data-c="${esc(c)}" aria-pressed="${set.has(c)}">${esc(c)}</button>`).join('');};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(set.has(c))set.delete(c);else set.add(c);draw();fn(c,set.has(c));});draw();return draw;}
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const pathOf=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+const txt=(x,y,s,o)=>{o=o||{};return `<text x="${x}" y="${y}" ${o.halo?`stroke="${o.halo}" stroke-width="4" paint-order="stroke" stroke-linejoin="round"`:''} font-size="${o.fs||12}" ${o.anchor?`text-anchor="${o.anchor}"`:''} ${o.fw?`font-weight="${o.fw}"`:''} fill="${o.fill||'var(--fg)'}" ${o.base?`dominant-baseline="${o.base}"`:''}>${s}</text>`;};
+const visible=id=>!$('#view-'+id).hidden;
+
+
+function fig(x,y,bend,o){o=o||{};const a=bend*Math.PI/180*72,hx=x+Math.sin(a)*44,hy=y-Math.cos(a)*44;let s=`<g stroke="var(--fg)" stroke-width="4" stroke-linecap="round" fill="none"><path d="M${x},${y} l-9,40 M${x},${y} l9,40"/><path d="M${x},${y} L${hx.toFixed(1)},${hy.toFixed(1)}"/>`;
+  const sx=x+Math.sin(a)*34,sy=y-Math.cos(a)*34;s+=`<path d="M${sx.toFixed(1)},${sy.toFixed(1)} l${(Math.sin(a+.5)*26).toFixed(1)},${(Math.cos(a+.5)*22).toFixed(1)}"/></g><circle cx="${(hx+Math.sin(a)*11).toFixed(1)}" cy="${(hy-Math.cos(a)*11).toFixed(1)}" r="11" fill="var(--surface)" stroke="var(--fg)" stroke-width="3"/>`;
+  const bx=x-Math.cos(a)*9+Math.sin(a)*12,by=y-Math.sin(a)*9-Math.cos(a)*12;
+  if(o.pain)s+=`<path d="M${(bx-18).toFixed(1)},${(by-8).toFixed(1)} l8,6 l-6,4 l10,8" stroke="var(--rose)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o.pain}"/>`;
+  if(o.injury)s+=`<path d="M${(bx+4).toFixed(1)},${(by-6).toFixed(1)} l3,7 l7,1 l-5,5 l2,7 l-7,-4 l-7,4 l2,-7 l-5,-5 l7,-1z" fill="var(--rose)"/>`;
+  if(o.ok)s+=`<circle cx="${(bx+4).toFixed(1)}" cy="${by.toFixed(1)}" r="10" fill="var(--teal)"/><path d="M${(bx-1).toFixed(1)},${by.toFixed(1)} l4,4 l7,-8" stroke="var(--on-accent)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;return s;}
+
+/* ================= START ================= */
+P.predict('#pr1',{q:'A client says “I know I should exercise, but…”. The most useful response is to…',opts:['Explain the benefits again','Reflect both sides and ask what matters to them','Give them a program anyway'],answer:1,why:'They are ambivalent. Arguing for change invites them to argue against it.'});
+P.predict('#pr2',{q:'Who should be making the case for change?',opts:['The clinician','The client','The GP'],answer:1,why:'People believe what they hear themselves say.'});
+P.predict('#pr3',{q:'A client is 9/10 on importance and 3/10 on confidence. They need…',opts:['More reasons to change','Help believing they can','A stricter plan'],answer:1,why:'Motivation is there. Confidence is the gap.'});
+P.checkIn('#checkin');
+$('#modmap').innerHTML=['How to be ethical and evidence based.','Understand pain and how to communicate it.','Deal with pain using symptom modification.','Elicit behaviour change and address misconceptions.','Prescribe exercise and build action plans with a BPS approach.','Put it all together.']
+  .map((m,i)=>`<div class="maptile${i===3?' now':''}"><b>SESSION ${i+1}${i===3?' · TODAY':''}</b><span>${esc(m)}</span></div>`).join('');
+
+/* ================= SPIRIT ================= */
+P.sorter('#spirit-sort',{title:'Spirit of MI or authoritative style?',buckets:[{id:'mi',label:'Spirit of MI'},{id:'au',label:'Authoritative style'}],doneText:'The authoritative style is not wrong because it gives information. It is wrong because it decides for the client.',cards:[
+  {t:'“You know your life best. What would fit?”',b:'mi',why:'Collaboration.'},{t:'“What would you like to be able to do again?”',b:'mi',why:'Evocation.'},
+  {t:'“It’s up to you. I’ll support whatever you decide.”',b:'mi',why:'Autonomy.'},{t:'“You’ve kept walking the dog through all of this. That takes commitment.”',b:'mi',why:'Evocation, through an affirmation.'},
+  {t:'“Let’s work this out together.”',b:'mi',why:'Collaboration.'},{t:'“Would it be OK if I shared what we know about that?”',b:'mi',why:'Autonomy: asking permission.'},
+  {t:'“What worries you most about staying as you are?”',b:'mi',why:'Evocation.'},{t:'“If you don’t start exercising, your diabetes will get worse.”',b:'au',why:'Confrontation.'},
+  {t:'“You don’t understand how serious this is.”',b:'au',why:'Confrontation.'},{t:'“Let me explain why strength training is essential.”',b:'au',why:'Education.'},
+  {t:'“You need to do these three times a week.”',b:'au',why:'Authority.'},{t:'“You just need more discipline.”',b:'au',why:'Confrontation.'},
+  {t:'“The research is clear, so there’s no reason not to.”',b:'au',why:'Education.'},{t:'“I’m the professional. Trust me.”',b:'au',why:'Authority.'}]});
+const PROC=[['Engaging','Establish a trusting relationship and develop rapport.','“Tell me a bit about what brought you in.”'],['Focusing','Establish a clear direction and goal with the client; have them state the behaviour or issue they want to address while recognising potential barriers.','“Of everything we’ve talked about, what matters most to work on?”'],
+  ['Evoking','Evoke the client’s motivation and reasons for change; draw out internal motivation and direct it toward a specific behaviour.','“Why would that be important to you?”'],['Planning','Help the client develop the skills to make the change, remove barriers and set tangible steps.','“What would a first step look like this week?”']];
+let procPick=[];const procShow=[2,0,3,1];
+function drawProc(){$('#proc').innerHTML=procShow.map(i=>{const k=procPick.indexOf(i);return `<button type="button" class="opt${k>=0?' ok':''}" data-o="${i}" ${k>=0?'disabled':''}><span class="n">${k>=0?k+1:''}</span>${esc(PROC[i][0])}</button>`;}).join('');}
+$('#proc').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;procPick.push(+b.dataset.o);drawProc();if(procPick.length===4){const ok=procPick.every((v,i)=>v===i),f=$('#proc-fb');f.hidden=false;f.className='fbk '+(ok?'good':'bad');
+  f.innerHTML=(ok?'<strong>Yes.</strong> ':'<strong>Not quite. The order is:</strong> ')+'<ol>'+PROC.map(p=>`<li><strong>${p[0]}:</strong> ${esc(p[1])} <em>${esc(p[2])}</em></li>`).join('')+'</ol>';}});
+$('#proc-reset').addEventListener('click',()=>{procPick=[];$('#proc-fb').hidden=true;drawProc();});drawProc();
+
+/* ================= STAGES ================= */
+const STG=['Precontemplation','Contemplation','Preparation','Action','Maintenance','Relapse'];
+const QUO=[['“My back’s just like this. Exercise won’t change it.”',0],['“My GP sent me. I don’t really see the point.”',0],['“I know I should move more, but I’m scared of flaring it up.”',1],['“Part of me wants to get back to the gym. Part of me thinks I’ll hurt myself again.”',1],
+  ['“I’ve been looking at pool timetables.”',2],['“I bought new runners. I want to start next week.”',2],['“I’ve walked three mornings this week.”',3],['“I did the exercises you showed me, most days.”',3],
+  ['“It’s been six months. It’s just part of my week now.”',4],['“I notice when I skip it, so I don’t.”',4],['“I was going well, then Mum got sick and I stopped everything.”',5],['“I had a flare and haven’t been back since.”',5]];
+let qOrder=QUO.map((_,i)=>i).sort(()=>Math.random()-.5),qi=0,qPinned=[],qFirst=0,qTried=false;
+function drawLine(){const n=narrow(),W=n?360:720,H=n?150:130,xs=[0,1,2,3,4].map(i=>(n?36:70)+i*((W-(n?72:140))/4)),y=60;let s='';
+  s+=`<line x1="${xs[0]}" y1="${y}" x2="${xs[4]}" y2="${y}" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<path d="M${xs[3]},${y+16} C${xs[3]},${y+60} ${xs[1]},${y+60} ${xs[1]},${y+20}" fill="none" stroke="var(--rose)" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#rla)"/>`+txt((xs[1]+xs[3])/2,y+58,`Relapse: back to an earlier stage${qPinned.filter(q=>QUO[q][1]===5).length?' ('+qPinned.filter(q=>QUO[q][1]===5).length+')':''}`,{anchor:'middle',fs:n?11:12,fill:'var(--rose)',fw:700,halo:'var(--surface)'});
+  STG.slice(0,5).forEach((st,i)=>{const cnt=qPinned.filter(q=>QUO[q][1]===i).length;s+=`<circle cx="${xs[i]}" cy="${y}" r="${12+cnt*3}" fill="var(--teal)" fill-opacity="${.2+cnt*.2}" stroke="var(--teal-ink)" stroke-width="2"/>`+txt(xs[i],y+1,cnt||'',{anchor:'middle',fs:12,fw:700,base:'middle'});
+    const lab=n?['Pre-','Contem-','Prepar-','Action','Mainten-'][i]:st;s+=txt(xs[i],y-24,lab,{anchor:'middle',fs:n?11:12.5,fw:700});});
+  $('#rl').innerHTML=`<svg viewBox="0 0 ${W} ${H}"><defs><marker id="rla" markerWidth="10" markerHeight="10" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8z" fill="var(--rose)"/></marker></defs>${s}</svg>`;
+  const B=['Knowledge and understanding','Motivation and expectations','Decision and commitment','Planning','Action','Self-regulation'],bw=(W-20)/6;let b='';
+  B.forEach((t,i)=>{const x=10+i*bw,words=t.split(' ');const lines=n?words.reduce((a,w)=>{const l=a[a.length-1];if(l&&(l+' '+w).length<=10)a[a.length-1]=l+' '+w;else a.push(w);return a;},[]):(t.length>16?[words.slice(0,Math.ceil(words.length/2)).join(' '),words.slice(Math.ceil(words.length/2)).join(' ')]:[t]);
+    b+=`<rect x="${x+2}" y="26" width="${bw-4}" height="${n?62:46}" rx="8" fill="${i<3?'var(--orange-soft)':'var(--teal-soft)'}"/>`+lines.map((l,k)=>txt(x+bw/2,26+(n?62:46)/2+(k-(lines.length-1)/2)*13+1,l,{anchor:'middle',fs:n?10.5:11.5,fw:700,base:'middle'})).join('');});
+  const dx=10+3*bw;b+=`<line x1="${dx}" y1="16" x2="${dx}" y2="${n?98:82}" stroke="var(--fg)" stroke-width="2.5" stroke-dasharray="4 3"/>`+txt(dx-6,14,'Not ready: build motivation',{anchor:'end',fs:11,fw:700,fill:'var(--orange-ink)'})+txt(dx+6,14,'Ready: build confidence',{fs:11,fw:700,fill:'var(--teal-ink)'});
+  $('#bcp').innerHTML=`<svg viewBox="0 0 ${W} ${n?104:90}">${b}</svg>`;}
+function drawQ(){if(qi>=QUO.length){$('#q-title').textContent='All twelve pinned';$('#q-text').textContent=`${qFirst} of 12 right first time.`;$('#q-btns').innerHTML='';$('#q-next').hidden=false;$('#q-next').textContent='Shuffle and go again';return;}
+  const q=QUO[qOrder[qi]];$('#q-title').textContent=`Quote ${qi+1} of 12`;$('#q-text').textContent=q[0];$('#q-score').textContent=`${qFirst} right first time`;qTried=false;
+  $('#q-btns').innerHTML=STG.map((s,i)=>`<button type="button" class="opt" data-s="${i}">${s}</button>`).join('');$('#q-fb').hidden=true;$('#q-next').hidden=true;}
+function drawPinned(){$('#q-pinned').innerHTML=STG.map((s,i)=>{const qs=qPinned.filter(q=>QUO[q][1]===i);return qs.length?`<div><p class="lab">${s}</p><div class="pinned">${qs.map(q=>`<span>${esc(QUO[q][0])}</span>`).join('')}</div></div>`:'';}).join('')||'<p class="tiny">Nothing pinned yet.</p>';}
+const STWHY=['Not considering change. No sense that it would help.','Weighing it up. Both sides at once.','Getting ready. Small concrete steps.','Doing it.','It has become part of life.','A slip back. Normal, and something to learn from.'];
+$('#q-btns').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const q=QUO[qOrder[qi]],ok=+b.dataset.s===q[1],f=$('#q-fb');f.hidden=false;f.className='fbk '+(ok?'good':'bad');
+  if(ok){if(!qTried)qFirst++;qPinned.push(qOrder[qi]);$$('#q-btns .opt').forEach(x=>x.disabled=true);b.classList.add('good');f.innerHTML=`<strong>${STG[q[1]]}.</strong> ${STWHY[q[1]]}`;$('#q-next').hidden=false;$('#q-next').textContent=qi<11?'Next quote →':'Finish';drawLine();drawPinned();}
+  else{qTried=true;b.classList.add('bad');b.disabled=true;f.innerHTML='<strong>Not this one.</strong> Listen for how ready they sound.';}});
+$('#q-next').addEventListener('click',()=>{if(qi>=QUO.length){qOrder.sort(()=>Math.random()-.5);qi=0;qPinned=[];qFirst=0;drawLine();drawPinned();drawQ();return;}qi++;drawQ();});
+drawLine();drawQ();drawPinned();
+P.sorter('#task-sort',{title:'Match the primary task to the stage',buckets:STG.map((s,i)=>({id:'s'+i,label:s})),doneText:'Match your task to where they are, not where you want them to be.',cards:[
+  {t:'Raising awareness',b:'s0',why:'Precontemplation.'},{t:'Resolving ambivalence and helping the client choose to make the change',b:'s1',why:'Contemplation.'},
+  {t:'Helping the client identify appropriate change strategies',b:'s2',why:'Preparation.'},{t:'Helping implement the change strategies and learn to limit or eliminate potential relapses',b:'s3',why:'Action.'},
+  {t:'Developing new skills for maintaining recovery and habits',b:'s4',why:'Maintenance.'},{t:'Normalise it, find what was learned, and re-enter at the right stage',b:'s5',why:'Relapse.'}]});
+const ACTS=['Raise awareness','Resolve ambivalence','Choose strategies together','Support and troubleshoot the change','Build maintenance skills','Hand over a detailed program'],ACTSTG=[0,1,2,3,4,2.6];
+function drawMm(){const s=+$('#mm-s').value,a=+$('#mm-a').value,gap=ACTSTG[a]-s,fit=clamp(1-Math.abs(gap)/3,0,1);$('#mm-s-out').textContent=STG[s];$('#mm-a-out').textContent=ACTS[a];
+  P.meters('#mm-meter',[['Fit',fit,fit>.8?'Good':fit>.4?'So-so':'Poor',fit>.8?'var(--teal)':fit>.4?'var(--orange)':'var(--rose)']]);
+  let r;if(s===0&&a===5)r='They nod, take the sheet, and you never see them again.';else if(Math.abs(gap)<.5)r='A good match. You are working where they are.';
+  else if(gap>0)r=`Too far ahead. ${STG[s]} needs ${ACTS[s].toLowerCase()} first. Jumping ahead usually produces “yes, but…”.`;else r=`Behind them. They are ready for more than ${ACTS[a].toLowerCase()}. Holding them back can stall momentum.`;$('#mm-read').textContent=r;}
+['#mm-s','#mm-a'].forEach(q=>$(q).addEventListener('input',drawMm));drawMm();
+
+/* ================= TALK: three conversations ================= */
+const SC=(t,tag,tone,fb,d,to)=>({t,tag,tone,fb,d,to});
+const SUSAN={them:'Susan',start:'n1',nodes:{
+  n1:{say:'My GP said I should see you. I’ve got a disc bulge at L4. I brought the MRI.',opts:[SC('Thanks for bringing that. Before we look at it, tell me how things have been for you.','Open question','good','She gets to tell her story first.',{trust:1},'n2'),SC('Let’s have a look at the scan and I’ll explain what’s going on.','Unsolicited advice','ok','You’ve made the scan the centre of the session.',{},'n2'),SC('Disc bulges are normal. It’s nothing to worry about.','Righting reflex','bad','True, and she just heard you dismiss three years of pain.',{trust:-2},'n2')]},
+  n2:{say:'It’s been three years. I had to stop nursing. My husband’s carrying us and I hate it.',opts:[SC('That sounds really hard. You’ve lost work you cared about, and you feel you’re not pulling your weight.','Reflection','good','She feels heard. That is change talk about the status quo.',{trust:2,ct:1},'n3'),SC('Have you tried any exercise?','Closed question','ok','You skipped past what she just told you.',{},'n3'),SC('Getting stronger will get you back to work.','Righting reflex','bad','Your reason, not hers.',{trust:-1},'n3')]},
+  n3:{say:'I did try. I went to a gym with a trainer. Then I hurt my back doing rows, and I think that made the bulge worse. I haven’t been back.',opts:[SC('So you gave it a real go, and it ended in a way that scared you.','Reflection','good','A reflection with an affirmation inside it.',{trust:1,ct:1},'n4'),SC('That wouldn’t have made the bulge worse.','Righting reflex','bad','Correcting her now makes her defend the belief.',{trust:-2},'n4'),SC('What was the trainer getting you to do?','Closed question','ok','A fair question, but it moves to details before feelings.',{},'n4')]},
+  n4:{say:'Exactly. So part of me thinks I should do something. And part of me thinks I’ll just wreck it again.',opts:[SC('(Say nothing. Wait.)','Silence','good','She fills the space: “I do miss feeling strong.”',{ct:2},'n5'),SC('On one hand you want to do something. On the other you’re worried about making it worse.','Reflection','good','A double-sided reflection. Both sides, without taking one.',{ct:1,trust:1},'n5'),SC('You won’t wreck it. We’ll be careful.','Righting reflex','ok','Reassurance she didn’t ask for. She says, “I suppose.”',{},'n5')]},
+  n5:{say:'I miss feeling strong. And I miss hiking with my husband. We haven’t done that in years.',opts:[SC('What would it mean to you to be out on a track with him again?','Open question','good','You invited advantages of change.',{ct:2},'n6'),SC('Hiking is great exercise for backs.','Unsolicited advice','ok','True, and it turns her reason into your lecture.',{},'n6'),SC('You’d need to build up a lot before you could hike.','Confrontation','bad','You just made her goal sound far away.',{ct:-2,trust:-1},'n6')]},
+  n6:{say:'It’d mean I’m me again. Not just someone with a bad back. I think I could do short walks. Maybe.',opts:[SC('You’re picturing yourself as you again, and short walks feel possible. You’ve already kept going through three hard years.','Reflection','good','Reflection plus affirmation of her persistence.',{ct:1,trust:1},'n7'),SC('Great, so let’s do 30 minutes a day.','Unsolicited advice','bad','You jumped to planning with your plan.',{ct:-1},'n7'),SC('On a scale of 0 to 10, how confident are you that you could walk for 10 minutes, three days this week?','Open question','good','A scaling question on confidence.',{ct:1},'n7')]},
+  n7:{say:'Maybe a 5. I’d want to know I’m not making it worse.',opts:[SC('Why a 5 and not a 2?','Open question','good','She tells you her own reasons for confidence.',{ct:2},'end'),SC('Would it be OK if I shared what we know about discs and movement? Then you can decide what feels right.','Asking permission','good','Information, offered and accepted.',{trust:2},'end'),SC('A 5 isn’t very high. You need to believe in yourself.','Confrontation','bad','She hears that she is failing at confidence too.',{trust:-2},'end')]},
+  end:{end:true,endTitle:'Summary',endText:'“So: three hard years, work and hiking lost, a gym experience that scared you. And you miss feeling strong, you want to be out walking with your husband again, and short walks feel possible. Where would you like to start?”'}}};
+const DAVE={them:'Dave',start:'n1',nodes:{
+  n1:{say:'I know what you’re going to say. Lose weight, exercise more. I’ve heard it all before.',opts:[SC('Sounds like you’ve had a lot of people telling you what to do.','Reflection','good','He relaxes a little. You didn’t become the next lecture.',{trust:2},'n2'),SC('Well, they’re right. The guidelines are 150 minutes a week at least.','Confrontation','bad','You became exactly who he expected.',{trust:-2},'n2'),SC('So, how much exercise are you doing at the moment?','Closed question','ok','Straight to the audit. He shrugs.',{},'n2')]},
+  n2:{say:'Ha. Yeah. The only running I do is to the fridge. Work’s flat out, then I’m on the couch.',opts:[SC('Work takes a lot out of you, and by the end of the day there’s not much left.','Reflection','good','You heard the tiredness under the joke.',{trust:1,ct:1},'n3'),SC('That’s why your diabetes is getting worse.','Confrontation','bad','The joke stops. So does the conversation.',{trust:-2},'n3'),SC('Ha, me too some days.','Reflection','ok','Friendly, but it keeps things on the surface.',{trust:1},'n3')]},
+  n3:{say:'Honestly, I think it’s too late for me. I’m 52. Ship has sailed.',opts:[SC('(Say nothing. Wait.)','Silence','good','He fills it: “Although… I used to be pretty fit. I played footy till I was 30.”',{ct:2},'n4'),SC('It’s never too late! People start at 80.','Righting reflex','bad','He hears that his feelings are wrong.',{trust:-1},'n4'),SC('What makes you say it’s too late?','Open question','ok','A good question, a little early. He gives you the list of reasons.',{},'n4')]},
+  n4:{say:'I used to be pretty fit, you know. Played footy until I was 30. The kids keep asking me to kick the footy with them.',opts:[SC('You played for years. That took real commitment. What would kicking the footy with them be like?','Affirmation','good','An affirmation, then an open question about advantages of change.',{ct:2,trust:1},'n5'),SC('So you should start kicking the footy then.','Unsolicited advice','ok','His idea, now your instruction.',{ct:-1},'n5'),SC('That was over 20 years ago. You’d need to build up slowly.','Confrontation','bad','You told him how far away it is.',{ct:-2},'n5')]},
+  n5:{say:'It’d be great. I hate sitting on the sidelines. My youngest asked why I never play.',opts:[SC('That stung. You want to be in the game with them, not watching.','Reflection','good','He nods. That is a strong disadvantage of the status quo.',{ct:2,trust:1},'n6'),SC('Kids notice everything.','Reflection','ok','True, and it misses what he feels.',{},'n6'),SC('Then you need to lose some weight first.','Righting reflex','bad','A barrier you just added.',{ct:-1,trust:-1},'n6')]},
+  n6:{say:'Yeah. But I get puffed walking up the stairs. I don’t know where I’d even start.',opts:[SC('Would it be OK if I shared a few ways other people have started? Then you can tell me what might fit.','Asking permission','good','Information offered, choice kept with him.',{trust:2},'n7'),SC('Start with 30 minutes of walking every day.','Unsolicited advice','bad','Too big, and not his idea.',{ct:-1},'n7'),SC('Where do you think you’d start?','Open question','good','His plan, his words.',{ct:1},'n7')]},
+  n7:{say:'Maybe a kick in the park on Saturdays. Ten minutes, see how I go.',opts:[SC('On a scale of 0 to 10, how confident are you that you could do that this Saturday?','Open question','good','A scaling question on confidence. He says 6.',{ct:1},'end'),SC('Ten minutes isn’t much. Let’s make it 30.','Righting reflex','bad','You traded his plan for yours.',{ct:-2,trust:-1},'end'),SC('Good. And no junk food either.','Unsolicited advice','bad','A second change he did not ask for.',{trust:-1},'end')]},
+  end:{end:true,endTitle:'Summary',endText:'“So, you’ve heard plenty of advice, work leaves you flat, and part of you wonders if it’s too late. And you were a footy player for years, you hate watching from the sidelines, and you’d like to try ten minutes with the kids on Saturday. What would help that happen?”'}}};
+const GRACE={them:'Grace',start:'n1',nodes:{
+  n1:{say:'My GP wants me to do strength training for my bones. I’m a bit nervous about it, to be honest.',opts:[SC('Tell me more about the nervous part.','Open question','good','You went towards the feeling, not away from it.',{trust:1},'n2'),SC('Strength training is the best thing for osteoporosis.','Unsolicited advice','ok','True. She already knows it is what she is “supposed” to do.',{},'n2'),SC('There’s nothing to be nervous about.','Righting reflex','bad','Her worry, dismissed.',{trust:-2},'n2')]},
+  n2:{say:'I don’t want to break something. And I don’t want to end up looking all bulky and muscly.',opts:[SC('Two worries: getting hurt, and how it might change the way you look.','Reflection','good','A clean reflection of both concerns.',{trust:2},'n3'),SC('You won’t get bulky. Women don’t have the hormones for that.','Righting reflex','bad','Correcting “too muscular” straight away makes her defend it.',{trust:-2},'n3'),SC('Lots of people worry about that.','Affirmation','ok','Normalising, but a little vague.',{trust:1},'n3')]},
+  n3:{say:'I do yoga twice a week. I love it. I just feel out of place in gyms.',opts:[SC('You’ve kept up yoga twice a week. That’s real commitment, and you know how to look after your body.','Affirmation','good','She lights up. Her yoga is a strength to build on.',{trust:1,ct:1},'n4'),SC('Yoga won’t do much for bone density, though.','Confrontation','bad','You took away the thing she is proud of.',{trust:-2,ct:-1},'n4'),SC('Why do you feel out of place?','Open question','ok','Fair, but you skipped the yoga.',{},'n4')]},
+  n4:{say:'I just picture big men grunting and throwing heavy weights around. That’s not me.',opts:[SC('When you hear “strength training”, that’s the picture that comes up. What would strength training that suits you look like?','Open question','good','You explored her picture, then invited her own version.',{ct:2},'n5'),SC('It’s not all like that, you know.','Righting reflex','ok','True, and it closes the topic.',{},'n5'),SC('You just need to get over that.','Confrontation','bad','She goes quiet.',{trust:-2},'n5')]},
+  n5:{say:'Somewhere quiet, I suppose. Maybe with a few other women. I want my bones to be stronger, I just want to feel safe doing it.',opts:[SC('Stronger bones really matter to you, and feeling safe is the key to getting there.','Reflection','good','Her change talk, reflected back.',{ct:2},'n6'),SC('A gym is the safest place, with supervision.','Righting reflex','bad','You argued with her preference.',{trust:-1},'n6'),SC('OK. Let’s book you into our gym.','Unsolicited advice','bad','Not quiet, not her choice.',{ct:-1},'n6')]},
+  n6:{say:'Is it even safe for me to lift things, with my bones the way they are?',opts:[SC('Would it be OK if I shared what we know about loading bones? Then you can decide.','Asking permission','good','She says yes. Now the information has somewhere to land.',{trust:2},'n7'),SC('Absolutely. Bones get stronger with load.','Unsolicited advice','ok','Correct, a little fast. She looks unsure.',{},'n7'),SC('Your GP wouldn’t have sent you if it wasn’t.','Confrontation','bad','Authority, not understanding.',{trust:-1},'n7')]},
+  n7:{say:'That makes sense. I could maybe try a small group class, or something at home.',opts:[SC('You’re thinking about a small group or home. How confident are you, 0 to 10, that you could start one of those in the next fortnight?','Open question','good','A scaling question on confidence. She says 7.',{ct:1},'end'),SC('Home won’t be heavy enough.','Confrontation','bad','You closed one of her two options.',{ct:-1},'end'),SC('I’ll write you a gym program.','Unsolicited advice','bad','Back to the gym she just told you she avoids.',{trust:-1},'end')]},
+  end:{end:true,endTitle:'Summary',endText:'“So: you’re nervous about getting hurt and about bulking up, and gyms don’t feel like you. And you love your yoga, you want stronger bones, and a small group or home program feels possible. Which would you like to try first?”'}}};
+const TALK={susan:[SUSAN,'Susan, 42. Disc bulge at L4, stopped nursing three years ago, tried a gym and hurt her back doing rows.'],dave:[DAVE,'Dave, 52. Type 2 diabetes, works long hours, low energy, “too late for me”.'],grace:[GRACE,'Grace, 60. Osteoporosis, loves yoga, nervous about injury and “getting too muscular”.']};
+const SKILLS=['Open question','Affirmation','Reflection','Summary','Asking permission','Silence'];
+function talk(who){const [S,brief]=TALK[who];$('#talk-brief').textContent=brief;const host=$('#talk-scn');const n=host.cloneNode(false);host.replaceWith(n);$('#talk-sum').hidden=true;
+  P.scenario('#talk-scn',{start:S.start,them:S.them,meters:[{id:'ct',label:'Change talk',max:10,start:2},{id:'trust',label:'Trust',max:10,start:4}],nodes:S.nodes,
+    onEnd:st=>{const used=new Set(st.tags),good=SKILLS.filter(k=>used.has(k)),miss=SKILLS.filter(k=>!used.has(k)&&k!=='Summary'),traps=[...used].filter(t=>['Righting reflex','Unsolicited advice','Confrontation','Closed question'].includes(t));
+      const e=$('#talk-sum');e.hidden=false;e.innerHTML=`<strong>Change talk ${st.m.ct} of 10, trust ${st.m.trust} of 10.</strong> ${st.m.ct>=8?`${S.them} made the case for change.`:'Replay and try waiting, reflecting, or asking instead of telling.'}<br>OARS skills used: ${good.join(', ')||'none'}. ${miss.length?`Not used this time: ${miss.join(', ')}.`:''}${traps.length?` Traps you hit: ${traps.join(', ')}.`:''} The summary above is the S in OARS.`;}});}
+seg('#talk-who','data-v',talk,'susan');talk('susan');
+if(innerWidth<620)$('#toolkit-acc').open=false;
+const CT=[['“I hate that my husband has to do everything.”','dis'],['“It’s just my age.”',null],['“I’d love to kick the footy with them.”','adv'],['“I managed it before, years ago.”','opt'],['“I’ve tried all that.”',null],
+  ['“I might try the pool on Tuesday.”','int'],['“I don’t have time.”',null],['“If I got stronger, I could go back to work.”','adv'],['“I’m sick of missing out.”','dis'],['“I think I could do short walks.”','opt']];
+const CTK=[['dis','Disadvantage of the status quo'],['adv','Advantage of change'],['opt','Optimism'],['int','Intention']];let ctRight=0,ctDone=0;
+$('#ct').innerHTML=CT.map((c,i)=>`<div class="ct-row" data-i="${i}"><p>${esc(c[0])}</p><div class="two"><button type="button" class="opt" data-a="c">Change talk</button><button type="button" class="opt" data-a="s">Sustain talk</button></div><div class="ct-kinds" hidden>${CTK.map(k=>`<button type="button" class="opt" data-k="${k[0]}">${k[1]}</button>`).join('')}</div><div class="fbk" hidden></div></div>`).join('');
+$('#ct').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const row=b.closest('.ct-row'),c=CT[+row.dataset.i],f=$('.fbk',row);
+  if(b.dataset.a){if(row.dataset.a)return;row.dataset.a=1;const isC=b.dataset.a==='c',ok=isC===!!c[1];$$('[data-a]',row).forEach(x=>x.disabled=true);b.classList.add(ok?'good':'bad');
+    if(ok&&isC){$('.ct-kinds',row).hidden=false;f.hidden=true;return;}f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=ok?'<strong>Yes, sustain talk.</strong> Reflect it without arguing, then look for the other side.':c[1]?`<strong>It is change talk:</strong> ${CTK.find(k=>k[0]===c[1])[1].toLowerCase()}.`:'<strong>This is sustain talk.</strong> An argument for staying the same.';if(ok)ctRight++;ctDone++;}
+  else if(b.dataset.k){const ok=b.dataset.k===c[1];$$('[data-k]',row).forEach(x=>{x.disabled=true;if(x.dataset.k===c[1])x.classList.add('good');});if(!ok)b.classList.add('bad');if(ok)ctRight++;ctDone++;
+    f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=ok?'<strong>Yes.</strong> Invite more of it: “Tell me more about that.”':`<strong>Close.</strong> It is ${CTK.find(k=>k[0]===c[1])[1].toLowerCase()}.`;}
+  if(ctDone===CT.length)$('#ct-score').textContent=`${ctRight} of ${CT.length} fully right.`;});
+
+/* ================= TOOLS ================= */
+const AREAS=['Work','Physical activity','Relationships','Recovery'];
+const TOOL={susan:{cur:[3,1,3,3],say:'Three points go to work, and only one to physical activity. Where would she like them to go?',goal:['Susan’s goal','Be able to go for a hike with her husband without being limited by discomfort in her back.'],
+    dm:{prefill:{ps:['Can still manage somewhat','Less effort than adopting a new routine'],cs:['Limited by pain','Not able to work','Missing out on meaningful activities with her husband'],pc:['May be able to start working again','Get stronger','Feel more capable','Go for hikes with her husband'],cc:['Fear of making things worse','Fear of failure','Lots of organisation and planning','Time and cost']}}},
+  dave:{cur:[7,1,1,2],say:'Seven of ten points go to work. To add physical activity, something has to give. Ask him what, don’t tell him.',goal:['A client-centred goal for Dave','The workbook gives an EP’s goal: “Adhere to exercise guidelines for type 2 diabetes: 250 min of moderate-intensity aerobic exercise every week with at least two bouts of resistance training.” What is a more client-centred goal?','Kick the footy with my kids for 15 minutes at the park on Saturdays by the end of term.'],
+    dm:{chips:[['No change to my routine','ps'],['Don’t have to face the gym','ps'],['Keep getting more tired','cs'],['Miss out on playing with the kids','cs'],['Diabetes harder to manage','cs'],['More energy','pc'],['Kick the footy with the kids','pc'],['Feel better about my body','pc'],['Might fail and feel worse','cc'],['Time away from work and family','cc'],['Feel self-conscious exercising','cc']]}},
+  grace:{cur:[4,2,3,1],say:'Only one point for recovery. If she adds strength training, recovery needs room too.',goal:['A goal for Grace','What is a goal we could set for Grace?','Do two strength sessions a week in a setting I’m comfortable in, for the next 8 weeks, and feel confident lifting a full watering can.'],
+    dm:{chips:[['Stay in classes I’m comfortable in','ps'],['No risk of a gym injury','ps'],['Bone density keeps dropping','cs'],['More worried about falls','cs'],['Stronger bones','pc'],['More confident day to day','pc'],['Might hurt myself','cc'],['Worried about changing how I look','cc'],['Uncomfortable in a gym','cc']]}}};
+const DMC=[['ps','Pros if things stay as they are',''],['cs','Cons if things stay as they are','ct'],['pc','Pros if the new behaviour is adopted','ct'],['cc','Cons if the new behaviour is adopted','bar']];
+let tw='susan',alloc,dmPlace={},dmSel=null;
+function drawAlloc(){const row=(k,lab)=>{const v=alloc[k],tot=v.reduce((a,b)=>a+b,0);return `<p class="lab">${lab} <span class="mono tiny">${tot}/10</span></p><div class="arow">${AREAS.map((a,i)=>`<div class="abox"><b>${a}</b><span class="v">${v[i]}</span><div class="pm"><button type="button" data-r="${k}" data-i="${i}" data-d="-1" aria-label="Less ${a}">−</button><button type="button" data-r="${k}" data-i="${i}" data-d="1" aria-label="More ${a}">+</button></div></div>`).join('')}</div>`;};
+  $('#alloc').innerHTML=row('cur','Where are you currently giving your points?')+row('want','Where would you like to give your points?');
+  const w=alloc.want,ok=w[3]>=2||w[3]>=w[1]/2,tot=w.reduce((a,b)=>a+b,0);
+  $('#alloc-read').innerHTML=`${esc(TOOL[tw].say)}<br>${tot!==10?`<strong>The “would like” row uses ${tot} points. Make it 10.</strong>`:ok?'Recovery is protected in the new plan.':`<strong>Recovery is being squeezed:</strong> it should be at least half of physical activity, or at least 2.`}`;}
+$('#alloc').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const v=alloc[b.dataset.r],i=+b.dataset.i,d=+b.dataset.d,tot=v.reduce((a,x)=>a+x,0);if(v[i]+d<0||(d>0&&tot>=10))return;v[i]+=d;drawAlloc();});
+function drawDm(show){const T=TOOL[tw].dm;
+  if(T.prefill){$('#dm-help').textContent='Susan’s matrix, from the workbook.';$('#dm-bank').innerHTML='';$('#dm').innerHTML=DMC.map(c=>`<div class="cell ${c[2]}"><b>${c[1]}</b>${T.prefill[c[0]].map(x=>`<span>• ${esc(x)}</span>`).join('')}</div>`).join('');$('#dm-cmp').hidden=true;$('#dm-reset').hidden=true;return;}
+  $('#dm-cmp').hidden=false;$('#dm-reset').hidden=false;$('#dm-help').textContent='Tap a statement, then tap the box it belongs in.';
+  $('#dm-bank').innerHTML=T.chips.map((c,i)=>dmPlace[i]?'':`<button type="button" class="chip ctx" data-c="${i}" aria-pressed="${dmSel===i}">${esc(c[0])}</button>`).join('')||'<p class="tiny">All placed.</p>';
+  $('#dm').innerHTML=DMC.map(c=>`<button type="button" class="cell ${c[2]}" data-cell="${c[0]}"><b>${c[1]}</b>${T.chips.map((x,i)=>dmPlace[i]===c[0]?`<span>• ${esc(x[0])}${show?(x[1]===c[0]?' ✓':` → <em>${DMC.find(d=>d[0]===x[1])[1].toLowerCase()}</em>`):''}</span>`:'').join('')}</button>`).join('');}
+$('#dm-bank').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;dmSel=+b.dataset.c;drawDm();});
+$('#dm').addEventListener('click',e=>{const c=e.target.closest('[data-cell]');if(!c||dmSel==null)return;dmPlace[dmSel]=c.dataset.cell;dmSel=null;drawDm();});
+$('#dm-cmp').addEventListener('click',()=>{const T=TOOL[tw].dm;T.chips.forEach((x,i)=>{if(!dmPlace[i])dmPlace[i]=x[1];});drawDm(true);});
+$('#dm-reset').addEventListener('click',()=>{dmPlace={};dmSel=null;drawDm();});
+let scI=8,scC=4;
+function drawSc(){const W=260,H=200,x=20+scC/10*(W-40),y=H-20-scI/10*(H-40);let s=`<rect x="20" y="20" width="${W-40}" height="${H-40}" fill="var(--surface)" stroke="var(--line)"/><line x1="${W/2}" y1="20" x2="${W/2}" y2="${H-20}" stroke="var(--line)"/><line x1="20" y1="${H/2}" x2="${W-20}" y2="${H/2}" stroke="var(--line)"/>`;
+  s+=txt(W/2,H-4,'Confidence →',{anchor:'middle',fs:11,fill:'var(--muted)'})+`<text transform="translate(10 ${H/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="var(--muted)">Importance →</text>`;
+  s+=txt(W*.3,38,'Build confidence',{anchor:'middle',fs:11,fw:700,fill:'var(--orange-ink)'})+txt(W*.72,38,'Ready: plan',{anchor:'middle',fs:11,fw:700,fill:'var(--teal-ink)'})+txt(W/2,H-28,'Build motivation first',{anchor:'middle',fs:11,fw:700,fill:'var(--rose)'});
+  s+=`<circle cx="${x}" cy="${y}" r="9" fill="var(--teal-ink)" stroke="var(--surface)" stroke-width="3"/>`;$('#sc-quad').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="max-width:300px;margin:0 auto">${s}</svg>`;
+  $('#sc-read').textContent=scI<5?'Build motivation first: what matters to them? What is the cost of staying the same?':scC<6?'Build confidence: small wins, past successes, a plan they chose.':'Ready. Help them plan.';}
+P.scale('#sc-i',{q:'How important is it for you to achieve your goal?',lo:'Not at all',hi:'Extremely',value:scI,onChange:v=>{scI=v;drawSc();}});
+P.scale('#sc-c',{q:'How confident are you in your ability to achieve it?',lo:'Not at all',hi:'Completely',value:scC,onChange:v=>{scC=v;drawSc();}});drawSc();
+const FU=[['“Why a 5 and not a 2?”',true,'It invites them to list their own reasons for confidence. People believe what they hear themselves say.'],['“What would make it a 6?”',true,'It invites their own next step, sized by them.'],['“Why isn’t it a 10?”',false,'Avoid it. It invites sustain talk: a list of reasons it won’t work.']];
+$('#sc-fu').innerHTML=FU.map((f,i)=>`<button type="button" class="opt" data-i="${i}">${esc(f[0])}</button>`).join('');
+$('#sc-fu').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const f=FU[+b.dataset.i],fb=$('#sc-fb');$$('#sc-fu .opt').forEach(x=>x.classList.remove('good','bad'));b.classList.add(f[1]?'good':'bad');fb.hidden=false;fb.className='fbk '+(f[1]?'good':'bad');fb.textContent=f[2];});
+function drawGoal(){const g=TOOL[tw].goal,k='goal-'+tw;$('#goal-box').innerHTML=`<h3>${esc(g[0])}</h3><p>${esc(g[1])}</p>`+(g[2]?`<label class="ctl" for="gl-${tw}"><span class="lab">Your version</span><textarea id="gl-${tw}" placeholder="Their words, their activity.">${esc(store.get(k,''))}</textarea></label><button type="button" class="btn sm" data-cmp>Compare with an example</button><div class="callout" hidden>${esc(g[2])}</div>`:'');
+  const ta=$('textarea',$('#goal-box'));if(ta)ta.addEventListener('input',e=>store.set(k,e.target.value));const cb=$('[data-cmp]',$('#goal-box'));if(cb)cb.addEventListener('click',()=>{const c=$('.callout',$('#goal-box'));c.hidden=!c.hidden;});}
+const LAWS=[['Make it obvious',['Put running shoes out the night before, near the bed','A calendar reminder','Tie it to the morning coffee']],['Make it attractive',['Organise to go with a friend','A podcast saved for walks','Do it somewhere they like']],['Make it easy',['Prepare clothes and gear the day before','Start with 5 minutes','Do it at home']],['Make it satisfying',['Go for a coffee with a friend afterwards','Tick a chart on the fridge','Tell someone']]];
+let habit={};function drawHabit(){$('#habit').innerHTML=LAWS.map((l,i)=>`<p class="lab" style="margin-top:6px">${l[0]}</p><div class="chips">${l[1].map((o,j)=>`<button type="button" class="chip ctx" data-l="${i}" data-j="${j}" aria-pressed="${habit[i]===j}">${esc(o)}</button>`).join('')}</div>`).join('');
+  const name={susan:'Susan',dave:'Dave',grace:'Grace'}[tw],n=Object.keys(habit).length;$('#habit-plan').innerHTML=n?`<strong>${name}’s habit plan</strong><ul>${LAWS.map((l,i)=>habit[i]!=null?`<li>${l[0]}: ${esc(l[1][habit[i]])}</li>`:'').join('')}</ul>${n<4?'Pick one for each law.':'Ask them which one they would actually do.'}`:'Pick one option for each law to build a plan.';}
+$('#habit').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;habit[+b.dataset.l]=+b.dataset.j;drawHabit();});
+function setTool(v){tw=v;alloc={cur:TOOL[v].cur.slice(),want:TOOL[v].cur.slice()};dmPlace={};dmSel=null;habit={};drawAlloc();drawDm();drawGoal();drawHabit();}
+seg('#tool-who','data-v',setTool,'susan');setTool('susan');
+
+/* ================= SAND RENDERER ================= */
+const SN=110,SR=5.6,SW=300,SH=172;
+function hexFill(mask,sp){const pts=[];for(let r=0;;r++){const y=SH-6-r*sp*.87;if(y<4)break;for(let x=8+(r%2)*sp/2;x<SW-6;x+=sp)if(mask(x,y))pts.push([x,y]);}return pts;}
+const masks={mound:(x,y)=>x>26&&x<274&&y>=SH-6-74*(1-Math.pow((x-150)/124,2)),
+  castle:(x,y)=>(x>66&&x<234&&y>108)||(x>78&&x<116&&y>70)||(x>132&&x<168&&y>48)||(x>184&&x<222&&y>70),
+  flat:(x,y)=>y>118};
+const hole=(x,y)=>Math.hypot(x-150,y-128)<24;
+const SAND={};
+(function(){const r=rng(21),hid=x=>[x,-20,'sand',0];
+  const loose=[];for(let i=0;i<SN;i++)loose.push(i<74?[20+r()*260,96+r()*70,'sand',.9]:hid(150));SAND.loose={g:loose};
+  const m=hexFill(masks.mound,11.2),mIn=m.filter(p=>!hole(p[0],p[1])),mH=m.filter(p=>hole(p[0],p[1]));
+  const miss=[],missF=[];mIn.slice(0,SN).forEach(p=>{miss.push([p[0],p[1],'sand',1]);missF.push([p[0],p[1],'sand',1]);});mH.forEach(p=>{if(miss.length<SN){miss.push([p[0],-20,'nug',0]);missF.push([p[0],p[1],'nug',1]);}});
+  while(miss.length<SN){miss.push(hid(150));missF.push(hid(150));}SAND.missing={g:miss};SAND.missingF={g:missF};
+  const f=hexFill(masks.flat,11.4);const flat=c=>{const a=[];for(let i=0;i<SN;i++)a.push(f[i]?[f[i][0],f[i][1],c,1]:hid(150));return a;};
+  const odd=47;const sg=flat('sand');sg[odd]=[sg[odd][0],sg[odd][1]-4,'bad',1];SAND.single={g:sg};const sgF=flat('sand');sgF[odd]=[sgF[odd][0],sgF[odd][1],'good',1];SAND.singleF={g:sgF};
+  SAND.flatGood={g:flat('good').map((p,i)=>i%3?[p[0],p[1],'sand',1]:p)};
+  const c=hexFill(masks.castle,11.4),cast=[];for(let i=0;i<SN;i++)cast.push(c[i]?[c[i][0],c[i][1],'bad',1]:hid(150));SAND.castle={g:cast};
+  const cs=hexFill(masks.castle,10.2),stone=[];for(let i=0;i<SN;i++)stone.push(cs[i]?[cs[i][0],cs[i][1],'stone',1]:hid(150));
+  SAND.stone={g:stone,x:'block'};SAND.stoneC={g:stone.map((p,i)=>i%3===0&&p[3]?[p[0],p[1],'good',1]:p),x:'crack'};
+  const fl=[];for(let i=0;i<SN;i++)fl.push(i<24?[30+r()*240,24+r()*70,'sand',.55]:hid(150));SAND.none={g:fl};
+  const beams=[[40,260,150],[70,230,112],[100,200,74]],sc=[];beams.forEach(b=>{for(let x=b[0]+6;x<=b[1]-6;x+=11.2)sc.push([x,b[2]-7]);});
+  const nf=[];for(let i=0;i<SN;i++)nf.push(sc[i]?[sc[i][0],sc[i][1],i%2?'good':'sand',1]:hid(150));SAND.noneF={g:nf,x:'frame'};})();
+const SCOL={sand:'var(--orange)',bad:'var(--rose)',good:'var(--teal)',nug:'var(--orange-ink)',stone:'var(--muted)'};
+const sandState={};
+function sandSvg(g,x,jit){let s='';if(x==='block')s+=`<path d="M62,166 V106 H76 V66 H120 V106 H128 V44 H172 V106 H180 V66 H226 V106 H238 V166 Z" fill="var(--muted)" opacity=".35"/>`;
+  if(x==='crack')s+=`<path d="M62,166 V106 H76 V66 H120 V106 H128 V44 H172 V106 H180 V66 H226 V106 H238 V166 Z" fill="var(--muted)" opacity=".2"/><path d="M150,48 l-8,30 l12,18 l-10,30 l6,40 M96,70 l8,28 l-6,24 M204,72 l-6,30 l10,26" stroke="var(--fg)" stroke-width="2.5" fill="none"/>`;
+  if(x==='frame')s+=`<g stroke="var(--teal-ink)" stroke-width="3" opacity=".7"><line x1="40" y1="150" x2="260" y2="150"/><line x1="70" y1="112" x2="230" y2="112"/><line x1="100" y1="74" x2="200" y2="74"/><line x1="50" y1="150" x2="50" y2="168"/><line x1="250" y1="150" x2="250" y2="168"/><line x1="80" y1="112" x2="80" y2="150"/><line x1="220" y1="112" x2="220" y2="150"/><line x1="110" y1="74" x2="110" y2="112"/><line x1="190" y1="74" x2="190" y2="112"/></g>`;
+  s+=g.map(p=>p[3]>.01?`<circle cx="${(p[0]+(jit?(Math.random()-.5)*jit:0)).toFixed(1)}" cy="${p[1].toFixed(1)}" r="${SR}" fill="${SCOL[p[2]]}" fill-opacity="${(p[3]*(p[2]==='sand'?.6:.9)).toFixed(2)}" stroke="${p[2]==='stone'?'var(--fg)':'none'}" stroke-width="1"/>`:'').join('');
+  return `<svg viewBox="0 0 ${SW} ${SH}">${s}</svg>`;}
+function sandTo(host,key,cb){const T=SAND[key],from=sandState[host]||T.g;sandState[host]=T.g;const t0=performance.now(),h=$(host);
+  if(reduced||from===T.g){h.innerHTML=sandSvg(T.g,T.x);cb&&cb();return;}
+  (function step(now){const k=clamp((now-t0)/900,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const g=T.g.map((p,i)=>{const a=from[i]||p;return[a[0]+(p[0]-a[0])*e,a[1]+(p[1]-a[1])*e,k<.5?a[2]:p[2],a[3]+(p[3]-a[3])*e];});
+    h.innerHTML=sandSvg(g,k>.6?T.x:null);if(k<1)requestAnimationFrame(step);else cb&&cb();})(t0);}
+function sandShake(host){const g=sandState[host];if(!g)return;let n=0;const h=$(host),k=Object.keys(SAND).find(x=>SAND[x].g===g);const t=setInterval(()=>{h.innerHTML=sandSvg(g,SAND[k]&&SAND[k].x,n<6?6:0);if(++n>7)clearInterval(t);},70);}
+
+/* ================= MISCONCEPTIONS: the five kinds ================= */
+const KINDS=[{id:'miss',n:'Missing bits',sand:'missing',fix:'missingF',what:'Gaps in the overall coherency of the knowledge.',ex:'“I’m trying to lose weight. I should exercise, right?”',
+   res:'Missing knowledge. Learning here is adding to what is already there (“knowledge enrichment”), not changing it. Some people are “gap info responders” and change quickly once a few gaps are filled.',how:'Affirm what the learner says is correct (if it is). Provide nuggets to fill the gaps. Gap filling in real time can also mean comparing healing rates, explaining why another review is or isn’t needed, linking symptoms to a pain mechanism, and pointing to good websites, books or videos.',mi:'Affirm, then ask permission and offer a nugget. “You’re right that it helps. Can I add one thing?”',src:'Usually just not told yet.'},
+  {id:'single',n:'Single grain',sand:'single',fix:'singleF',what:'A simple, non-sticky “grain of sand” misconception.',ex:'“It’s just old age.”',
+   res:'A false belief. One idea that conflicts with an accurate one. A clear, respectful alternative usually revises it.',how:'Acknowledge what the learner is saying. Offer an alternative. Use MI to resolve conflict or ambivalence.',mi:'Reflect it, ask where it came from, then “Can I offer another way to look at it?” and “What do you make of that?”',src:'A passing comment, a common saying, a quick search.'},
+  {id:'castle',n:'Sandcastle',sand:'castle',fix:'flatGood',what:'A flawed mental model: single grains now sticking or clumping to each other.',ex:'“My osteoporosis makes it dangerous for me to lift weights.” “If I lift weights I will become grotesque and too muscular.”',
+   res:'A flawed mental model: coherent but wrong. Correcting grains one at a time often fails because each fact gets absorbed into the old model. Comparing whole pictures works better.',how:'Two methods, which can be combined. (1) Present an alternative sandcastle (holistic confrontation): ask the client to express their experience with words, pictures and diagrams, then contrast this with material showing the accurate representation. (2) Grain by grain: identify the key grains, affirm the correct ones, and wear down the unhelpful ones with waves of knowledge. Look for the key grain that holds the others up.',mi:'Elicit their model first: “Can you draw what you think happens?” Reflect the kernel of truth, develop discrepancy with their goals, then show the two pictures side by side.',src:'Several experiences and messages that support each other.'},
+  {id:'stone',n:'Sandstone',sand:'stone',fix:'stoneC',what:'Grains in the sandcastle stuck tightly to each other.',ex:'“It’s a massive disc herniation. Four specialists have told me and I can see it on the MRI. You can’t help that.”',
+   res:'A flawed model that has hardened: repeated over years, backed by authority, often tied to identity and emotion. Expect several visits, not one conversation.',how:'Identify what has strengthened the misconception: long-term biomedical exposure, religion, culture, cognitive or language barriers. Do not confront it head on. Work within the person’s concept and use it as a discussion prop. Use MI to encourage change talk, and let small lived experiences do the work. Even sandstone can be chiselled, slowly.',mi:'Build trust first and ask what set it hard. Work inside their frame: for a religious belief, “Why would your God want you to have a sore knee?” Evoke change talk about what it is costing them, then offer a small, safe experience they own. Ask yourself whether you have the right, and the skill, to change it.',src:'Years of reports, several authorities, culture, identity.'},
+  {id:'none',n:'Lack of neurotag',sand:'none',fix:'noneF',what:'No framework for information to stick to, especially for emergent patterns: things that arise from many parts interacting, with no single cause. Pain is one.',ex:'“But what’s actually causing it? It has to be one thing.”',
+   res:'Chi’s “categorical shift”: people understand linear patterns (a mother duck leading ducklings: one leader, one order) far more easily than emergent ones (a locust swarm or starling murmuration: no leader, the pattern emerges). Explain Pain Supercharged argues pain is emergent, so many learners lack a neurotag for it.',how:'Build the category first. Contrast linear and emergent patterns with everyday examples (ducklings and a swarm, one person clapping and a stadium applauding), then show how pain fits the emergent side. (Added: the workbook lists this kind but no method.)',mi:'Elicit how they explain it now (“If you told a friend, how would you put it?”), ask permission, offer the contrast, then check: “Which one sounds more like your pain?”',src:'Everyday thinking is linear: one cause, one effect. Most people have never been shown an emergent explanation.'}];
+let kindI=0;
+$('#kind-pick').innerHTML=KINDS.map((k,i)=>`<button type="button" data-v="${i}">${k.n}</button>`).join('');
+function drawKind(fixed){const k=KINDS[kindI];sandTo('#kind-sand',fixed?k.fix:k.sand);
+  $('#kind-cap').textContent=fixed?'After the right tool.':'Tap “Show the right tool working” below to reshape it.';
+  $('#kind-card').innerHTML=`<h3>${k.n}</h3><dl><dt>What it is</dt><dd>${esc(k.what)}</dd><dt>Sounds like</dt><dd><em>${esc(k.ex)}</em></dd><dt>Where it usually comes from</dt><dd>${esc(k.src)}</dd><dt>What the research calls it</dt><dd>${esc(k.res)}</dd><dt>How to address it</dt><dd>${esc(k.how)}</dd><dt>MI moves that help</dt><dd>${esc(k.mi)}</dd></dl><button type="button" class="btn primary sm" id="kind-fix">${fixed?'Show it again':'Show the right tool working'}</button>`;
+  $('#kind-fix').onclick=()=>drawKind(!fixed);}
+seg('#kind-pick','data-v',v=>{kindI=+v;drawKind(false);},'0');drawKind(false);
+
+/* ---- MI practice with Susan's belief ---- */
+P.scenario('#mi-scn',{start:'a',them:'Susan',meters:[{id:'grip',label:'Belief grip',max:10,start:8,good:false},{id:'trust',label:'Trust',max:10,start:5}],nodes:{
+  a:{say:'The rows at the gym made my bulge worse. That’s why I won’t go back.',opts:[SC('Would it be OK if we talked about what you think happened that day?','Asking permission','good','She agrees. You have permission to explore.',{trust:1},'b'),SC('Rows can’t make a bulge worse.','Righting reflex','bad','She digs in: “Well, it hurt for weeks.”',{grip:1,trust:-2},'b'),SC('OK, we’ll avoid rows then.','Avoids it','bad','You confirmed the belief.',{grip:1},'b')]},
+  b:{say:'Sure. I felt a twinge on the third set, and it hurt for weeks.',opts:[SC('What do you picture happening to the disc when you felt that twinge?','Elicit their model','good','“Like it squished out further.” Now you know the shape of the castle.',{trust:1},'c'),SC('That was probably just a muscle strain.','Righting reflex','bad','A fact that bounces off. She says, “It didn’t feel like a muscle.”',{trust:-1},'c'),SC('Weeks is a long time to be in pain.','Reflection','ok','Kind, but you still don’t know what she believes happened.',{trust:1},'c')]},
+  c:{say:'Like it squished out further. My GP said “disc bulge” and then that happened, so it must be connected.',opts:[SC('That makes sense. You were told about a bulge, then you felt something go. Of course you put them together.','Reflect the kernel','good','You validated her reasoning without agreeing with the conclusion.',{trust:2,grip:-1},'d'),SC('Correlation isn’t causation.','Confrontation','bad','True, and she feels told off.',{trust:-2},'d'),SC('Did your GP say the gym caused it?','Closed question','ok','She says “no”, and goes quiet.',{},'d')]},
+  d:{say:'Yeah. So I stay away from anything heavy.',opts:[SC('And staying away is keeping you from feeling strong, and from hiking with your husband.','Develop discrepancy','good','Silence. Then: “I hate that, actually.”',{grip:-1,trust:1},'e'),SC('That’s the worst thing you can do.','Confrontation','bad','She folds her arms.',{trust:-2,grip:1},'e'),SC('Lots of people feel that way.','Affirmation','ok','Normalising, but it leaves the belief untouched.',{},'e')]},
+  e:{say:'I hate that, actually. I just don’t want to wreck it.',opts:[SC('Can I show you a different picture of what discs do, side by side with the one you described? Then you can decide what fits.','Holistic confrontation','good','Her picture next to the accurate one. She studies them both.',{grip:-3,trust:1},'f'),SC('Here are five studies showing exercise is safe for disc bulges.','Fact-flooding','bad','Each fact gets absorbed into the old model: “Those people didn’t have my disc.”',{grip:0,trust:-1},'f'),SC('Discs are strong, so you don’t need to worry.','Righting reflex','ok','A nugget, too small for a sandcastle. It bounces off.',{grip:-1},'f')]},
+  f:{say:'So discs are living tissue and they adapt. The twinge might have been my back being protective, not the disc squishing.',opts:[SC('What do you make of that?','Elicit','good','“Maybe I could try something light, and see.” Her words, her plan.',{grip:-2,trust:1},'end'),SC('Exactly! So you agree now?','Closed question','bad','She hesitates: “I guess.” Agreement under pressure does not stick.',{trust:-1},'end'),SC('Great, I’ll book you in for rows on Monday.','Unsolicited advice','bad','Too much, too soon. The castle starts rebuilding itself.',{grip:2},'end')]},
+  end:{end:true,endTitle:'Where did that get to?',endText:'A sandcastle rarely collapses in one conversation. The goal for today: she is curious enough to test it. The test itself (Session 3) will do more than any explanation.'}}});
+P.painLink('#sand-pain',{hash:'compare',label:'Same body, different pain.',why:'A ready-made novella for sandcastle beliefs about scans. Let the client drive it.'});
+
+/* ---- the sand lab ---- */
+const TOOLS=[['Affirm and add nuggets','miss'],['Acknowledge, offer an alternative, use MI','single'],['Alternative sandcastle (their picture versus the accurate one) or grain by grain','castle'],['Work within their concept: find what set it hard, build trust, evoke change talk, offer small lived experiences','stone'],['Build a framework first','none']];
+const BOUNCE={miss:'Too big for a gap. A nugget would do.',single:'Too heavy-handed for a loose grain. Acknowledge it and offer an alternative.',castle:'One fact will not reshape a castle. The new grain just gets built into it.',stone:'Head-on challenges and single facts bounce off sandstone. Work within their concept, slowly.',none:'There is nothing for that to stick to yet. Build a framework first.'};
+const LABS=[['“I should exercise to lose weight, right?”','miss'],['“It’s just old age.”','single'],['“Rest is best for a sore back.”','single'],['“Lifting weights with osteoporosis is dangerous, and I’d get bulky.”','castle'],['“The rows made my disc bulge worse, so the gym is out.” (Susan)','castle'],
+  ['“It’s too late for someone like me to get fit.” (Dave)','castle'],['“It’s a massive herniation, four specialists said so, you can’t help that.”','stone'],['“My spine is crumbling, the discs are flat and it’s bone on bone.” (Greg)','stone'],['“The scans are clear, so what is actually causing it? It has to be one thing.”','none'],['“I do walk. Does that count as exercise for my bones?”','miss']];
+let lab={i:0,stage:'kind',score:0,tried:false};
+function labDraw(){const L=LABS[lab.i],k=KINDS.find(x=>x.id===L[1]);$('#lab-title').textContent=`Statement ${lab.i+1} of ${LABS.length}`;$('#lab-text').textContent=L[0];$('#lab-score').textContent=`${lab.score} right first time`;
+  const c=$('#lab-ctl');if(lab.stage==='kind'){sandTo('#lab-sand','loose');c.innerHTML=`<h3>1. What kind is it?</h3><div class="opts">${KINDS.map(x=>`<button type="button" class="opt" data-k="${x.id}">${x.n}</button>`).join('')}</div>`;}
+  else if(lab.stage==='tool'){c.innerHTML=`<h3>2. Choose a tool</h3><div class="opts">${TOOLS.map((t,i)=>`<button type="button" class="opt" data-t="${t[1]}">${esc(t[0])}</button>`).join('')}</div>`;}
+  else c.innerHTML=`<h3>Done</h3><p>${esc(k.how)}</p><button type="button" class="btn primary" data-n>${lab.i<LABS.length-1?'Next statement →':'Start again'}</button>`;}
+$('#lab-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const L=LABS[lab.i],k=KINDS.find(x=>x.id===L[1]),f=$('#lab-fb');
+  if(b.dataset.k){const ok=b.dataset.k===L[1];f.hidden=false;f.className='fbk '+(ok?'good':'bad');
+    if(ok){if(!lab.tried)lab.score++;lab.tried=false;f.innerHTML=`<strong>${k.n}.</strong> ${esc(k.what)}`;sandTo('#lab-sand',k.sand);lab.stage='tool';labDraw();}else{lab.tried=true;b.classList.add('bad');b.disabled=true;f.innerHTML='<strong>Not quite.</strong> How sticky is it? Is it one idea, several stuck together, or set hard?';}return;}
+  if(b.dataset.t){const ok=b.dataset.t===L[1];f.hidden=false;f.className='fbk '+(ok?'good':'bad');
+    if(ok){f.innerHTML=`<strong>It works.</strong> ${L[1]==='stone'?'It cracks. Expect to come back to it over several visits.':'The sand reshapes.'}`;sandTo('#lab-sand',k.fix);lab.stage='done';labDraw();}
+    else{b.classList.add('bad');b.disabled=true;f.innerHTML=`<strong>It bounces off.</strong> ${esc(BOUNCE[b.dataset.t===L[1]?'x':L[1]])}${b.dataset.t==='castle'&&L[1]==='miss'?' A sledgehammer for a gap.':''}`;sandShake('#lab-sand');}return;}
+  if(b.dataset.n!=null){lab.i=(lab.i+1)%LABS.length;if(lab.i===0)lab.score=0;lab.stage='kind';f.hidden=true;labDraw();}});
+labDraw();
+
+/* ================= MESSAGE ================= */
+const VARS=[['Learner','The person engaging in conceptual change.','What do they already believe? How are they today?'],['Deliverer','The person facilitating it.','Do they trust me? Do I believe this myself?'],['Message','The information and delivery strategies.','Is it the right size and shape for this belief?'],['Context','The physical and social environment in which the change takes place.','Is this the room, the moment and the company for it?']];
+let varI=0;function drawVar(){$('#var4').innerHTML=VARS.map((v,i)=>`<button type="button" data-i="${i}" aria-pressed="${varI===i}">${v[0]}</button>`).join('');$('#var4-read').innerHTML=`<strong>${VARS[varI][0]}:</strong> ${esc(VARS[varI][1])}<br><em>Ask yourself: ${esc(VARS[varI][2])}</em>`;}
+$('#var4').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;varI=+b.dataset.i;drawVar();});drawVar();
+const MSG=[{q:'Comprehensible',def:'It must be at an appropriate level of understanding.',bad:'Nociceptive afferents are not the sole determinant of pain.',opts:[['Pain is your body’s alarm, and lots of things can set it off.',true],['Afferent input is modulated centrally.',false],['Pain is in the brain.',false]]},
+  {q:'Plausible',def:'No matter what, the learner must not think “that’s rubbish”.',bad:'Your disc bulge has nothing at all to do with your pain.',opts:[['Your scan doesn’t matter at all.',false],['The bulge is real. Bulges like it are common in people with no pain, so it is unlikely to be the whole story.',true],['Ignore the MRI.',false]]},
+  {q:'Coherent',def:'All parts of the message must fit together without conflict.',bad:'Discs are strong, so you should be careful with bending.',opts:[['Discs are strong, but protect your back when you bend.',false],['Discs are strong, living tissue. Bending is something they are built for, and we will build it back up.',true],['Discs are strong. Avoid lifting for now.',false]]},
+  {q:'Compelling',def:'Stories need to use effective multimedia and be relevant, personal, targeted and often emotive.',bad:'Studies show exercise is beneficial for chronic low back pain.',opts:[['A 2019 meta-analysis found moderate effects.',false],['Most people get better.',false],['Nurses lift and bend all day. You did that for years. Let’s get your back ready to do what you loved, starting with a walk on a track with your husband.',true]]}];
+let msgFix=[null,null,null,null],msgSel=null;
+function drawMsg(){$('#msg').innerHTML=MSG.map((m,i)=>`<mark class="${msgFix[i]?'fixed':''}" role="button" tabindex="0" data-i="${i}">${esc(msgFix[i]||m.bad)}</mark>`).join(' ');
+  $('#msg-opts').innerHTML=msgSel==null?'<p class="tiny">Tap a sentence above.</p>':`<p class="lab">${MSG[msgSel].q}: ${esc(MSG[msgSel].def)}</p><div class="opts">${MSG[msgSel].opts.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${esc(o[0])}</button>`).join('')}</div><div class="fbk" hidden></div>`;
+  P.meters('#msg-meters',MSG.map((m,i)=>[m.q,msgFix[i]?1:.2,msgFix[i]?'Yes':'Not yet',msgFix[i]?'var(--teal)':'var(--rose)']));}
+$('#msg').addEventListener('click',e=>{const m=e.target.closest('mark');if(!m)return;msgSel=+m.dataset.i;drawMsg();});
+$('#msg').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('mark')){e.preventDefault();e.target.click();}});
+$('#msg-opts').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const o=MSG[msgSel].opts[+b.dataset.j];if(o[1]){msgFix[msgSel]=o[0];msgSel=null;drawMsg();}else{b.classList.add('bad');const f=$('.fbk',$('#msg-opts'));f.hidden=false;f.className='fbk bad';f.textContent=`That is not ${MSG[msgSel].q.toLowerCase()} enough.`;}});drawMsg();
+P.sorter('#nn-sort',{title:'Nugget or novella?',buckets:[{id:'n',label:'Nugget'},{id:'v',label:'Novella'}],doneText:'Size the story to the belief.',cards:[
+  {t:'Mid-squat, a client asks, “Is that clicking bad?”',b:'n',why:'A quick de-threatener.'},{t:'Greg brings his MRI and is sure his spine is crumbling.',b:'v',why:'A sandstone belief needs time and pictures.'},
+  {t:'A client texts you, worried after a flare at home.',b:'n',why:'Emergency analgesic education.'},{t:'Meg has never had fibromyalgia explained.',b:'v',why:'She needs a framework, built with a story.'},
+  {t:'“Should I use ice or heat?”',b:'n',why:'A small question, a small answer.'},{t:'Grace believes lifting is dangerous with osteoporosis and will make her bulky.',b:'v',why:'A sandcastle: several grains to work on.'}]});
+const NUGS=['Discs are like tree rings: changes on a scan are signs of age, like grey hair on the inside.','Bones are like muscles: they get stronger when you load them.','Hurt does not always mean harm.','Motion is lotion.','A flare-up is a false alarm, not a new injury.','The body adapts to what you ask of it.'];
+let starred=store.get('nugs',[]);function drawNug(){$('#nug').innerHTML=NUGS.map((n,i)=>`<div class="nug"><span>${esc(n)}</span><button type="button" data-i="${i}" aria-pressed="${starred.includes(i)}" aria-label="Star this nugget">★</button></div>`).join('');}
+$('#nug').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;starred=starred.includes(i)?starred.filter(x=>x!==i):starred.concat(i);store.set('nugs',starred);drawNug();});drawNug();
+$('#nug-own').value=store.get('nug-own','');$('#nug-own').addEventListener('input',e=>store.set('nug-own',e.target.value));
+P.sorter('#deep-sort',{title:'A week later: superficial or deep?',buckets:[{id:'s',label:'Superficial'},{id:'d',label:'Deep'}],doneText:'Deep change shows up outside the session.',cards:[
+  {t:'“I know you said my disc is fine, but I’m still not bending.”',b:'s',why:'Knowledge without behaviour change.'},{t:'“If my back can adapt, maybe my knee can too.”',b:'d',why:'It transfers.'},
+  {t:'“I told my sister her scan might not be the whole story either.”',b:'d',why:'Teaching others.'},{t:'“Pain is protection. Got it. Anyway, when can I get the injection?”',b:'s',why:'Repeated, not believed.'},
+  {t:'“I had a flare on Tuesday and thought, ‘that’s my alarm, not damage’, and kept walking.”',b:'d',why:'Used under pressure.'},{t:'“I can repeat what you said, but it doesn’t feel true.”',b:'s',why:'A new neurotag with no influence yet.'}]});
+
+/* ================= CASES ================= */
+const CASE={susan:{text:'<p><strong>Susan, 42.</strong> A nurse who had to stop working three years ago with low back pain. MRI: disc bulge at L4. Her GP referred her. She tried a gym with a trainer, hurt her back doing rows, and believes this made the bulge worse. She has not been back. Her husband is supporting them financially and she feels guilty. She misses feeling strong and hiking with her husband.</p>',
+   a:['Not yet: ambivalent','Contemplation','Resolve ambivalence; help her choose','Guilt about not working; missing hikes; wanting to feel strong','Hike with her husband without being limited by her back','Fear of making the disc worse; fear of failure; time and cost'],
+   b:['Sandcastle: the scan is the cause; lifting made it worse; the gym is dangerous','The bulge caused the pain; rows made it worse; heavy means harm','Ask her to draw what she thinks happened to the disc, then compare it with an accurate picture','Discs as living, adapting tissue; the alarm that became over-sensitive']},
+  dave:{text:'<p><strong>Dave, 52.</strong> Type 2 diabetes. Works long hours, low energy, and jokes his way through conversations about health. Played footy until 30. Says it is “too late” for him. His kids keep asking him to kick the footy with them.</p>',
+   a:['Not yet','Contemplation, close to precontemplation','Raise awareness of what is possible; resolve ambivalence','Wanting to kick the footy with his kids; discomfort with how he feels now','Kick the footy with the kids for 15 minutes','“Too late for me”; low energy; body image; work'],
+   b:['Sandcastle: too old, too late, exercise needs energy he lacks','Too late; exercise is exhausting; nothing will change','Ask him to describe what “getting fit” looks like in his head; contrast with small steps','Fitness as a bank account you can start paying into at any age']},
+  grace:{text:'<p><strong>Grace, 60.</strong> Osteoporosis. Her GP recommended strength training for bone density. Loves yoga twice a week. Afraid of injury, worried about becoming “too muscular”, uncomfortable in gyms.</p>',
+   a:['Close: wants the outcome, fears the method','Contemplation moving to preparation','Resolve ambivalence; identify strategies she is comfortable with','Wanting better bone density; already active in yoga','Two strength sessions a week in a setting she likes','Fear of injury; fear of bulk; dislikes gyms; low confidence'],
+   b:['Sandcastle: lifting is dangerous with osteoporosis; weights make you bulky','Bones are fragile; load breaks them; weights mean bulk','Ask what she pictures when she hears “strength training”; show what a session for her could look like','Bones as living tissue that answers to load; strength without bulk']}};
+const WSA=['Is the client ready to take action?','What stage of change are they likely in?','What is your primary task to help them move to the next stage?','What change talk could you explore?','What is a potential goal?','What are potential barriers?'],WSB=['What kind of misconception do they likely have?','What key grains need to be addressed?','How could you explore their understanding using pictures, stories or diagrams?','What story or metaphor could help?'];
+function drawCase(w){const c=CASE[w];$('#case-text').innerHTML=c.text;const k='case-'+w,s=store.get(k,{});
+  const qs=(t,list,ans,off)=>`<h3>${t}</h3>`+list.map((q,i)=>`<label class="ctl" for="cs-${w}-${off+i}"><span class="lab">${esc(q)}</span><textarea id="cs-${w}-${off+i}" data-k="${off+i}" style="min-height:64px">${esc(s[off+i]||'')}</textarea></label><details class="acc"><summary>Compare</summary><div class="body"><p>${esc(ans[i])}</p></div></details>`).join('');
+  $('#case-ws').innerHTML=qs('Worksheet A: motivational interviewing',WSA,c.a,0)+qs('Worksheet B: misconceptions',WSB,c.b,10)+'<p class="tiny">One reasonable view. Kept on this device only.</p>';
+  $('#case-ws').oninput=e=>{const kk=e.target.dataset.k;if(kk!=null){s[kk]=e.target.value;store.set(k,s);}};}
+seg('#case-who','data-v',drawCase,'susan');drawCase('susan');
+
+/* ================= GAME: the misconception clinic ================= */
+/* probes: [question, answer, good(1)/leading(0), clue] */
+const GM=[
+ {id:'ravi',who:'Ravi, 62',ini:'R',topic:'Prediabetes',line:'So walking counts for my sugar levels. Do I need anything else?',kind:'miss',grip:3,
+  probes:[['What have you been told about exercise and blood sugar so far?','Just that walking is good. My GP said 30 minutes a day.',1,'One message, received and acted on. Nothing to undo.'],
+   ['When you picture exercise helping your sugar, what do you imagine is happening?','Honestly, no idea. Burning it off, I guess?',1,'No wrong picture, just a gap where the mechanism goes.'],
+   ['What made you ask about “anything else”?','My brother started weights and his numbers came down. I wondered if I’m missing something.',1,'He is already looking for information: a “gap info responder”.'],
+   ['You know walking on its own isn’t enough, don’t you?','Oh. I thought I was doing the right thing.',0,'A leading question. He feels he got it wrong, and you learned nothing new.']],
+  grains:'Walking is right. What is missing is strength work for blood sugar.',model:'“You’re right, walking helps. Can I add one thing? Muscles are like sugar sponges. Strength work makes them soak up more glucose.”'},
+ {id:'linda',who:'Linda, 58',ini:'L',topic:'Knee pain',line:'My knees are just wearing out with age.',kind:'single',grip:5,
+  probes:[['When you say “wearing out”, what do you picture happening in your knee?','Like a tyre going bald, I suppose. I haven’t really thought about it.',1,'A loose metaphor she has not thought much about. Not elaborated.'],
+   ['Where did the idea that it’s age come from?','That’s what everyone says, isn’t it? My friends all have creaky knees.',1,'A common saying, not an expert’s verdict. Not very sticky.'],
+   ['Do both knees feel the same?','No, just the left one. The right one’s fine.',1,'Both knees are the same age. A crack in the “it’s just age” grain you can use.'],
+   ['Has anyone told you it isn’t really age?','No… is that wrong?',0,'A closed question. It puts her on the back foot and tells you little.']],
+  grains:'One loose grain: knees “wear out” like tyres.',model:'“A lot of people think that. Can I offer another way to see it? If it were age, both knees would hurt the same. Knees are living tissue that respond to load, more like skin toughening than a tyre wearing thin.”'},
+ {id:'marco',who:'Marco, 40',ini:'M',topic:'Low back',line:'If I bend with a round back, my disc will slip out. I always squat to lift, every single time.',kind:'castle',grip:8,
+  probes:[['Do you have a picture in your mind of what a disc does when you bend?','Yeah. Like a bar of soap between two bricks. Bend the wrong way and it squirts out the back.',1,'A vivid, detailed picture. A well-elaborated model, not a loose grain.'],
+   ['Where did you first come across that idea?','My dad slipped a disc lifting with a round back. And there’s the “lift with your legs” poster at work.',1,'Several grains: a family story and a workplace message, supporting each other.'],
+   ['What has that meant for what you do at home?','I don’t garden any more, and I won’t pick my daughter up off the floor.',1,'The belief is shaping his life. It is influential, so it will be hard to shift.'],
+   ['Don’t you think squatting every time is a bit much?','Not if you’d seen what happened to Dad.',0,'The righting reflex. He defended the belief, and it gripped harder.']],
+  grains:'Round back means danger; discs slip like soap; his dad’s story; the workplace poster; he must always protect.',model:'“Can you sketch the bar of soap for me? … Here is what discs actually look like: firmly attached to the bones above and below, built to bend. Let’s put the two side by side. What stands out?”'},
+ {id:'helen',who:'Helen, 66',ini:'H',topic:'Neck',line:'Twenty years of neck pain. Three surgeons and my chiropractor say my neck is degenerating and out of alignment. I’ve seen the X-rays. Exercise can’t fix bone.',kind:'stone',grip:10,
+  probes:[['Who has talked to you about your neck over the years, and what did they say?','Three surgeons, my chiropractor, my GP. All the same: degenerating, out of alignment. I keep a folder of the reports.',1,'Years of the same biomedical message from several authorities. That is what sets sandstone.'],
+   ['How sure are you, 0 to 10, that exercise can’t help?','Ten. It’s on the X-ray. You can’t argue with an X-ray.',1,'Complete certainty, anchored to an image. Do not challenge it head on.'],
+   ['What would be different for you if your neck felt safer to move?','I’d drive the grandkids to swimming again. My daughter has to do it now.',1,'What it is costing her. Change talk you can build on, without attacking the belief.'],
+   ['Has an X-ray ever shown it getting better?','No. That’s my point.',0,'A leading question that hands her more evidence for the belief.']],
+  grains:'Degeneration, misalignment, several authorities, the X-rays, twenty years, and how her family sees her.',model:'“That’s a lot of people telling you the same thing for a long time. What is the collar costing you? … Without changing anything the X-rays show, would you be willing to try one small, comfortable turn of the head and see what happens?” Then come back to it over several visits.'},
+ {id:'sione',who:'Sione, 29',ini:'S',topic:'Hand pain',line:'The pain doctor said it’s my nervous system. But what’s actually causing it? It has to be one thing: the nerve, the bone, or my brain.',kind:'none',grip:4,
+  probes:[['What did you take away from the appointment where you heard that?','Not much. He said “central sensitisation”, I nodded, but I had no idea.',1,'The new words had nothing to attach to.'],
+   ['If you had to explain your pain to a friend, how would you put it?','Something’s broken somewhere, and it’s sending pain up. I just need to find where.',1,'A linear, one-cause picture: A causes B causes C. Pain does not work like that.'],
+   ['What would be most useful to understand today?','How it can hurt this much when the scans are clear. That makes no sense to me.',1,'He cannot picture something that emerges from many parts at once. There is no neurotag for it yet.'],
+   ['Do you understand how the nervous system works?','Not really. Should I?',0,'A closed question that can feel like a test. He feels behind, and says less.']],
+  grains:'He thinks in linear, single-cause patterns. Pain is emergent: it comes from many parts interacting.',model:'“Can I give you a picture first? A mother duck leading her ducklings is one leader, one path. A starling flock swirling in the sky has no leader: the pattern emerges from thousands of birds reacting to each other. Pain is more like the flock.” Then add the details.'},
+ {id:'jess',who:'Jess, 45',ini:'J',topic:'Low back',line:'My report says “disc desiccation”. Does that mean my discs are drying up and will crumble?',kind:'single',grip:4,
+  probes:[['When did you first see that phrase, and what did you do with it?','I read the report last night and Googled it at midnight.',1,'Brand new. One frightening word, not years of messages.'],
+   ['How sure are you, 0 to 10, that your discs will crumble?','Maybe a 4. It just sounded scary.',1,'Low certainty. Not sticky yet.'],
+   ['Has that worry changed anything you’re doing?','Nothing yet. I still went to my Pilates class this morning.',1,'It has not shaped her behaviour. Still a loose grain.'],
+   ['Do you think you need to stop your classes?','Should I? Now I’m worried.',0,'A leading question. You just added a grain.']],
+  grains:'It sounds like a castle, but it is one loose grain from last night. Probing showed that.',model:'“That word sounds alarming. Can I explain it? It means the disc holds a bit less water than it did at 20, like grey hair on the inside. Most people your age have it, with or without pain.”'}];
+const OPEN=[['Ask permission, and reflect what is true or important to them',1],['Correct it straight away with the facts',0],['Move on and give them their exercises',-1]];
+const CLOSE=[['“What do you make of that?”',1],['“So you agree with me now?”',0],['“Here’s a handout on it.”',-1]];
+const GSTEPS=['Listen','Identify','Open','Reshape','Check'];
+let gStars=store.get('gm-stars',{}),G=null;
+function gNew(i){G={i,step:0,poor:0,probes:[],kindTries:0,toolTries:0,open:null,close:null,grip:GM[i].grip,trust:5,done:false};}
+function gDrawBoard(){$('#gm-board').innerHTML=GM.map((c,i)=>{const n=gStars[c.id]||0;return `<button type="button" data-g="${i}" aria-pressed="${G&&G.i===i}"><b>${esc(c.who)}</b><small>${esc(c.topic)}</small><span class="stars">${[0,1,2].map(k=>k<n?'★':'<span class="off">★</span>').join('')}</span></button>`;}).join('');
+  const tot=GM.reduce((a,c)=>a+(gStars[c.id]||0),0),solved=GM.filter(c=>gStars[c.id]).length;$('#gm-total').textContent=`${solved} of ${GM.length} seen · ${tot} of ${GM.length*3} stars`;}
+function gMeters(){P.meters('#gm-meters',[['Belief grip',G.grip/10,G.grip+'/10','var(--rose)'],['Trust',G.trust/10,G.trust+'/10','var(--teal)']]);}
+function gDraw(){gDrawBoard();const e=$('#gm-ctl');if(!G){$('#gm-head').innerHTML='<p class="muted">Pick a client from the waiting room.</p>';$('#gm-steps').innerHTML='';$('#gm-meters').innerHTML='';$('#gm-say').textContent='Every client says one thing. Your job is to find out how stuck it is before you decide what to do.';sandTo('#gm-sand','loose');e.innerHTML='<h3>How it works</h3><ol><li>Listen, and ask up to two probing questions.</li><li>Name the kind of misconception.</li><li>Open the conversation the MI way.</li><li>Choose the right-sized tool.</li><li>Check what they make of it.</li></ol><p class="tiny">Stars: kind right first time · tool right first time · both MI moves right. Kept on this device.</p>';return;}
+  const c=GM[G.i];$('#gm-head').innerHTML=`<div class="avatar" aria-hidden="true">${c.ini}</div><div><strong>${esc(c.who)} · ${esc(c.topic)}</strong><p class="quote" style="font-size:17px">“${esc(c.line)}”</p></div>`;
+  $('#gm-steps').innerHTML=GSTEPS.map((s,i)=>`<span class="${i<G.step?'done':i===G.step?'on':''}">${i+1} ${s}</span>`).join('');gMeters();let h='';
+  if(G.step===0)h=`<h3>1. Listen and probe</h3><p class="tiny">Choose two questions for ${esc(c.who.split(',')[0])}. Good probes tell you where the belief came from, what they picture and how much it shapes their life. Leading questions cost trust.</p><div class="gm-probe">${c.probes.map((p,i)=>G.probes.includes(i)?`<p class="lab">${esc(p[0])}</p><p class="ans">“${esc(p[1])}”</p><p class="tiny"><span class="tag ${p[2]?'g':'r'}">${p[2]?'Clue':'Leading question'}</span> ${esc(p[3])}</p>`:(G.probes.length>=2?'':`<button type="button" class="opt" data-p="${i}">${esc(p[0])}</button>`)).join('')}</div><button type="button" class="btn primary" data-go="1" style="margin-top:8px">I’m ready to name it →</button>`;
+  if(G.step===1)h=`<h3>2. What kind of misconception?</h3><div class="opts">${KINDS.map(k=>`<button type="button" class="opt" data-k="${k.id}">${k.n}</button>`).join('')}</div><div class="fbk" id="gm-fb" hidden></div>`;
+  if(G.step===2)h=`<h3>3. How do you open?</h3><div class="opts">${OPEN.map((o,i)=>`<button type="button" class="opt" data-o="${i}">${esc(o[0])}</button>`).join('')}</div><div class="fbk" id="gm-fb" hidden></div>`;
+  if(G.step===3)h=`<h3>4. Choose the right-sized tool</h3><div class="opts">${TOOLS.map(t=>`<button type="button" class="opt" data-t="${t[1]}">${esc(t[0])}</button>`).join('')}</div><div class="fbk" id="gm-fb" hidden></div>`;
+  if(G.step===4)h=`<h3>5. Check in</h3><div class="opts">${CLOSE.map((o,i)=>`<button type="button" class="opt" data-c="${i}">${esc(o[0])}</button>`).join('')}</div><div class="fbk" id="gm-fb" hidden></div>`;
+  if(G.step===5){const s1=G.kindTries===0,s2=G.toolTries===0,s3=G.open===0&&G.close===0&&!G.poor,n=Math.max(1,[s1,s2,s3].filter(Boolean).length);
+    h=`<div class="solved"><p class="eyebrow">Client seen</p><span class="stars" style="font-size:26px">${[0,1,2].map(k=>k<n?'★':'<span class="off">★</span>').join('')}</span>
+      <p>${s1?'★':'☆'} Named the kind first time${G.probes.length?'':' (try probing first next time)'}<br>${s2?'★':'☆'} Chose the right tool first time<br>${s3?'★':'☆'} Probed, opened and checked the MI way${G.poor?' (a leading question slipped in)':''}</p>
+      <p><strong>Key grains:</strong> ${esc(c.grains)}</p><p><strong>What it could sound like:</strong> ${esc(c.model)}</p>
+      <div class="row"><button type="button" class="btn primary" data-next>Next client →</button><button type="button" class="btn" data-again>Replay</button></div></div>`;
+    if(!G.done){G.done=true;gStars[c.id]=Math.max(gStars[c.id]||0,n);store.set('gm-stars',gStars);gDrawBoard();}}
+  e.innerHTML=h;}
+function gFb(ok,html){const f=$('#gm-fb');f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=html;}
+$('#gm-board').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;gNew(+b.dataset.g);sandTo('#gm-sand','loose');$('#gm-say').textContent='Listen first. What do you want to know before you decide?';gDraw();if(innerWidth<900)$('#gm-head').scrollIntoView({behavior:reduced?'auto':'smooth'});});
+$('#gm-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!G)return;const c=GM[G.i],k=KINDS.find(x=>x.id===c.kind);
+  if(b.dataset.p!=null){const p=c.probes[+b.dataset.p];G.probes.push(+b.dataset.p);if(!p[2]){G.poor++;G.trust=clamp(G.trust-1,0,10);G.grip=clamp(G.grip+1,0,10);}$('#gm-say').textContent=G.probes.length>=2?'Two answers in. How sticky is it?':'One more.';gDraw();return;}
+  if(b.dataset.go){G.step=1;gDraw();return;}
+  if(b.dataset.k){const ok=b.dataset.k===c.kind;if(ok){sandTo('#gm-sand',k.sand);$('#gm-say').innerHTML=`<strong>${k.n}.</strong> ${esc(k.what)}`;G.step=2;gDraw();}else{G.kindTries++;b.classList.add('bad');b.disabled=true;
+      gFb(false,c.id==='jess'&&b.dataset.k!=='single'?'<strong>Look at the probes.</strong> It sounds scary, but she read it last night and is only 4/10 sure.':'<strong>Not quite.</strong> Think about how sticky it is: where it came from and how sure they are.');}return;}
+  if(b.dataset.o!=null){const o=OPEN[+b.dataset.o];if(G.open==null)G.open=+b.dataset.o;
+    if(o[1]===1){G.trust=clamp(G.trust+2,0,10);$('#gm-say').textContent='Trust up. They feel heard, and you have permission to go on.';G.step=3;gDraw();}
+    else{b.classList.add('bad');b.disabled=true;if(o[1]===0){G.trust=clamp(G.trust-2,0,10);G.grip=clamp(G.grip+1,0,10);gFb(false,'<strong>The righting reflex.</strong> They defend the belief, and it grips a little harder.');}else gFb(false,'<strong>The belief is still there.</strong> It will shape how they do the exercises, or whether they do them at all.');gMeters();sandShake('#gm-sand');}return;}
+  if(b.dataset.t){const ok=b.dataset.t===c.kind;if(ok){G.grip=c.kind==='stone'?Math.max(3,G.grip-4):clamp(G.grip-6,0,10);sandTo('#gm-sand',k.fix);$('#gm-say').innerHTML=c.kind==='stone'?'<strong>It cracks.</strong> Sandstone needs several visits and lived experience. Plan the next step together.':'<strong>It works.</strong> The sand reshapes.';G.step=4;gDraw();}
+    else{G.toolTries++;b.classList.add('bad');b.disabled=true;G.trust=clamp(G.trust-1,0,10);gMeters();gFb(false,`<strong>It bounces off.</strong> ${esc(BOUNCE[c.kind])}`);sandShake('#gm-sand');}return;}
+  if(b.dataset.c!=null){const o=CLOSE[+b.dataset.c];if(G.close==null)G.close=+b.dataset.c;
+    if(o[1]===1){G.trust=clamp(G.trust+1,0,10);G.grip=clamp(G.grip-1,0,10);$('#gm-say').textContent='They put it in their own words. That is where change starts to stick.';G.step=5;gDraw();}
+    else{b.classList.add('bad');b.disabled=true;gFb(false,o[1]===0?'<strong>A closed question under pressure.</strong> “I guess.” Agreement is not the same as change.':'<strong>A handout is not a conversation.</strong> Ask them what they make of it.');}return;}
+  if(b.dataset.next!=null){const nx=GM.findIndex(x=>!gStars[x.id]);gNew(nx>=0?nx:(G.i+1)%GM.length);sandTo('#gm-sand','loose');gDraw();return;}
+  if(b.dataset.again!=null){gNew(G.i);sandTo('#gm-sand','loose');gDraw();return;}});
+gDraw();
+
+/* ================= METAPHORS AND SANDCASTLES ================= */
+const MT=[['structural','Structural','Borrow a rich, often anatomical, structure to explain the problem. So embedded we forget they are metaphors, and they may be the limit of what the person knows.','“My knee is like a rusty hinge.”','“Those extra bits of bone on my X-ray make my back a stable platform.”','Seek the source (“Where did you get the idea it’s slipped?”), then convert: a hinge becomes a living, self-lubricating joint.'],
+ ['orientational','Orientational','Use space, direction and movement. They help people ground and objectify their pain, and can help diagnosis (“down and around”).','“The pain goes down and around my leg.” “Down in the dumps.”','“Things are looking up.” “The worst is behind me.”','Up, front and forward usually carry SIMs; down, under, out and behind carry DIMs. Offer up and forward language back.'],
+ ['invasive','Invasive','Suggest physical or psychological invasion, from outside or within. Potent, nearly always DIMs, and may keep the danger system on alert.','“It’s like a knife in there.” “A splitting headache.”','“I’m getting to the guts of the problem.” (Invasive SIMs are hard to find.)','Acknowledge it, explore it (“What do you think it might take to relieve that knife feeling?”), reframe it. Never add one of your own.'],
+ ['disembodiment','Disembodiment','Imply a separation of body and self, or that someone else owns the body: “the back”, “it”, “my bad leg”, “my physio knows my body best”.','“My arm doesn’t feel like mine.” “It’s like a block of wood.”','“I’m loving my leg again.”','Downgrade the DIM: “bad arm” becomes “left arm”. Challenge “wooden leg”: wood burns and decays, your leg lives and regenerates.'],
+ ['ontological','Ontological','Turn feelings or thoughts into objects. Includes journeys and containers.','“I’m walking on eggshells.” “I’m in quicksand.” “I’m full up to here.”','“It’s all coming together.” “Light at the end of the tunnel.”','Pick up the image and move it forward: the journey can have a next step, the container can release some pressure.'],
+ ['diagnostic','Diagnostic','Label an injury or disease, often with vivid imagery: whiplash, frozen shoulder, heel spur. Usually handed out with no explanation.','“Whiplash.” “Frozen shoulder.”','Rarely SIMs, unless they are explained.','Revise and explain with the literal meaning (see below).'],
+ ['prognostic','Prognostic','Predict the future course, often confidently, and often suggesting permanence.','“My back is totally stuffed.” “I’ve got one foot in the grave.”','“I’m cruising along nicely.” “I think I’m getting a grip on this.”','Permanence contradicts a bioplastic body. Offer hope and a goal.']];
+let mtI=0;$('#mt-pick').innerHTML=MT.map((m,i)=>`<button type="button" data-v="${i}">${m[1]}</button>`).join('');
+function drawMt(){const m=MT[mtI];$('#mt-card').innerHTML=`<div class="stack"><h4>${m[1]} metaphors</h4><p>${esc(m[2])}</p><p class="tiny"><strong>How to respond:</strong> ${esc(m[5])}</p></div><div class="mt-ex"><p class="d"><span class="tag r">DIM</span> ${esc(m[3])}</p><p class="s"><span class="tag g">SIM</span> ${esc(m[4])}</p></div>`;}
+seg('#mt-pick','data-v',v=>{mtI=+v;drawMt();},'0');drawMt();
+const MC=[['“My elbow creaks like an old door.”',['structural'],'d'],['“Those bony bits on my X-ray are like scaffolding holding me up.”',['structural'],'s'],['“The pain shoots down my leg.”',['orientational'],'d'],['“I’m back on my feet.”',['orientational'],'s'],
+ ['“It’s like ants crawling on me.”',['invasive'],'d'],['“There’s someone in my head with a hammer.”',['invasive'],'d'],['“I just block that leg out.”',['disembodiment'],'d'],['“I’m getting to know my body again.”',['disembodiment'],'s'],
+ ['“I’m walking on eggshells.”',['ontological'],'d'],['“It’s all coming together.”',['ontological'],'s'],['“Frozen shoulder.”',['diagnostic'],'d'],['“I’ve got one foot in the grave.”',['prognostic'],'d'],
+ ['“There’s light at the end of the tunnel.”',['ontological','prognostic'],'s'],['“I’m cruising along nicely.”',['prognostic'],'s']];
+let mcRight=0,mcDone=0;
+$('#mc').innerHTML=MC.map((c,i)=>`<div class="mc-row" data-i="${i}"><p>${esc(c[0])}</p><div class="mc-kinds">${MT.map(m=>`<button type="button" class="opt" data-k="${m[0]}">${m[1]}</button>`).join('')}</div><div class="two" hidden><button type="button" class="opt" data-d="d">DIM</button><button type="button" class="opt" data-d="s">SIM</button></div><div class="fbk" hidden></div></div>`).join('');
+$('#mc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const row=b.closest('.mc-row'),c=MC[+row.dataset.i],f=$('.fbk',row);
+  if(b.dataset.k){const ok=c[1].includes(b.dataset.k);$$('[data-k]',row).forEach(x=>{x.disabled=true;if(c[1].includes(x.dataset.k))x.classList.add('good');});if(!ok){b.classList.add('bad');row.dataset.miss=1;}$('.two',row).hidden=false;return;}
+  if(b.dataset.d){const ok=b.dataset.d===c[2];$$('[data-d]',row).forEach(x=>{x.disabled=true;if(x.dataset.d===c[2])x.classList.add('good');});if(!ok){b.classList.add('bad');row.dataset.miss=1;}
+    mcDone++;if(!row.dataset.miss)mcRight++;f.hidden=false;f.className='fbk '+(row.dataset.miss?'bad':'good');f.innerHTML=`<strong>${MT.find(m=>m[0]===c[1][0])[1]}${c[1].length>1?' or '+MT.find(m=>m[0]===c[1][1])[1].toLowerCase():''}, ${c[2]==='d'?'a DIM':'a SIM'}.</strong>`;
+    if(mcDone===MC.length)$('#mc-score').textContent=`${mcRight} of ${MC.length} fully right. Metaphors are fuzzy: some fit more than one kind.`;}});
+const INV=[['“My knee buckles.”',[['“What do you mean when you say it buckles?”',1,'An open question about their own words. It shows you are listening and tells you what they picture.'],['“Knees don’t buckle.”',0,'A correction before you know what they mean.'],['“Does it hurt when it buckles?”',0,'Closed, and it moves straight to pain.']]],
+ ['“My pelvis is twisted.”',[['“That sounds uncomfortable.”',0,'Kind, but it leaves the metaphor unexplored.'],['“Where did you get the idea that your pelvis is twisted?”',1,'Seek the source. Knowing where it came from makes your reply more powerful.'],['“Let me check if it’s twisted.”',0,'Testing for it suggests it could be true.']]],
+ ['“There’s a catch in my shoulder.”',[['“Are there certain movements that make your shoulder catch?”',1,'Inviting detail, in their words.'],['“That’s probably impingement.”',0,'You swapped their metaphor for a diagnostic one.'],['“A catch? Let’s release it.”',0,'You agreed there is something caught.']]],
+ ['“I’ve got a pinched nerve.”',[['“Nerves can’t really get pinched like that.”',0,'Correcting before exploring.'],['“Who told you that?”',0,'Close, but it can sound like a challenge.'],['“Can you tell me more about this pinched feeling?”',1,'You use their words and invite their experience.']]]];
+$('#mi-inv').innerHTML=INV.map((q,i)=>`<div class="stack" style="gap:6px" data-i="${i}"><p class="kit-q" style="font-size:17px">${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button type="button" class="opt" data-j="${j}">${esc(o[0])}</button>`).join('')}</div><div class="fbk" hidden></div></div>`).join('');
+$('#mi-inv').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||b.disabled)return;const box=b.closest('[data-i]'),o=INV[+box.dataset.i][1][+b.dataset.j],f=$('.fbk',box);b.classList.add(o[1]?'good':'bad');if(o[1])$$('.opt',box).forEach(x=>x.disabled=true);f.hidden=false;f.className='fbk '+(o[1]?'good':'bad');f.textContent=o[2];});
+P.sorter('#ml-sort',{title:'Your own words: adds a DIM, or SIM-friendly?',buckets:[{id:'d',label:'Adds a DIM'},{id:'s',label:'SIM-friendly'}],doneText:'Clinicians gave the world slipped discs, backs that go out and bone on bone. Choose words that leave the body living and adaptable.',cards:[
+  {t:'“How’s the back today?”',b:'d',why:'It talks to the back, not the person. Disembodiment.'},{t:'“How are you today?”',b:'s',why:'The person first.'},{t:'“It’s bone on bone.”',b:'d',why:'An invasive, permanent image.'},{t:'“Your disc has slipped.”',b:'d',why:'Discs are firmly attached. They do not slip.'},
+  {t:'“Let’s work out how we can help that muscle relax.”',b:'s',why:'A knot gets tighter if you stretch it. Relaxing fits the metaphor and helps.'},{t:'“Your bad leg”',b:'d',why:'A label that splits the person from their leg.'},{t:'“Your left leg”',b:'s',why:'Neutral and owned.'},{t:'“Your knee is showing the healthy signs of a life well used.”',b:'s',why:'Reframes “wear and tear”.'}]});
+const TF=[['“My knee is like a rusty hinge.”','Structural',[['“Knees are more complex than hinges. They rotate and glide, love movement, and are self-lubricating. Let’s work out how to get your joint oils flowing.”',1,'Hinge becomes joint, and you added hope and a plan.'],['“Let’s oil that hinge with some mobilisation.”',0,'You kept the rusty hinge, and made yourself the oil can.'],['“That’s not how knees work.”',0,'True, and it shuts the conversation down.']]],
+ ['“My muscles are all knotted.”','Structural',[['“Let’s stretch those knots out.”',0,'Stretching a knot only tightens it. You strengthened the DIM.'],['“Let’s work out how we can help them relax.”',1,'It fits their picture and points somewhere helpful.'],['“Muscles can’t really knot.”',0,'A correction with nothing to replace it.']]],
+ ['“I’ve slipped a disc.”','Structural',[['“We’ll get it back in place.”',0,'It keeps the disc as a slippable object.'],['“There’s nothing slippery about a disc. Discs are living, adaptable tissue, firmly attached to the bones and held by really strong ligaments. Soap slips; discs don’t.”',1,'A clear, memorable replacement.'],['“It might just be a muscle.”',0,'A guess that leaves the slipped disc standing.']]],
+ ['“It’s like there’s a knife in my back.”','Invasive',[['“Yes, it’s probably a nerve being stabbed.”',0,'You added a new invasive image.'],['“That’s an awful feeling. It’s not a knife, though. It’s stiff and inflamed, and the tissues would love some special movements.”',1,'Acknowledge, then reframe.'],['“On a scale of 0 to 10, how bad is it?”',0,'It moves on without engaging with the metaphor.']]],
+ ['“My back is out.”','Disembodiment',[['“I’ll put it back in for you.”',0,'It confirms the back went somewhere, and that you are the fix.'],['“Backs don’t go out. Yours is protecting you, and we can help it feel safe to move again.”',1,'It removes the “out” and gives a reason for the pain.'],['“Let’s have a look.”',0,'Fine, but the metaphor stays.']]],
+ ['“I’ve got Mum’s knees.”','Prognostic',[['“No, you haven’t. You have your own knees, and they respond to what you do with them.”',1,'Ownership back, and a reason to act.'],['“Yes, it does run in families.”',0,'It confirms a future you can do nothing about.'],['“What did your mum have?”',0,'A fair question, but it builds the family story further.']]],
+ ['“It’s bone on bone in there. Nothing can be done.”','Prognostic',[['“Your joints are showing natural signs of use, the marks of everything you have done. Movement will encourage healthy, strong tissue.”',1,'A reframe with hope in it.'],['“Then we should be careful with it.”',0,'You agreed it is fragile.'],['“The X-ray probably exaggerates it.”',0,'It argues with the report and leaves the image.']]],
+ ['“This leg feels like a block of wood. I hate it.”','Disembodiment',[['“Let’s work on that bad leg.”',0,'You used their label and kept the split.'],['“It’s not wood. Wood burns and decays. Your leg lives and regenerates. Shall we call it your left leg?”',1,'Challenge the image, re-own the leg.'],['“Lots of people feel that way.”',0,'Normalising, but the image stays.']]]];
+let tf={i:0,score:0,miss:false};
+function drawTf(){const t=TF[tf.i];$('#tf-title').textContent=`Metaphor ${tf.i+1} of ${TF.length}`;$('#tf-quote').textContent=t[0];$('#tf-kind').textContent=`${t[1]} metaphor. A DIM.`;$('#tf-score').textContent=`${tf.score} right first time`;
+  $('#tf-opts').innerHTML=t[2].map((o,j)=>`<button type="button" class="opt" data-j="${j}">${esc(o[0])}</button>`).join('');$('#tf-fb').hidden=true;$('#tf-next').hidden=true;tf.miss=false;}
+$('#tf-opts').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||b.disabled)return;const o=TF[tf.i][2][+b.dataset.j],f=$('#tf-fb');b.classList.add(o[1]?'good':'bad');f.hidden=false;f.className='fbk '+(o[1]?'good':'bad');f.innerHTML=`<strong>${o[1]?'DIM to SIM.':'Not this one.'}</strong> ${esc(o[2])}`;
+  if(o[1]){if(!tf.miss)tf.score++;$$('#tf-opts .opt').forEach(x=>x.disabled=true);$('#tf-next').hidden=false;$('#tf-next').textContent=tf.i<TF.length-1?'Next metaphor →':`Done: ${tf.score} of ${TF.length} first time. Go again`;$('#tf-score').textContent=`${tf.score} right first time`;}else{tf.miss=true;b.disabled=true;}});
+$('#tf-next').addEventListener('click',()=>{if(tf.i<TF.length-1)tf.i++;else{tf.i=0;tf.score=0;}drawTf();});drawTf();
+const DX=[['Whiplash',['Neck pain after a rapid head movement, such as in a car accident','The neck was cracked like a whip and damaged','The neck is permanently overstretched'],0],
+ ['Frozen shoulder',['The shoulder joint has seized solid','Reduced movement of the shoulder','The joint is too cold to move'],1],
+ ['Heel spur',['A sharp bone digging into the foot','A bone growth that will keep getting bigger','An X-ray showing the bone has strengthened where the plantar fascia attaches'],2],
+ ['Shin splints',['Pain at the front of the shin','The shin bone is splitting','Splintered bone fragments'],0],
+ ['Disc prolapse',['The disc has fallen out of place','A scan showing a change in the outline of a disc','The disc has burst'],1],
+ ['Nerve entrapment',['The nerve is trapped and will be damaged','The nerve is caught and must be freed','Less space than usual around a nerve'],2],
+ ['Compartment syndrome',['Swelling of soft tissue inside a fascial layer','The muscle has collapsed into a compartment','A disease of the muscle compartments'],0],
+ ['Panic attack',['An attack on the heart','A brief episode of raised heart rate, blood pressure and stress hormones, with anxiety','A sign of serious mental illness'],1]];
+$('#dx').innerHTML=DX.map((d,i)=>`<div class="dx-row" data-i="${i}"><b>${esc(d[0])}</b><div class="stack" style="gap:6px"><div class="opts">${d[1].map((o,j)=>`<button type="button" class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="fbk" hidden></div></div></div>`).join('');
+$('#dx').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||b.disabled)return;const row=b.closest('.dx-row'),d=DX[+row.dataset.i],ok=+b.dataset.j===d[2],f=$('.fbk',row);b.classList.add(ok?'good':'bad');b.disabled=true;
+  if(ok){$$('.opt',row).forEach(x=>x.disabled=true);f.hidden=false;f.className='fbk good';f.innerHTML='<strong>Literal meaning.</strong> Use it to revise and explain the label.';}else{f.hidden=false;f.className='fbk bad';f.innerHTML='<strong>That is the scary picture the label can create.</strong> Try again.';}});
+
+/* ---- Marco's sandcastle: grain by grain or alternative sandcastle ---- */
+const SG=[{id:'dad',t:'Dad slipped a disc lifting with a round back',p:[52,70],n:'“Your dad’s back is not your back, and lots of people lift with a round back every day without injury.”'},
+ {id:'poster',t:'The “lift with your legs” poster at work',p:[308,70],n:'“The poster is a rule of thumb. Research has not found one safest way to lift.”'},
+ {id:'soap',t:'Discs are like soap between two bricks',p:[180,30],key:1,n:'“Discs are living, adaptable tissue, firmly attached to the bones above and below by strong ligaments. Soap slips. Discs don’t.”'},
+ {id:'crack',t:'My back cracks when I bend',p:[40,150],n:'“Joint noises are common and harmless, like knuckles cracking.”'},
+ {id:'scan',t:'My scan said “disc bulge”',p:[320,150],n:'“Bulges are common in people with no pain at all, and many shrink over time.”'},
+ {id:'weak',t:'My back is weak and needs protecting',p:[48,232],n:'“Backs get stronger with load, like any other tissue.”'},
+ {id:'cripple',t:'A mate said lifting wrong can cripple you',p:[312,232],n:'“Serious lifting injuries are rare. Backs are built to bend and lift.”'}];
+let sx={gone:[],mode:'grain',waves:0,anim:0,shown:false};
+const sxStr=()=>{const keyIn=!sx.gone.includes('soap');return SG.reduce((a,g)=>sx.gone.includes(g.id)?a:a+(g.key?4:keyIn?1.5:.5),0)/13;};
+function castlePath(cx,base,h,w){const k=h/150;return `M${cx-w},${base} V${base-90*k} H${cx-w+14} V${base-120*k} H${cx-w+38} V${base-90*k} H${cx-18} V${base-150*k} H${cx+18} V${base-90*k} H${cx+w-38} V${base-120*k} H${cx+w-14} V${base-90*k} H${cx+w} V${base} Z`;}
+function drawSx(strOverride){const st=strOverride!=null?strOverride:sxStr(),cx=180,base=232,h=Math.max(10,150*st);let s='';
+  s+=`<rect x="0" y="232" width="360" height="28" fill="var(--orange)" opacity=".18"/>`;
+  SG.forEach(g=>{if(sx.gone.includes(g.id))return;const keyIn=!sx.gone.includes('soap');s+=`<line x1="${g.p[0]}" y1="${g.p[1]}" x2="${cx}" y2="${base-h*.5}" stroke="${g.key?'var(--rose)':'var(--muted)'}" stroke-width="${g.key?3:1.5}" stroke-dasharray="${g.key||keyIn?'0':'4 4'}" opacity=".7"/>`;});
+  s+=`<path d="${castlePath(cx,base,h,62)}" fill="var(--orange)" fill-opacity=".55" stroke="var(--orange-ink)" stroke-width="2"/>`;
+  if(h>40)s+=`<path d="M${cx-8},${base} v-22 a8,8 0 0 1 16,0 v22" fill="var(--surface)" opacity=".7"/>`;
+  s+=txt(cx,256,'“If I bend, my disc will slip out”',{anchor:'middle',fs:11.5,fw:700,fill:'var(--orange-ink)'});
+  SG.forEach((g,i)=>{if(sx.gone.includes(g.id))return;const loose=sx.gone.includes('soap')&&!g.key;s+=`<g data-g="${g.id}" style="cursor:pointer"><circle cx="${g.p[0]}" cy="${g.p[1]}" r="${g.key?20:16}" fill="${g.key?'var(--rose)':'var(--surface)'}" fill-opacity="${g.key?.25:1}" stroke="${g.key?'var(--rose)':'var(--orange-ink)'}" stroke-width="2.5" ${loose?'stroke-dasharray="4 3"':''}/>${txt(g.p[0],g.p[1]+1,String(i+1),{anchor:'middle',fs:14,fw:700,base:'middle'})}</g>`;});
+  $('#sx-svg').innerHTML=`<svg viewBox="0 0 360 262" style="max-width:520px;margin:0 auto">${s}<g id="sx-wave"></g></svg>`;
+  $('#sx-waves').textContent=sx.mode==='grain'?`Waves: ${sx.waves} · Castle ${Math.round(st*100)}%`:'';}
+function drawSxSide(){if(sx.mode==='grain'){$('#sx-side').innerHTML=`<h3>Grain by grain</h3><p class="tiny">Identify the grains, affirm what is right, and send a wave of knowledge at one grain at a time. Some grains hold up far more than others. Can you flatten the castle in two waves?</p><div class="opts">${SG.map((g,i)=>sx.gone.includes(g.id)?'':`<button type="button" class="opt" data-g="${g.id}">${i+1}. ${esc(g.t)}</button>`).join('')||'<p class="tiny">All grains addressed.</p>'}</div>`;}
+  else $('#sx-side').innerHTML=`<h3>Present an alternative sandcastle</h3><p class="tiny">Holistic confrontation: compare his whole model with an accurate one, side by side. Pictures are precise and influential, so they can lend that precision to other neurotags.</p>
+    <ol class="epe"><li><span><strong>Ask him to draw or describe his model.</strong><em>“Show me the soap and the bricks.”</em></span></li><li><span><strong>Show the accurate model.</strong> A picture, model or short video of a real disc.<em>“Here is what discs look like.”</em></span></li><li><span><strong>Compare them side by side.</strong><em>“What’s the same? What’s different?”</em></span></li><li><span><strong>Let him draw the conclusion.</strong><em>“What do you make of that?”</em></span></li></ol>
+    <p class="callout">Combine the two: present the alternative, then wear down any grain that is still standing.</p>`;}
+function altView(){const cast=(grains,col,label,dim)=>`<svg viewBox="0 0 200 200"><path d="${castlePath(100,172,58,58)}" fill="${col}" fill-opacity="${dim?.2:.5}" stroke="${col}" stroke-width="2"/>${grains.map((g,i)=>`<g opacity="${dim?.45:1}"><rect x="6" y="${8+i*26}" width="188" height="22" rx="11" fill="var(--surface)" stroke="${col}"/>${txt(100,19+i*26,g,{anchor:'middle',fs:10.5,fw:700,base:'middle'})}</g>`).join('')}${txt(100,190,label,{anchor:'middle',fs:12,fw:700,fill:col})}</svg>`;
+  $('#sx-svg').innerHTML=`<div class="alt2">${cast(['Discs are soap between bricks','Dad slipped one lifting','“Lift with your legs” poster','My back is weak'],'var(--rose)','His sandcastle',sx.shown)}${sx.shown?cast(['Discs are living, adaptable tissue','Firmly attached by strong ligaments','Backs get stronger with load','Bulges are common without pain'],'var(--teal-ink)','An alternative sandcastle',false):'<svg viewBox="0 0 200 200"><rect x="10" y="10" width="180" height="170" rx="10" fill="none" stroke="var(--line)" stroke-dasharray="5 5"/>'+txt(100,95,'Tap “Show the alternative”',{anchor:'middle',fs:12,fill:'var(--muted)'})+'</svg>'}</div><div class="row" style="justify-content:center;margin-top:8px"><button type="button" class="btn primary sm" id="sx-show">${sx.shown?'Hide the alternative':'Show the alternative'}</button></div>`;
+  $('#sx-show').onclick=()=>{sx.shown=!sx.shown;altView();$('#sx-read').textContent=sx.shown?'Two whole models, side by side. He does the comparing. That is harder to absorb into the old castle than one fact at a time.':'His model first, in his words and pictures.';};}
+function sxWave(id){if(sx.gone.includes(id))return;const g=SG.find(x=>x.id===id),before=sxStr();sx.waves++;const t0=performance.now(),tok=++sx.anim;
+  const done=()=>{sx.gone.push(id);if(sxStr()<.2)SG.forEach(x=>{if(!sx.gone.includes(x.id))sx.gone.push(x.id);});const after=sxStr(),drop=before-after;drawSx();drawSxSide();
+    const msg=g.key?'<strong>Key grain.</strong> That one was linked to everything. The castle slumps, and the other grains are loose now: each will wash away easily.':drop>.1?'The castle sags.':sx.gone.includes('soap')?'A loose grain washes away.':'The castle barely moves. That grain was not holding much up on its own.';
+    $('#sx-read').innerHTML=`${msg} <em>${esc(g.n)}</em>${after<.2?` <strong>The rest wash away. Flattened in ${sx.waves} wave${sx.waves>1?'s':''}.</strong>${sx.waves>2?' Try again and find the key grain first.':''}`:''}`;};
+  if(reduced)return done();(function step(now){if(tok!==sx.anim)return;const k=clamp((now-t0)/700,0,1),x=-60+(g.p[0]+60)*k;const w=$('#sx-wave');if(w)w.innerHTML=`<path d="M${x-70},${g.p[1]+30} q20,-30 40,0 t40,0 t40,0 v20 h-120z" fill="var(--teal)" opacity="${(.6*(1-k*.6)).toFixed(2)}"/>`;if(k<1)requestAnimationFrame(step);else done();})(t0);}
+$('#sx-side').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)sxWave(b.dataset.g);});
+$('#sx-svg').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g&&sx.mode==='grain')sxWave(g.dataset.g);});
+seg('#sx-mode','data-v',v=>{sx.mode=v;drawSxSide();if(v==='grain'){drawSx();$('#sx-read').textContent='Seven grains hold up Marco’s castle. Tap a grain to send a wave of knowledge at it.';}else{sx.shown=false;altView();$('#sx-read').textContent='His model first, in his words and pictures.';}},'grain');
+$('#sx-reset').addEventListener('click',()=>{sx.gone=[];sx.waves=0;sx.shown=false;if(sx.mode==='grain'){drawSx();drawSxSide();$('#sx-read').textContent='Rebuilt. Which grain is holding the rest up?';}else altView();});
+drawSx();drawSxSide();$('#sx-read').textContent='Seven grains hold up Marco’s castle. Tap a grain to send a wave of knowledge at it.';
+
+/* ---- emergent or linear ---- */
+P.sorter('#em-sort',{title:'Linear or emergent?',buckets:[{id:'l',label:'Linear'},{id:'e',label:'Emergent'}],doneText:'Pain sits at the emergent end. Help people build that category before you add the details.',cards:[
+  {t:'A mother duck leading her ducklings across a road',b:'l',why:'One leader, one order, a clear start and end.'},{t:'A locust swarm',b:'e',why:'No leader. The pattern comes from millions of interactions.'},
+  {t:'Food being eaten, swallowed, digested',b:'l',why:'Each step has to happen before the next.'},{t:'A stadium crowd breaking into applause',b:'e',why:'The rhythm emerges from thousands of people reacting to each other.'},
+  {t:'The heart pumping blood along the vessels',b:'l',why:'A set order and direction.'},{t:'A traffic jam',b:'e',why:'No one car causes it.'},{t:'The phases of the moon',b:'l',why:'A predictable sequence.'},
+  {t:'A starling murmuration',b:'e',why:'Each bird reacts to its neighbours; the shape emerges.'},{t:'The weather',b:'e',why:'Countless interacting parts.'},{t:'Pain',b:'e',why:'It emerges from many brain cells and inputs interacting, not from one cause.'}]});
+
+/* ================= CLINIC + CHECK ================= */
+P.commit('#commit',{actions:['In one consult, count to eight after an open question.','Use one double-sided reflection: “On one hand… on the other…”','Ask a scaling question and follow with “Why not lower?”','Try the resource allocation matrix with one client.','Classify one client belief as missing bits, grain, sandcastle, sandstone or no framework before responding.','Ask “Where did that idea come from?” before you correct anything.'],
+  mentorQ:'Role-play with your mentor: they play Dave. Your only rule is no advice for three minutes. Afterwards ask what they heard themselves say.'});
+$('#clinic-links').innerHTML='<div id="cl1"></div><div id="cl2"></div>';
+const SP=['Missing appointments','Finding other priorities','Coming in bursts of therapy with long breaks','Relying on rules of thumb: “just crack my back in”','“My physio knows best”','Agreeing in the session, with nothing changing at home'];
+(function(){let v=store.get('sp',[]);const e=$('#sp-checks');e.innerHTML=SP.map((t,i)=>`<label for="sp${i}"><input type="checkbox" id="sp${i}" data-i="${i}" ${v.includes(i)?'checked':''}>${esc(t)}</label>`).join('');
+  e.addEventListener('change',ev=>{const i=+ev.target.dataset.i;v=ev.target.checked?v.concat(i):v.filter(x=>x!==i);store.set('sp',v);});})();
+note('#note-dl',{id:'dl',q:'Think of a client who didn’t “get it”. What do you think their existing knowledge framework was?',ex:['Look for the kind of misconception you may have missed: a sandcastle answered with a nugget, sandstone met head on, or no framework for an emergent idea answered with details.']});
+note('#note-dl2',{id:'dl2',q:'What will you change next time: the message, the context, or you?',ex:['Usually the message or the delivery: smaller, more visual, more personal, closer to their own metaphor, or asked before told.']});
+P.painLink('#cl1',{hash:'compare',label:'Same body, different pain.',why:'A novella for scan beliefs. Let the client drive it.'});
+P.painLink('#cl2',{hash:'my-plan',label:'My plan.',why:'Lets clients set their own goals and name their own SIMs.'});
+P.quiz('#quiz',[
+  ['Motivational interviewing aims to…',['persuade the client with evidence','enhance the client’s own motivation by exploring and resolving ambivalence','set rules for the client','avoid talking about change'],1,'Their reasons, drawn out.'],
+  ['“I know I should, but I’m scared I’ll flare it up” most likely indicates…',['precontemplation','contemplation','action','maintenance'],1,'Both sides at once: ambivalence.'],
+  ['The primary task in precontemplation is…',['writing a program','preventing relapse','raising awareness','setting SMART goals'],2,'Meet them where they are.'],
+  ['The righting reflex is…',['a balance reaction','the urge to correct or fix what the client says','a reflection technique','a type of change talk'],1,'Resist it.'],
+  ['A client rates importance 9 and confidence 3. Your focus is…',['more reasons to change','building confidence','a stricter plan','discharge'],1,'Motivation is there. Confidence is the gap.'],
+  ['“Four specialists told me and I’ve seen the MRI. You can’t help” is most like…',['missing bits','a single grain','a sandcastle','sandstone'],3,'Set hard by authority and time.'],
+  ['The best first approach to a single-grain misconception is to…',['run a full holistic confrontation','ignore it','acknowledge, offer an alternative and use MI','refer on'],2,'A small tool for a small belief.'],
+  ['Correcting a sandcastle one fact at a time often fails because…',['clients forget facts','each new fact gets absorbed into the old model','facts are always wrong','it takes too long'],1,'Assimilation. Compare whole pictures instead: holistic confrontation.'],
+  ['Before offering information about a client’s belief, MI suggests you first…',['give them a handout','ask permission and find out what they already think','tell them the research','change the subject'],1,'Ask, offer, ask.'],
+  ['A client says “my muscles are all knotted”. The best response is…',['“Let’s stretch those knots out.”','“Let’s work out how we can help them relax.”','“Muscles can’t knot.”','Ignore the metaphor'],1,'Stretching a knot only tightens it. Relaxing fits the metaphor and helps.'],
+  ['Wearing down a sandcastle “grain by grain” works best when you…',['correct every grain at once','find the key grain that holds the others up','avoid the beliefs entirely','only give handouts'],1,'Remove the key grain and the rest come loose.'],
+  ['Deep conceptual change is shown when a client…',['repeats your explanation word for word','agrees with you in the session','applies the idea to a new situation on their own','asks for a handout'],2,'Transfer is the sign.']],{pass:.8});
+
+let lastNarrow=narrow();
+window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{const n=narrow();if(n!==lastNarrow){lastNarrow=n;drawLine();}},150);});
+P.app({id:'m1-s4',views:[['start','Start'],['spirit','The spirit'],['stages','Stages'],['talk','The conversation'],['tools','Task tools'],['sand','Misconceptions'],['metaphor','Metaphors and sandcastles'],['message','The message'],['cases','Three clients'],['game','Misconception clinic'],['clinic','Take it to clinic'],['check','Check yourself']]});
+})();
+</script>
+</body>
+</html>

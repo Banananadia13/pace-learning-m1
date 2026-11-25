@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body style="margin:0">
+<title>PACE M1 Putting It Together</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Lato:wght@400;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+
+/* PACE workshop console: sticky navy header with tab nav; each view is a bench (stage + controls) that stacks on phones. Shared by every PACE workshop: do not change tokens. */
+:root{
+  --bg:#F5F6FB; --surface:#FFFFFF; --surface-2:#EDEFF8; --line:#D8DBEA;
+  --fg:#23264A; --muted:#5C607D; --head:#1F1B4F;
+  --navy:#1F1B4F; --on-navy:#FFFFFF;
+  --teal:#1A9C86; --teal-ink:#0F7D6B; --teal-soft:#E3F3EF; --orange:#D9841F; --orange-ink:#9A5A0B; --orange-soft:#FCEFD9;
+  --rose:#C2413A; --rose-soft:#FAE3E3; --lav-soft:#ECEFFA; --on-accent:#FFFFFF;
+  --f-display:"Noto Serif", Georgia, "Times New Roman", serif;
+  --f-body:"Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
+h1,h2,h3{font-family:var(--f-display);color:var(--head);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:clamp(24px,3vw,32px)} h3{font-size:18px}
+p{margin:0} ul,ol{margin:0;padding-left:1.2em} li+li{margin-top:5px}
+a{color:var(--teal-ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .tiny{font-size:13px;color:var(--muted)}
+.wrap{max-width:1260px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stack{display:grid;gap:14px;align-content:start;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.mode-client .team-only{display:none!important} body.mode-team .client-only{display:none!important}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:var(--on-navy)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-block:10px}
+.brand{display:grid;line-height:1.15}
+.brand .eyebrow{color:rgba(255,255,255,.72)}
+.brand strong{font-family:var(--f-display);font-size:20px}
+.nav{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 480px}
+.nav a{color:var(--on-navy);text-decoration:none;font-weight:700;font-size:14.5px;padding:7px 11px;border-radius:999px;opacity:.84}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+.nav a[aria-current="page"]{opacity:1;background:var(--teal);color:var(--on-accent)}
+.modebox{display:flex;align-items:center;gap:8px;font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:22px;background:var(--surface-2);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:7px 13px;min-height:36px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
+.seg.teal button[aria-pressed="true"]{background:var(--teal);color:var(--on-accent)}
+.top .seg{background:transparent;border-color:rgba(255,255,255,.35)}
+.top .seg button{color:var(--on-navy);min-height:30px;padding:4px 12px}
+.top .seg button[aria-pressed="true"]{background:var(--on-navy);color:var(--navy)}
+
+main{padding-block:22px 60px}
+.view-head{display:grid;gap:8px;margin-bottom:18px;max-width:78ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel.soft{background:var(--surface-2);border-color:transparent}
+.bench{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);align-items:start}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.callout{border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:0 var(--r) var(--r) 0;padding:11px 14px}
+.callout.warn{border-color:var(--orange);background:var(--orange-soft)} .callout.stop{border-color:var(--rose);background:var(--rose-soft)}
+.callout.navy{border-color:var(--navy);background:var(--lav-soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--lav-soft)}
+.tag.g{background:var(--teal-soft);color:var(--teal-ink)} .tag.a{background:var(--orange-soft);color:var(--orange-ink)} .tag.r{background:var(--rose-soft);color:var(--rose)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--teal)} .btn.primary{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;min-height:38px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.chip[aria-pressed="true"].dim{background:var(--rose-soft);border-color:var(--rose)} .chip[aria-pressed="true"].sim{background:var(--teal-soft);border-color:var(--teal)}
+.chip[aria-pressed="true"].ctx{background:var(--orange-soft);border-color:var(--orange)}
+.svg-host svg{display:block;width:100%;height:auto}
+.svg-host{background:var(--surface-2);border-radius:8px;overflow:hidden}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:700;font-size:14.5px}
+.ctl-top output{font-family:var(--f-mono);font-weight:600;font-size:13.5px;color:var(--teal-ink)}
+input[type=range]{width:100%;min-height:34px;accent-color:var(--teal-ink)}
+.lab{font-weight:700;font-size:14.5px}
+.meters{display:grid;gap:8px}
+.meter{display:grid;grid-template-columns:minmax(110px,150px) 1fr minmax(64px,auto);gap:10px;align-items:center;font-size:14px}
+.meter .track{height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.meter .track i{display:block;height:100%;border-radius:999px;background:var(--teal);transition:width .25s}
+.meter b{font-family:var(--f-mono);font-weight:600;font-size:12.5px;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.tile{background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font-family:var(--f-mono);font-size:20px;font-weight:600;color:var(--head)}
+.tile span{font-size:12.5px;color:var(--muted)}
+details.acc{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+details.acc>summary{cursor:pointer;list-style:none;padding:13px 15px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:center}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"+";font-family:var(--f-mono);color:var(--teal-ink);width:1ch}
+details.acc[open]>summary::before{content:"\2212"}
+details.acc .body{padding:0 15px 15px;display:grid;gap:10px}
+.ladder{display:grid;gap:6px}
+.rung{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;min-height:46px;cursor:pointer;font-weight:700}
+.rung .n{font-family:var(--f-mono);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2)}
+.rung[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.rung.off{opacity:.5}
+.rung small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.light{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border-radius:var(--r);padding:12px 14px;border:2px solid var(--line)}
+.light .dot{width:34px;height:34px;border-radius:50%}
+.light.g{border-color:var(--teal);background:var(--teal-soft)} .light.g .dot{background:var(--teal)}
+.light.a{border-color:var(--orange);background:var(--orange-soft)} .light.a .dot{background:var(--orange)}
+.light.r{border-color:var(--rose);background:var(--rose-soft)} .light.r .dot{background:var(--rose)}
+select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 8px;width:100%;min-width:0}
+.quiz fieldset{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px;margin:0;min-width:0}
+.quiz legend{font-weight:700;padding:0 6px}
+.quiz label{display:flex;gap:10px;align-items:flex-start;min-height:42px;padding:7px 6px;border-radius:8px;cursor:pointer}
+.quiz label:hover{background:var(--surface-2)}
+.quiz input{margin-top:4px;width:18px;height:18px;accent-color:var(--teal-ink)}
+.quiz .fb{margin-top:6px;font-size:15px} .right{color:var(--teal-ink);font-weight:700} .wrong{color:var(--rose);font-weight:700}
+.sources{font-size:14px} .sources li{overflow-wrap:anywhere}
+svg text{font-family:var(--f-body)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* ---- PACE Module 1 kit components (keep with the kit JS) ---- */
+.nav a .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;background:rgba(255,255,255,.35);vertical-align:middle}
+.nav a.seen .dot{background:var(--teal)} .nav a[aria-current="page"] .dot{background:var(--on-accent)}
+.next-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.kit-q{font-family:var(--f-display);font-size:clamp(18px,2.1vw,22px);line-height:1.35;color:var(--head)}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:11px 14px;min-height:46px;cursor:pointer;font-weight:700}
+.opt:hover{border-color:var(--teal)}
+.opt[disabled]{cursor:default;opacity:.75}
+.opt.good{border-color:var(--teal);background:var(--teal-soft);opacity:1} .opt.bad{border-color:var(--rose);background:var(--rose-soft);opacity:1} .opt.ok{border-color:var(--orange);background:var(--orange-soft);opacity:1}
+.fbk{border-radius:var(--r);padding:10px 13px;background:var(--surface-2)}
+.fbk.good{background:var(--teal-soft)} .fbk.bad{background:var(--rose-soft)} .fbk.ok{background:var(--orange-soft)}
+.sort-card{border:2px dashed var(--line);border-radius:var(--r);padding:16px;background:var(--surface);font-family:var(--f-display);font-size:19px;color:var(--head);min-height:84px;display:grid;align-items:center}
+.sort-buckets{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.sort-log{display:grid;gap:6px;font-size:14px}
+.sort-log div{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.pips{display:flex;gap:4px;flex-wrap:wrap}
+.pips i{width:14px;height:6px;border-radius:3px;background:var(--surface-2)} .pips i.good{background:var(--teal)} .pips i.bad{background:var(--rose)} .pips i.ok{background:var(--orange)}
+.chat{display:grid;gap:10px}
+.bub{max-width:min(92%,620px);border-radius:14px;padding:10px 14px;background:var(--surface-2)}
+.bub.you{justify-self:end;background:var(--lav-soft);border:1px solid var(--line)}
+.bub .who{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.bub.note{justify-self:center;background:transparent;border:1px dashed var(--line);font-size:14px;max-width:100%}
+.scn-meters{display:grid;gap:8px}
+.scale{display:flex;gap:4px;flex-wrap:wrap}
+.scale button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-family:var(--f-mono);font-weight:600;cursor:pointer}
+.scale button[aria-pressed="true"]{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.plink{border:1px solid var(--line);border-left:4px solid var(--navy);background:var(--lav-soft);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;display:grid;gap:8px}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;resize:vertical}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal-ink)}
+@media (max-width:760px){.nav{flex-wrap:nowrap;overflow-x:auto;flex:1 1 100%;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex:none}}
+[hidden]{display:none!important}
+/* ---- shared with Session 1 ---- */
+h4{margin:0;font-size:13px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.maptile{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:grid;gap:4px;border:2px solid transparent;font-size:14.5px}
+.maptile.now{border-color:var(--teal);background:var(--teal-soft)}
+.maptile b{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.goals{list-style:none;padding:0;display:grid;gap:10px}
+.goals li{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:0}
+.goals .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:transparent}
+.goals li.done .tick{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.goals small{display:block;color:var(--teal-ink);font-weight:700;font-size:14px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--navy);color:var(--on-navy);display:grid;place-items:center;font-family:var(--f-display);font-size:20px;font-weight:700;flex:none}
+.sit{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)} .sit:last-child{border:0;padding-bottom:0}
+.two{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pick{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.keypts li{margin-top:4px}
+input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 10px;width:100%;min-width:0}
+.mt{margin-top:16px}
+.grid2{align-items:start}
+.chart-host{background:var(--surface-2);border-radius:8px;overflow:hidden;touch-action:pan-y}
+.chart-host svg{display:block;width:100%;height:auto}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .chip{font-size:13.5px}
+.thought{position:relative;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 16px;font-family:var(--f-display);font-size:17px;color:var(--head);line-height:1.35}
+.thought.hi{border-color:var(--rose)} .thought.mid{border-color:var(--orange)} .thought.lo{border-color:var(--teal)}
+.switch{display:inline-flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px 6px 6px;min-height:42px}
+.switch i{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:left .2s}
+.switch[aria-pressed="true"] i{background:var(--teal-ink)} .switch[aria-pressed="true"] i::after{left:19px}
+.story-card{border-radius:var(--r);padding:14px;display:grid;gap:6px;border-top:4px solid var(--rose);background:var(--surface)}
+.story-card.sim{border-top-color:var(--teal)}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:38px;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--teal-ink)}
+.story-card .tag{justify-self:start}
+.toggles{display:grid;gap:6px}
+.tg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;min-height:44px;cursor:pointer;text-align:left;font-weight:700;font-size:14px}
+.tg .box{width:20px;height:20px;border-radius:5px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent}
+.tg[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.tg[aria-pressed="true"] .box{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.tg[disabled]{cursor:default;opacity:.85}
+.tg .fx{font-family:var(--f-mono);font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tg.dimx{border-left:4px solid var(--rose)} .tg.simx{border-left:4px solid var(--teal)} .tg.mixx{border-left:4px solid var(--orange)}
+.menu{display:grid;gap:6px}
+.menu .opt{font-size:14.5px}
+.menu .opt[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.order-picks{display:grid;gap:6px}
+.order-picks .opt .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-family:var(--f-mono);margin-right:8px;font-size:12.5px}
+.lights{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lights .opt{text-align:center;padding:10px 6px}
+.lights .opt i{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto 4px}
+.readout{display:flex;flex-wrap:wrap;gap:8px}
+.readout .tile{flex:1 1 120px}
+.tlog{display:grid;gap:4px;font-size:13.5px;max-height:240px;overflow:auto}
+textarea{font:inherit}
+/* ---- Session 5 only ---- */
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--r);padding:10px 14px;margin-bottom:16px}
+.cb-who{display:grid;flex:1 1 220px;min-width:0}
+.avatar.big{width:54px;height:54px;font-size:23px}
+.cpick{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.ccard{display:grid;grid-template-columns:auto 1fr;gap:12px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px;cursor:pointer;align-items:start}
+.ccard:hover{border-color:var(--teal)} .ccard.on{border:2px solid var(--teal);background:var(--teal-soft)}
+.ccard>span{display:grid;gap:4px;min-width:0}
+.ccard b{font-family:var(--f-display);font-size:17px;color:var(--head)} .ccard em{font-style:normal;font-weight:700}
+.ccard small{color:var(--muted);font-size:13px;line-height:1.4}
+.postcard{border-top:5px solid var(--teal)}
+.vivid{display:grid;gap:6px}
+.vivid div{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:10px;padding:6px 8px;border-radius:8px;background:var(--surface-2);font-size:14.5px}
+.vivid div.on{background:var(--teal-soft)} .vivid b{font-size:12.5px;font-family:var(--f-mono);letter-spacing:.04em;color:var(--muted);font-weight:600} .vivid em{color:var(--muted)}
+@media (max-width:520px){.vivid div{grid-template-columns:1fr}}
+.meter5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px} .meter5 i{height:8px;border-radius:4px;background:var(--surface-2)} .meter5 i.on{background:var(--teal)}
+.dem-row{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)} .dem-row:last-of-type{border:0}
+.ct-kinds{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.kv{display:grid;grid-template-columns:minmax(96px,130px) 1fr;gap:6px 12px;margin:0;font-size:14.5px}
+.kv dt{font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--muted);padding-top:2px} .kv dd{margin:0;min-width:0}
+@media (max-width:520px){.kv{grid-template-columns:1fr}.kv dt{padding-top:6px}}
+.tlog{display:grid;gap:4px;font-size:13.5px}
+.tlog div{display:grid;grid-template-columns:minmax(80px,auto) 56px 1fr;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+.tlog .n{font-weight:700} .tlog .d{font-family:var(--f-mono);font-size:12px;color:var(--orange-ink)} .tlog .d.dn{color:var(--teal-ink)} .tlog .d.up{color:var(--rose)}
+.quote2{font-family:var(--f-display);font-size:17px;line-height:1.4;color:var(--head)}
+.breath{display:grid;place-items:center;height:150px;position:relative}
+.breath-c{width:60px;height:60px;border-radius:50%;background:var(--teal);opacity:.35}
+.breath-c.go{animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%{transform:scale(1)}40%{transform:scale(2.2)}100%{transform:scale(1)}}
+.breath span{position:absolute;font-family:var(--f-mono);font-weight:600;color:var(--head)}
+.emp4{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.emp4 .opt{text-align:center}
+.emph{list-style:none;padding:0;display:grid;gap:8px} .emph li{margin:0}
+.table-wrap{overflow-x:auto}
+.wtab{border-collapse:collapse;width:100%;font-size:14px} .wtab th,.wtab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top} .wtab th{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:600}
+.qa{display:grid;gap:2px;padding:8px 10px;border-left:3px solid var(--orange);background:var(--orange-soft);border-radius:0 8px 8px 0}
+.zones{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.zone{display:grid;gap:4px;padding:10px 12px;border-radius:8px;border-top:4px solid var(--line);background:var(--surface-2);font-size:14px}
+.zone.g{border-color:var(--teal)} .zone.a{border-color:var(--orange)} .zone.r{border-color:var(--rose)} .zone.f{border-color:var(--head)}
+.zone em{font-style:normal;font-weight:700}
+.ladr{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ladr li{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;margin:0}
+.ladr li small{display:block;color:var(--teal-ink);font-weight:700;font-size:12.5px}
+.ladr li.fin{grid-template-columns:30px 1fr;border:2px solid var(--orange);background:var(--orange-soft)} .ladr li.fin small{color:var(--orange-ink)}
+.ladr li.start{border:2px solid var(--teal);background:var(--teal-soft)} .ladr li.pre{border-style:dashed}
+.ladr .lv{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:12.5px;background:var(--surface-2)}
+.pcard{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.pcard+.pcard{margin-top:8px}
+.jobs{display:flex;flex-wrap:wrap;gap:6px} .jobs .chip{font-size:13px;padding:5px 10px;min-height:34px}
+.chip.ch-good{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)} .chip.ch-ok{border-color:var(--orange)} .chip.ch-bad{border-color:var(--rose);background:var(--rose-soft)}
+.icon{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;min-width:32px;min-height:32px;border-radius:6px} .icon:hover{color:var(--rose);background:var(--surface-2)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.week button{min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;cursor:pointer;padding:0}
+.week button[aria-pressed="true"]{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.rcheck{list-style:none;padding:0;display:grid;gap:8px} .rcheck li{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:0}
+.rcheck .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px}
+.rcheck li.ok .tick{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.stars{font-size:16px;letter-spacing:2px;color:var(--orange)} .stars .off{color:var(--line)} .stars.big{font-size:26px}
+.bets{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))} .bets .opt{text-align:center}
+.gm-head{display:flex;gap:12px;align-items:flex-start}
+.plan-pre{white-space:pre-wrap;font-family:var(--f-mono);font-size:12.5px;line-height:1.55;background:var(--surface-2);border-radius:8px;padding:12px;margin:0;max-height:520px;overflow:auto;overflow-wrap:anywhere}
+@media (prefers-reduced-motion: reduce){.breath-c.go{animation:none}}
+/* ---- Session 6 only ---- */
+.thought{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 16px;font-family:var(--f-display);font-size:17px;color:var(--head);line-height:1.35}
+.thought.hi{border-color:var(--rose)} .thought.mid{border-color:var(--orange)} .thought.lo{border-color:var(--teal)}
+.recap{display:grid;gap:8px} .recap .maptile strong{font-family:var(--f-display);color:var(--head)} .recap em{font-style:normal;font-weight:700;color:var(--teal-ink)}
+.topic{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px} .topic:last-child{border:0}
+.pm7{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.steps6{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.steps6 button{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;min-height:46px;cursor:pointer;font-weight:700;font-size:14px}
+.steps6 button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-mono);font-size:12.5px}
+.steps6 button.on{border:2px solid var(--teal);background:var(--teal-soft)}
+.steps6 button.done .n{background:var(--teal-ink);color:var(--on-accent)}
+.steps6 button[disabled]{opacity:.5;cursor:default}
+.appr{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)} .appr .tag{justify-self:start}
+.domrow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)} .domrow:last-child{border:0}
+.ev{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:14px} .ev li{margin:0;padding-left:16px;position:relative}
+.ev li::before{content:"·";position:absolute;left:4px;color:var(--muted)} .ev li.pos::before{content:"+";color:var(--teal-ink)} .ev li.warn{color:var(--rose);font-weight:700} .ev li.warn::before{content:"!";color:var(--rose)}
+.cmp{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+select{font:inherit}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="eyebrow">PACE Health · Module 1 · Session 6</span><strong>Putting it together: confident, client-centred care</strong></div>
+    <nav class="nav" id="nav" aria-label="Workshop sections"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ================= START ================= -->
+<section class="view" id="view-start">
+  <div class="view-head"><p class="eyebrow">The question for today</p>
+    <h2>A client sits down in front of you. What matters most today, what will you do next, and how will you know whether it helped?</h2>
+    <p class="muted">The final workshop is practice. You will choose which skills to use and when, with fewer prompts than before. Start by noting where you are now.</p></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="panel stack"><h3>How confident are you to…</h3><p class="tiny">0 = not at all, 10 = completely. You will rate these again at the end.</p><div id="conf-before"></div></div>
+      <div class="panel" id="since"></div>
+    </div>
+    <div class="stack">
+      <div class="panel stack"><h3>By the end you can say</h3><p class="quote2">“I can understand what matters to this client, identify what needs further assessment, agree on a useful starting point, explain my reasoning and adapt the plan with them.”</p></div>
+      <div class="panel" id="checkin"></div>
+      <div class="panel stack"><h3>The five workshops</h3><div class="recap" id="recap"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RECONNECT ================= -->
+<section class="view" id="view-refresh" hidden>
+  <div class="view-head"><p class="eyebrow">1 · Reconnect the ideas</p><h2>Ten questions, mixed across the module</h2>
+    <p class="muted">Answer, pick the reason, then say how sure you are. Some questions ask what would change your answer. No timer, no ranking: the result shows what to revisit.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="rq"></div></div>
+    <div class="stack"><div class="panel stack"><h3>Topics</h3><div id="rq-topics"></div></div></div>
+  </div>
+  <div class="view-head mt" style="margin-top:28px"><h3>What can this model tell us, and what can’t it?</h3><p class="muted">The onion, twin peaks, neurotags, the bubble and the traffic lights help organise ideas. Their meters are not clinical measurements.</p></div>
+  <div class="grid2">
+    <div class="panel" id="lim-sort"></div>
+    <div class="panel stack"><h3>Five limits worth saying out loud</h3><ul>
+      <li>The models organise ideas. Their meters are not measurements.</li>
+      <li>An immediate change in symptoms does not show one specific mechanism.</li>
+      <li>A difficult response needs context. “False alarm” should not become an automatic explanation.</li>
+      <li>The protection ladder and traffic lights support discussion. They do not dictate the type of exercise.</li>
+      <li>Healing timelines and progression examples are guides, not clearance rules.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= PRIORITY ================= -->
+<section class="view" id="view-priority" hidden>
+  <div class="view-head"><p class="eyebrow">2 · What matters most now?</p><h2>Seven consultation moments. What comes first?</h2>
+    <p class="muted">Choose the immediate priority. Several choices can be reasonable: the feedback is about timing and trade-offs. Good care does not use every tool in every appointment.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="pm"></div></div>
+    <div class="stack"><div class="panel stack"><h3>Your choices so far</h3><div id="pm-log"></div></div></div>
+  </div>
+</section>
+
+<!-- ================= CONSULTATION ================= -->
+<section class="view" id="view-consult" hidden>
+  <div class="view-head"><p class="eyebrow">3 · The whole consultation</p><h2>Greg, from the first conversation to an agreed plan</h2>
+    <p class="muted">Six connected decisions. You can go back to any of them: a new concern might send you back to assessment. Keep asking: what supports your choice, and what are you still assuming?</p></div>
+  <div class="panel stack" style="margin-bottom:16px"><div class="steps6" id="cs-steps" role="group" aria-label="Decisions"></div></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="cs-main"></div></div>
+    <div class="stack"><div class="panel stack" id="cs-sum"></div>
+      <details class="acc"><summary>Toolbox</summary><div class="body" id="toolbox"></div></details>
+      <details class="acc"><summary>Role-play it</summary><div class="body" id="roleplay"></div></details></div>
+  </div>
+</section>
+
+<!-- ================= FOLLOW-UP ================= -->
+<section class="view" id="view-back" hidden>
+  <div class="view-head"><p class="eyebrow">4 · They come back</p><h2>Three follow-ups with Greg</h2>
+    <p class="muted">Each visit reveals a little more. At each one: what changed, what else do you need to know, and what will you keep, change or investigate? One possible story, not a prediction.</p></div>
+  <div class="panel stack" style="margin-bottom:16px"><div class="steps6" id="fb-steps" role="group" aria-label="Follow-ups"></div></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="fb-main"></div></div>
+    <div class="stack"><div class="panel stack" id="fb-side"></div></div>
+  </div>
+</section>
+
+<!-- ================= TRANSFER ================= -->
+<section class="view" id="view-transfer" hidden>
+  <div class="view-head"><p class="eyebrow">5 · Your turn</p><h2>A client you have not met</h2>
+    <p class="muted">Fewer prompts. Write your reasoning, then compare it with two reasonable clinician approaches. Compare with a colleague too, if you can.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="tr-main"></div></div>
+    <div class="stack"><div class="panel stack" id="tr-side"></div></div>
+  </div>
+</section>
+
+<!-- ================= CLINIC ================= -->
+<section class="view" id="view-clinic" hidden>
+  <div class="view-head"><p class="eyebrow">6 · Take it to clinic</p><h2>Your reasoning, your plan, your next step</h2>
+    <p class="muted">How your choices today map onto six domains, a one-page clinical reasoning and action plan, and one commitment for practice.</p></div>
+  <div class="grid2">
+    <div class="stack"><div class="panel stack" id="dom"></div><div class="panel stack"><h3>How confident are you now?</h3><div id="conf-after"></div></div></div>
+    <div class="stack"><div class="panel stack" id="onepage"></div><div class="panel stack" id="commit6"></div></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Module 1 take-aways</h3><ul>
+      <li>Start with the person: what matters, what worries them, what gets in the way.</li>
+      <li>Assess what you need to, including when to refer. Say what you know, what you suspect and what you still need to check.</li>
+      <li>Explain briefly, in their language, and ask what they make of it.</li>
+      <li>Explore a meaningful task and claim no more than the result shows.</li>
+      <li>Agree a plan where every part has a purpose, a dose and a way to review it.</li>
+      <li>Adapt when they come back, and hand over more of the decisions each time.</li></ul></div>
+    <div class="panel stack"><h3>Sources</h3><ol class="sources">
+      <li>World Health Organization. WHO guideline for non-surgical management of chronic primary low back pain in adults in primary and community care settings. 2023.</li>
+      <li>NICE. Chronic pain (primary and secondary) in over 16s (NG193). 2021.</li>
+      <li>NICE. Low back pain and sciatica in over 16s: assessment and management (NG59). 2016, updated 2020.</li>
+      <li>Moseley GL, Butler DS. Explain Pain Supercharged. Noigroup; 2017.</li>
+      <li>Miller WR, Rollnick S. Motivational Interviewing. 3rd ed. Guilford; 2013.</li>
+      <li>PACE Health Mentorship Handbook, Session 6, and Module 1 Sessions 1 to 5.</li></ol>
+      <p class="tiny">This app shows your reasoning and guides mentoring. Observed clinical practice is still how capability is judged, and expectations reflect each person’s role and scope (ES or EP).</p></div>
+  </div>
+</section>
+</main>
+
+<script>window.PACE_WORKSHOP={id:"m1-s6-together",prefix:"pace-m1-s6-",rule:"c6",min:2,title:"Session 6"};</script><script>/* PACE Learning bridge (GitHub trial build only). Records that this workshop was opened and,
+   when its end-of-session check is passed, that the app is complete. Progress lives in this
+   browser only (localStorage key pace-learning-progress-v1), where the hub reads it. */
+(function(){
+  var W = window.PACE_WORKSHOP, K = 'pace-learning-progress-v1', ls;
+  try { ls = window.localStorage; } catch (e) { return; }
+  var orig = Storage.prototype.setItem, lastTouch = 0;
+  function rd(){ try { return JSON.parse(ls.getItem(K) || '{}') || {}; } catch (e) { return {}; } }
+  function mark(field){
+    var p = rd(), r = p[W.id] = p[W.id] || {}, now = new Date().toISOString(), first = field && !r[field];
+    if (first) r[field] = now; r.last = now;
+    try { orig.call(ls, K, JSON.stringify(p)); } catch (e) {}
+    if (first && field === 'app') done();
+  }
+  function check(k, raw){
+    var v; try { v = JSON.parse(raw); } catch (e) { return; }
+    if (W.rule === 'quiz' && k === 'quiz') { var t = document.querySelectorAll('#quiz fieldset[data-q]').length; if (t && v / t >= 0.8) return mark('app'); }
+    if (W.rule === 'tt' && k === 'tt' && v >= W.min) return mark('app');
+    if (W.rule === 'c6' && k === 'c6' && v && v.task >= 0) return mark('app');
+    if (Date.now() - lastTouch > 15000) { lastTouch = Date.now(); mark(null); }
+  }
+  Storage.prototype.setItem = function(k, v){
+    orig.apply(this, arguments);
+    try { if (this === ls && String(k).indexOf(W.prefix) === 0) check(String(k).slice(W.prefix.length), v); } catch (e) {}
+  };
+  function done(){
+    var t = document.createElement('div');
+    t.className = 'pl-done'; t.setAttribute('role', 'status');
+    t.innerHTML = '<b>' + W.title + ' is complete.</b> It is saved on your journey. <a href="../#journey">Back to my journey</a> <button type="button" aria-label="Close">×</button>';
+    t.querySelector('button').onclick = function(){ t.remove(); };
+    document.body.appendChild(t);
+  }
+  function addBack(){
+    var w = document.querySelector('.top .wrap'); if (!w || document.querySelector('.pl-back')) return;
+    var a = document.createElement('a'); a.className = 'pl-back'; a.href = '../#journey';
+    a.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> My journey';
+    w.insertBefore(a, w.firstChild);
+  }
+  var css = document.createElement('style');
+  css.textContent = '.pl-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;color:var(--on-navy,#fff);text-decoration:none;font-size:14px;white-space:nowrap}.pl-back:hover{background:rgba(255,255,255,.1)}'
+    + '.pl-done{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--navy,#1F1B4F);color:var(--on-navy,#fff);padding:14px 44px 14px 18px;border-radius:12px;max-width:calc(100% - 32px);width:max-content;font-size:15px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.25)}'
+    + '.pl-done a{color:inherit;font-weight:700}.pl-done button{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer;border-radius:8px}';
+  document.head.appendChild(css);
+  mark('open');
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBack); else addBack();
+})();
+</script><script>
+/* ================= PACE Module 1 kit =================
+   Shared helpers for every Module 1 workshop. Copy unchanged; build the workshop below it.
+   P.setId(id)           call FIRST (e.g. 'm1-s2'): sets the storage prefix before any component reads saved values
+   P.app(cfg)            call LAST: header nav, hash routing, visited dots, Next buttons
+   P.seg(el,attr,fn,val) segmented control
+   P.predict(el,cfg)     one predict-then-reveal question
+   P.sorter(el,cfg)      one card at a time into buckets, with reasons
+   P.scenario(el,cfg)    branching conversation or decision game with meters
+   P.quiz(el,items,cfg)  check yourself
+   P.checkIn(el)         "How are you going?" five sliders, kept on this device
+   P.scale(el,cfg)       0-10 scaling question
+   P.acc(el,rows)        reveal list
+   P.painLink(el,cfg)    link card into the Understanding Pain app
+   P.commit(el,cfg)      "Take it to clinic" action + mentor question, kept on this device
+   P.meters(el,rows)     labelled bars  [[label, 0..1, word, colour?]]
+   ====================================================== */
+const P=(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const el=q=>typeof q==='string'?$(q):q;
+let PREFIX='pace-m1-';
+const store={get(k,d){try{const v=localStorage.getItem(PREFIX+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}};
+const PAIN='https://banananadia13.github.io/pace-pain-sandbox/';
+
+function seg(q,attr,fn,val){const e=el(q);const set=v=>$$('button',e).forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute(attr)===String(v))));
+  e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;set(b.getAttribute(attr));fn(b.getAttribute(attr));});set(val);return set;}
+
+/* cfg: {id:'m1-s2', views:[['start','Start'],...], onShow(viewId)} — sections are <section class="view" id="view-<id>"> */
+function setId(id){PREFIX='pace-'+id+'-';}
+function app(cfg){setId(cfg.id);const seen=new Set(store.get('seen',[]));const nav=$('#nav');
+  function draw(cur){nav.innerHTML=cfg.views.map(v=>`<a href="#${v[0]}" class="${seen.has(v[0])?'seen':''}"${v[0]===cur?' aria-current="page"':''}>${esc(v[1])}<span class="dot" aria-hidden="true"></span></a>`).join('');}
+  function route(){let v=(location.hash||'').slice(1);if(!cfg.views.some(x=>x[0]===v))v=cfg.views[0][0];
+    $$('.view').forEach(s=>s.hidden=s.id!=='view-'+v);seen.add(v);store.set('seen',[...seen]);draw(v);window.scrollTo(0,0);const cu=$('[aria-current]',nav);if(cu)nav.scrollLeft=cu.offsetLeft-nav.clientWidth/2+cu.offsetWidth/2;topH();
+    const i=cfg.views.findIndex(x=>x[0]===v),sec=$('#view-'+v);let row=$('.next-row',sec);if(!row){row=document.createElement('div');row.className='next-row';sec.appendChild(row);}
+    const pv=cfg.views[i-1],nx=cfg.views[i+1];row.innerHTML=(pv?`<a class="btn" href="#${pv[0]}">← ${esc(pv[1])}</a>`:'<span></span>')+(nx?`<a class="btn primary" href="#${nx[0]}">Next: ${esc(nx[1])} →</a>`:'<span></span>');
+    if(cfg.onShow)cfg.onShow(v);}
+  const topH=()=>{const t=$('.top');if(t)document.documentElement.style.setProperty('--top-h',t.offsetHeight+'px');};window.addEventListener('resize',topH);
+  window.addEventListener('hashchange',route);route();return{route,seen};}
+
+/* cfg: {q, opts:[..], answer:index | [indexes], why, onAnswer(correct)} */
+function predict(q,cfg){const e=el(q);const right=i=>Array.isArray(cfg.answer)?cfg.answer.includes(i):cfg.answer===i;
+  e.innerHTML=`<div class="stack"><p class="eyebrow">${esc(cfg.label||'Predict first')}</p><p class="kit-q">${esc(cfg.q)}</p><div class="opts">${cfg.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`;
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;const i=+b.dataset.i,ok=right(i);
+    $$('.opt',e).forEach((x,k)=>{x.disabled=true;if(right(k))x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('.fbk',e);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?(cfg.yes||'Yes.'):(cfg.no||'Not quite.')}</strong> ${esc(cfg.why)}`;if(cfg.onAnswer)cfg.onAnswer(ok);});}
+
+/* cfg: {buckets:[{id,label}], cards:[{t, b:'id' | ['id','id'], why}], shuffle:true, title, onDone(score,total)} */
+function sorter(q,cfg){const e=el(q);let order,i,log;
+  const start=()=>{order=cfg.cards.map((_,k)=>k);if(cfg.shuffle!==false)for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]];}i=0;log=[];draw();};
+  const fits=(c,b)=>Array.isArray(c.b)?c.b.includes(b):c.b===b, name=b=>(cfg.buckets.find(x=>x.id===b)||{}).label;
+  function draw(){const done=i>=order.length,c=done?null:cfg.cards[order[i]],n=log.filter(x=>x.ok).length;
+    e.innerHTML=`<div class="stack"><div class="row" style="justify-content:space-between"><p class="eyebrow">${esc(cfg.title||'Sort it')}</p><span class="mono tiny">${Math.min(i+1,order.length)} / ${order.length}</span></div>
+      <div class="pips" aria-hidden="true">${order.map((_,k)=>`<i class="${log[k]?(log[k].ok?'good':'bad'):''}"></i>`).join('')}</div>
+      ${done?`<div class="fbk good"><strong>${n} of ${order.length} first time.</strong> ${esc(cfg.doneText||'')}</div><button type="button" class="btn" data-again>Shuffle and go again</button>`
+        :`<div class="sort-card">${esc(c.t)}</div><div class="sort-buckets">${cfg.buckets.map(b=>`<button type="button" class="opt" data-b="${esc(b.id)}">${esc(b.label)}</button>`).join('')}</div>`}
+      <div class="fbk" role="status" aria-live="polite" ${log.length&&!done?'':'hidden'}>${log.length?`<strong>${log[log.length-1].ok?'Yes.':'Not quite: '+esc(name(log[log.length-1].want))+'.'}</strong> ${esc(log[log.length-1].why||'')}`:''}</div>
+      ${done?`<div class="sort-log">${log.map(l=>`<div><span class="tag ${l.ok?'g':'r'}">${esc(name(l.want))}</span><span>${esc(l.t)}</span></div>`).join('')}</div>`:''}</div>`;
+    if(log.length&&!done){const f=$('.fbk',e);f.className='fbk '+(log[log.length-1].ok?'good':'bad');}
+    if(done&&cfg.onDone)cfg.onDone(n,order.length);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return start();const b=ev.target.closest('[data-b]');if(!b)return;const c=cfg.cards[order[i]],ok=fits(c,b.dataset.b);
+    log.push({ok,t:c.t,why:c.why,want:Array.isArray(c.b)?c.b[0]:c.b});i++;draw();});
+  start();return{restart:start};}
+
+/* cfg: {start:'n1', meters:[{id,label,max,start,good:true}], you:'You', them:'Greg',
+         nodes:{id:{say, note, opts:[{t, tag, fb, tone:'good'|'ok'|'bad', d:{meterId:+1}, to:'id'}], end:true, endText}},
+         onEnd(state)}  — tag is a short label shown after choosing (e.g. "Open question", "Righting reflex") */
+function scenario(q,cfg){const e=el(q);let st;
+  const begin=()=>{st={node:cfg.start,m:Object.fromEntries((cfg.meters||[]).map(m=>[m.id,m.start||0])),log:[],tags:[]};draw();};
+  function draw(){const n=cfg.nodes[st.node],ms=cfg.meters||[];
+    e.innerHTML=`<div class="stack">${ms.length?`<div class="scn-meters">${ms.map(m=>`<div class="meter"><span>${esc(m.label)}</span><div class="track"><i style="width:${clamp(st.m[m.id]/m.max,0,1)*100}%;background:${m.good===false?'var(--rose)':'var(--teal)'}"></i></div><b>${st.m[m.id]} / ${m.max}</b></div>`).join('')}</div>`:''}
+      <div class="chat" role="log" aria-live="polite">${st.log.map(l=>`<div class="bub ${l.c}">${l.who?`<span class="who">${esc(l.who)}</span>`:''}${l.h}</div>`).join('')}
+        ${n.note?`<div class="bub note">${esc(n.note)}</div>`:''}${n.say?`<div class="bub"><span class="who">${esc(cfg.them||'Client')}</span>${esc(n.say)}</div>`:''}</div>
+      ${n.end?`<div class="fbk good"><strong>${esc(n.endTitle||'End of conversation.')}</strong> ${esc(n.endText||'')}</div>${st.tags.length?`<p class="tiny">You used: ${esc([...new Set(st.tags)].join(', '))}.</p>`:''}<button type="button" class="btn" data-again>Replay and try other choices</button>`
+        :`<div class="opts">${n.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`}</div>`;
+    const lg=$('.chat',e);if(lg&&lg.lastElementChild&&st.log.length)lg.lastElementChild.scrollIntoView({block:'nearest'});
+    if(n.end&&cfg.onEnd)cfg.onEnd(st);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return begin();const b=ev.target.closest('[data-k]');if(!b)return;const n=cfg.nodes[st.node],o=n.opts[+b.dataset.k];
+    if(n.say)st.log.push({c:'',who:cfg.them||'Client',h:esc(n.say)});
+    st.log.push({c:'you',who:cfg.you||'You',h:esc(o.t)});
+    if(o.fb||o.tag)st.log.push({c:'note',h:`${o.tag?`<span class="tag ${o.tone==='good'?'g':o.tone==='bad'?'r':'a'}">${esc(o.tag)}</span> `:''}${esc(o.fb||'')}`});
+    if(o.tag)st.tags.push(o.tag);Object.entries(o.d||{}).forEach(([k,v])=>{const m=(cfg.meters||[]).find(x=>x.id===k);st.m[k]=clamp((st.m[k]||0)+v,0,m?m.max:99);});
+    st.node=o.to;draw();});
+  begin();return{restart:begin};}
+
+/* items: [[question, [4 options], answerIndex, explanation]]  cfg:{pass:.8, onPass()} */
+function quiz(q,items,cfg){cfg=cfg||{};const e=el(q),id=e.id||'quiz';e.classList.add('quiz','stack');
+  e.innerHTML=items.map((it,i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${esc(it[0])}</legend>${it[1].map((o,j)=>`<label><input type="radio" name="${id}q${i}" id="${id}q${i}o${j}" value="${j}"><span>${esc(o)}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')+
+    `<div class="panel" role="status" aria-live="polite"><p class="kit-q" data-res>Answer every question, then check.</p></div><div class="row"><button class="btn primary" type="button" data-check>Check my answers</button><button class="btn" type="button" data-clear>Clear</button></div>`;
+  e.addEventListener('click',ev=>{const res=$('[data-res]',e);
+    if(ev.target.closest('[data-clear]')){$$('input',e).forEach(x=>x.checked=false);$$('.fb',e).forEach(f=>f.hidden=true);res.textContent='Answer every question, then check.';return;}
+    if(!ev.target.closest('[data-check]'))return;let n=0;const miss=items.findIndex((_,i)=>!$(`input[name=${id}q${i}]:checked`,e));
+    if(miss>=0){res.textContent=`Question ${miss+1} still needs an answer.`;$(`#${id}q${miss}o0`).focus();return;}
+    items.forEach((it,i)=>{const ok=+$(`input[name=${id}q${i}]:checked`,e).value===it[2];if(ok)n++;const fb=$(`[data-q="${i}"] .fb`,e);fb.hidden=false;fb.innerHTML=`<span class="${ok?'right':'wrong'}">${ok?'Correct.':'Not quite.'}</span> ${esc(it[3])}`;});
+    const pass=n/items.length>=(cfg.pass||.8);res.textContent=`${n} of ${items.length}. ${pass?'Well done.':'Read the explanations and try again.'}`;if(pass){store.set('quiz',n);if(cfg.onPass)cfg.onPass(n);}});}
+
+const CHECKIN=['Workload','Stress management','Sleep quality','Diet and hydration','Social life'];
+function checkIn(q){const e=el(q);let v=store.get('checkin',null);try{const g=localStorage.getItem('pace-m1-checkin');if(!v&&g)v=JSON.parse(g);}catch(x){}v=v||[5,5,5,5,5];
+  const msg=()=>{const lo=CHECKIN.filter((_,i)=>v[i]<=3);return lo.length?`Low right now: ${lo.join(', ').toLowerCase()}. Worth raising with your mentor. Your own DIMs and SIMs shape how you show up for clients.`:'Thanks for checking in. This stays on your device.';};
+  e.innerHTML=`<div class="stack"><h3>How are you going?</h3><p class="tiny">1 = struggling, 10 = going really well. Only you can see this.</p>${CHECKIN.map((c,i)=>`<label class="ctl" for="ci${i}"><span class="ctl-top"><span>${c}</span><output id="ci${i}o">${v[i]}</output></span><input id="ci${i}" type="range" min="1" max="10" value="${v[i]}" data-i="${i}"></label>`).join('')}<p class="tiny" data-msg role="status">${esc(msg())}</p></div>`;
+  e.addEventListener('input',ev=>{const i=+ev.target.dataset.i;v[i]=+ev.target.value;$('#ci'+i+'o').textContent=v[i];store.set('checkin',v);try{localStorage.setItem('pace-m1-checkin',JSON.stringify(v));}catch(x){}$('[data-msg]',e).textContent=msg();});}
+
+/* cfg: {id, q, lo:'Least', hi:'Most', value, onChange(v)} */
+function scale(q,cfg){const e=el(q);let v=cfg.value==null?null:cfg.value;
+  const draw=()=>{e.innerHTML=`<div class="stack"><p class="lab">${esc(cfg.q)}</p><div class="scale" role="group" aria-label="${esc(cfg.q)}">${Array.from({length:11},(_,i)=>`<button type="button" data-v="${i}" aria-pressed="${v===i}">${i}</button>`).join('')}</div><p class="tiny">0 = ${esc(cfg.lo||'least')} · 10 = ${esc(cfg.hi||'most')}</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;v=+b.dataset.v;draw();if(cfg.onChange)cfg.onChange(v);});draw();return{get:()=>v};}
+
+function acc(q,rows){el(q).innerHTML=rows.map(r=>`<details class="acc"><summary>${esc(r[0])}</summary><div class="body">${r[1]}</div></details>`).join('');}
+function meters(q,rows){el(q).innerHTML=`<div class="meters">${rows.map(m=>`<div class="meter"><span>${esc(m[0])}</span><div class="track"><i style="width:${Math.round(clamp(m[1],0,1)*100)}%${m[3]?';background:'+m[3]:''}"></i></div><b>${esc(m[2]||'')}</b></div>`).join('')}</div>`;}
+
+/* cfg: {hash:'healing', label:'Twin Peaks: protection over time', why:'See the two lines move as tissue heals.'} */
+function painLink(q,cfg){el(q).innerHTML=`<div class="plink"><p class="eyebrow">Understanding Pain</p><p><strong>${esc(cfg.label)}</strong> ${esc(cfg.why||'')}</p><div class="row"><a class="btn sm" href="${PAIN}#${esc(cfg.hash||'start')}" target="_blank" rel="noopener">Open in Understanding Pain ↗</a></div></div>`;}
+
+/* cfg: {actions:[..], mentorQ:'Question to take to your mentor'} */
+function commit(q,cfg){const e=el(q);let s=store.get('commit',{a:-1,own:'',q:''});
+  const draw=()=>{e.innerHTML=`<div class="stack"><h3>Take it to clinic</h3><p class="muted">Pick one thing to try before the next session.</p><div class="opts">${cfg.actions.map((a,i)=>`<button type="button" class="opt${s.a===i?' good':''}" data-a="${i}">${esc(a)}</button>`).join('')}</div>
+    <label class="ctl" for="cm-own"><span class="lab">Or write your own</span><textarea id="cm-own" placeholder="No client names or details.">${esc(s.own)}</textarea></label>
+    <div class="callout navy"><strong>Bring to your mentor:</strong> ${esc(cfg.mentorQ)}</div>
+    <label class="ctl" for="cm-q"><span class="lab">A question of your own for your mentor</span><textarea id="cm-q">${esc(s.q)}</textarea></label><p class="tiny">Kept on this device only.</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;s.a=+b.dataset.a;store.set('commit',s);draw();});
+  e.addEventListener('input',ev=>{if(ev.target.id==='cm-own')s.own=ev.target.value;if(ev.target.id==='cm-q')s.q=ev.target.value;store.set('commit',s);});draw();}
+
+return{$,$$,esc,clamp,store,setId,seg,app,predict,sorter,scenario,quiz,checkIn,scale,acc,meters,painLink,commit,PAIN};
+})();
+
+/* ================= Workshop code starts here: Session 6 ================= */
+(function(){
+const {$,$$,esc,clamp,store,seg}=P;
+P.setId('m1-s6');
+const narrow=()=>window.innerWidth<620;
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- small helpers (same as Session 1) ---------- */
+function note(q,cfg){const e=$(q),k='note-'+cfg.id;
+  e.innerHTML=`<div class="stack"><label class="ctl" for="nt-${cfg.id}"><span class="lab">${esc(cfg.q)}</span><textarea id="nt-${cfg.id}" placeholder="Your own words. No client names or details.">${esc(store.get(k,''))}</textarea></label>
+    <div class="row"><button type="button" class="btn sm" data-cmp>${esc(cfg.btn||'Compare with some examples')}</button><span class="tiny">Kept on this device only.</span></div>
+    <div class="callout" hidden>${cfg.ex.length>1?`<ul>${cfg.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(cfg.ex[0])}</p>`}</div></div>`;
+  $('textarea',e).addEventListener('input',ev=>store.set(k,ev.target.value));
+  $('[data-cmp]',e).addEventListener('click',()=>{const c=$('.callout',e);c.hidden=!c.hidden;});}
+function goals(q,list){const e=$(q);const done=list.map(()=>false);
+  const draw=()=>{e.innerHTML=list.map((g,i)=>`<li class="${done[i]?'done':''}"><span class="tick" aria-hidden="true">✓</span><span>${esc(g.t)}${done[i]?`<small>${esc(g.shows)}</small>`:''}</span></li>`).join('');};
+  draw();return{check(){let ch=false;list.forEach((g,i)=>{if(!done[i]&&g.test()){done[i]=true;ch=true;}});if(ch)draw();},reset(){done.fill(false);draw();}};}
+/* one question, a reason for every option, retry until right */
+function choice(q,cfg){const e=$(q);
+  e.innerHTML=`<div class="stack"><p class="eyebrow">${esc(cfg.label||'What would you say?')}</p><p class="kit-q">${esc(cfg.q)}</p><div class="opts">${cfg.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${esc(o[0])}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`;
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;const o=cfg.opts[+b.dataset.i];b.classList.add(o[1]?'good':'bad');
+    if(o[1])$$('.opt',e).forEach(x=>x.disabled=true);const f=$('.fbk',e);f.hidden=false;f.className='fbk '+(o[1]?'good':'bad');f.innerHTML=`<strong>${o[1]?'Yes.':'Not this one.'}</strong> ${esc(o[2])}`;});}
+/* two-button situations with a reason (Session 1 pattern) */
+function sits(q,cfg){const e=$(q);let n=0;
+  e.innerHTML=cfg.items.map((s,i)=>`<div class="sit" data-i="${i}"><p><strong>${i+1}.</strong> ${esc(s.t)}</p><div class="two">${cfg.choices.map(c=>`<button type="button" class="opt" data-a="${c[0]}">${esc(c[1])}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`).join('');
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;const box=b.closest('.sit'),s=cfg.items[+box.dataset.i],ok=s.a===b.dataset.a;
+    if(!box.dataset.done){box.dataset.done=1;n++;}
+    $$('.opt',box).forEach(x=>{x.classList.remove('good','bad');if(x.dataset.a===s.a)x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('.fbk',box);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?'Yes.':'Have another look.'}</strong> ${esc(s.why)}`;
+    if(n===cfg.items.length&&cfg.onDone)cfg.onDone();});}
+function chips(q,list,set,cls,fn){const e=$(q);
+  const draw=()=>{e.innerHTML=list.map(c=>`<button type="button" class="chip ${cls}" data-c="${esc(c)}" aria-pressed="${set.has(c)}">${esc(c)}</button>`).join('');};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(set.has(c))set.delete(c);else set.add(c);draw();fn(c,set.has(c));});draw();return draw;}
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const pathOf=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+const txt=(x,y,s,o)=>{o=o||{};return `<text x="${x}" y="${y}" ${o.halo?`stroke="${o.halo}" stroke-width="4" paint-order="stroke" stroke-linejoin="round"`:''} font-size="${o.fs||12}" ${o.anchor?`text-anchor="${o.anchor}"`:''} ${o.fw?`font-weight="${o.fw}"`:''} fill="${o.fill||'var(--fg)'}" ${o.base?`dominant-baseline="${o.base}"`:''}>${s}</text>`;};
+const visible=id=>!$('#view-'+id).hidden;
+
+
+function fig(x,y,bend,o){o=o||{};const a=bend*Math.PI/180*72,hx=x+Math.sin(a)*44,hy=y-Math.cos(a)*44;let s=`<g stroke="var(--fg)" stroke-width="4" stroke-linecap="round" fill="none"><path d="M${x},${y} l-9,40 M${x},${y} l9,40"/><path d="M${x},${y} L${hx.toFixed(1)},${hy.toFixed(1)}"/>`;
+  const sx=x+Math.sin(a)*34,sy=y-Math.cos(a)*34;s+=`<path d="M${sx.toFixed(1)},${sy.toFixed(1)} l${(Math.sin(a+.5)*26).toFixed(1)},${(Math.cos(a+.5)*22).toFixed(1)}"/></g><circle cx="${(hx+Math.sin(a)*11).toFixed(1)}" cy="${(hy-Math.cos(a)*11).toFixed(1)}" r="11" fill="var(--surface)" stroke="var(--fg)" stroke-width="3"/>`;
+  const bx=x-Math.cos(a)*9+Math.sin(a)*12,by=y-Math.sin(a)*9-Math.cos(a)*12;
+  if(o.pain)s+=`<path d="M${(bx-18).toFixed(1)},${(by-8).toFixed(1)} l8,6 l-6,4 l10,8" stroke="var(--rose)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o.pain}"/>`;
+  if(o.injury)s+=`<path d="M${(bx+4).toFixed(1)},${(by-6).toFixed(1)} l3,7 l7,1 l-5,5 l2,7 l-7,-4 l-7,4 l2,-7 l-5,-5 l7,-1z" fill="var(--rose)"/>`;
+  if(o.ok)s+=`<circle cx="${(bx+4).toFixed(1)}" cy="${by.toFixed(1)}" r="10" fill="var(--teal)"/><path d="M${(bx-1).toFixed(1)},${by.toFixed(1)} l4,4 l7,-8" stroke="var(--on-accent)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;return s;}
+
+/* ================= SHARED ================= */
+const DOMS=[['per','Understanding the person and their priorities'],['assess','Appropriate assessment and recognising limits'],['comm','Clear, respectful communication'],['presc','Relevant, feasible exercise prescription'],['review','Thoughtful review and adaptation'],['auto','Supporting autonomy and independence']];
+const CONF=['Understand what matters to a client','Identify what needs assessment or referral','Explain pain in the client’s language','Choose and run a movement experiment','Build a plan where every part has a purpose','Adapt the plan and hand over decisions'];
+const RATE=['bad','good','ok'];
+function confRows(q,key){const e=$(q);let v=store.get(key,CONF.map(()=>5));
+  e.innerHTML=CONF.map((c,i)=>`<label class="ctl" for="${key}${i}"><span class="ctl-top"><span>${c}</span><output id="${key}${i}o">${v[i]}</output></span><input id="${key}${i}" type="range" min="0" max="10" value="${v[i]}" data-i="${i}"></label>`).join('');
+  e.oninput=ev=>{const i=+ev.target.dataset.i;v[i]=+ev.target.value;$('#'+key+i+'o').textContent=v[i];store.set(key,v);store.set(key+'-set',1);if(key==='ca')drawDom();};}
+
+/* ================= START ================= */
+confRows('#conf-before','cb');P.checkIn('#checkin');
+note('#since',{id:'since',q:'What did you try from Session 5, and what happened?',ex:['“I asked a client three finish-line questions. Her goal changed from ‘less pain’ to walking her granddaughter to school.”','“I gave every exercise a job and dropped two that had none.”']});
+const RECAP=[['1','Evidence-based and ethical practice','The whole person, complexity, evidence and preferences.','Build a useful picture of the client and decide together.'],['2','Understanding pain','Pain and nociception, context, learning, healing, recovery.','Give an explanation that validates and supports a next step.'],['3','Symptom modification','Screening, test and retest, expectations, independence.','Choose an experiment and claim no more than it shows.'],['4','Motivational interviewing and misconceptions','Listening, ambivalence, confidence, beliefs, language.','Find what matters and what gets in the way before solving.'],['5','Building capacity and confidence','Finish lines, the bubble, patterns, programming.','Agree a practical plan and adapt it at follow-up.']];
+$('#recap').innerHTML=RECAP.map(r=>`<div class="maptile"><b>SESSION ${r[0]}</b><strong>${esc(r[1])}</strong><span class="tiny">${esc(r[2])}</span><span><em>Today:</em> ${esc(r[3])}</span></div>`).join('');
+
+/* ================= RECONNECT ================= */
+const RQ=[
+ {s:'1',q:'Two clients have the same scan finding. Before planning care, the most useful next step is to…',o:['Plan the same program for both','Find out what each understands, what matters to them and what else is going on'],a:1,r:[['The scan decides the program.',0],['Same scan, different people: many layers shape pain and disability.',1],['Scans are useless, so ignore them.',0]],x:'The onion: tissue findings are one layer among many.',ch:'If one of them had new neurological symptoms, assessment would come first.'},
+ {s:'3',q:'A movement becomes easier during the session after a symptom modification. You can conclude that…',o:['The structure causing the pain has been fixed','Something in this context changed the response; the mechanism is uncertain'],a:1,r:[['It proves the problem was muscular.',0],['It proves it was all expectation.',0],['An immediate change shows the response can change; it does not identify one mechanism.',1]],x:'Use the change to build confidence and a plan. Claim no more than it shows.',ch:'If the change held across sessions and settings you would have more to build on, but still not a single mechanism.'},
+ {s:'4',q:'Importance is 9 out of 10 and confidence is 3. What would you explore next?',o:['More reasons to change','What would raise confidence: past successes, a smaller step, the barriers'],a:1,r:[['Motivation is there; confidence is the gap.',1],['Importance has to reach 10 first.',0],['Confidence follows from education alone.',0]],x:'Ask “Why a 3 and not a 1?” and “What would make it a 4?”.'},
+ {s:'5',q:'Pain is similar, but the client is doing more of what matters. How do you discuss it?',o:['Say the plan is not working yet','Name it as progress, and ask how they see it'],a:1,r:[['Only pain reduction counts.',0],['Participation is an outcome in its own right, and their view of it matters.',1],['Ignore it until pain drops.',0]],x:'Quality of life can improve while pain stays the same.',ch:'If symptom relief matters most to them, talk about that too: it is a valued outcome.'},
+ {s:'5',q:'A client has done the same comfortable exercises for six weeks. What guides your next step?',o:['Keep going: no flares means it is working','Ask about the goal, how the exercises feel, and what has held back progression'],a:1,r:[['No flares always means success.',0],['Quiet can mean underloading; the goal and their worries guide what comes next.',1],['Progress everything at once.',0]],x:'Nothing flares, and nothing changes.'},
+ {s:'2',q:'A client flares after a stressful week. You explain that…',o:['It is just a false alarm','Flares are common, often have several contributors, and the cause may not be clear; let’s look at the week'],a:1,r:[['A flare means new damage.',0],['Stress causes all flares.',0],['Context matters, and the cause of a flare may not be identifiable.',1]],x:'“False alarm” should not become an automatic explanation.',ch:'New or different symptoms would need reassessment, not an explanation.'},
+ {s:'2',q:'A ligament injury is four months old. Readiness to return to sport depends on…',o:['Reaching 12 months, as in the healing table','The person’s response, capacity, confidence and the demands of the sport'],a:1,r:[['Healing tables are exact.',0],['Healing timelines guide expectations; they are not clearance rules.',1],['Time does not matter at all.',0]],x:'Respect healing times; do not turn them into gates.'},
+ {s:'1',q:'A client asks for a treatment you are skilled in, but the evidence for it is weak. You…',o:['Provide it, because they asked','Share what is known and uncertain, and the options, and decide together'],a:1,r:[['Client preference overrides evidence.',0],['Evidence overrides preference.',0],['Evidence, your expertise and their values all count, and honesty about uncertainty matters.',1]],x:'Evidence-based practice has three parts, and ethics runs through all of them.'},
+ {s:'4',q:'“My spine is crumbling.” Four specialists and years of reports have said similar things. You…',o:['Correct the facts firmly','Build trust, find what set it hard, and work within his concept over time'],a:1,r:[['Sandstone shifts slowly, through trust and lived experience.',1],['One good fact will fix it.',0],['Avoid the topic for good.',0]],x:'Expect several visits, not one conversation.'},
+ {s:'3',q:'The traffic light was red during a squat. Now…',o:['Squats come off the program','Modify that task, and find out what the response means in context'],a:1,r:[['Red means damage.',0],['Traffic lights support the conversation; they do not dictate the exercise.',1],['Ignore it and carry on.',0]],x:'The lights are a shared language, not a rule book.',ch:'Red with new numbness or weakness: stop and assess.'}];
+let rq={i:0,a:null,r:null,c:null,log:store.get('rq-log',[]),done:false};if(rq.log.length>=RQ.length)rq.done=true;else rq.i=rq.log.length;
+function rqDraw(){const e=$('#rq');
+  if(rq.done){const n=rq.log.filter(l=>l.ok).length,cw=rq.log.filter(l=>!l.ok&&l.c===3);e.innerHTML=`<p class="eyebrow">Done</p><p class="kit-q">${n} of ${RQ.length} with the answer and the reason</p>${cw.length?`<div class="callout warn"><strong>Confidently wrong:</strong> ${cw.map(l=>esc(RQ[l.i].q)).join(' · ')}</div>`:'<div class="callout">No confidently wrong answers.</div>'}<button type="button" class="btn" id="rq-again">Go again</button>`;
+    $('#rq-again').onclick=()=>{rq={i:0,a:null,r:null,c:null,log:[],done:false};store.set('rq-log',[]);rqDraw();};rqTopics();return;}
+  const q=RQ[rq.i],rev=rq.c!=null,l=rev?rq.log[rq.log.length-1]:null;
+  e.innerHTML=`<div class="row" style="justify-content:space-between"><p class="eyebrow">Question ${rq.i+1} of ${RQ.length} · Session ${q.s}</p></div><p class="kit-q">${esc(q.q)}</p>
+    <div class="opts">${q.o.map((o,j)=>`<button type="button" class="opt${rq.a===j?(rev?(j===q.a?' good':' bad'):' ok'):''}${rev&&rq.a!==j&&j===q.a?' good':''}" data-a="${j}" ${rev?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+    ${rq.a!=null?`<p class="lab">Why?</p><div class="opts">${q.r.map((r,j)=>`<button type="button" class="opt${rq.r===j?(rev?(r[1]?' good':' bad'):' ok'):''}${rev&&rq.r!==j&&r[1]?' good':''}" data-r="${j}" ${rev?'disabled':''}>${esc(r[0])}</button>`).join('')}</div>`:''}
+    ${rq.r!=null?`<p class="lab">How sure are you?</p><div class="bets">${[[1,'A guess'],[2,'Fairly sure'],[3,'Certain']].map(([b,t])=>`<button type="button" class="opt${rq.c===b?' ok':''}" data-c="${b}" ${rev?'disabled':''}>${t}</button>`).join('')}</div>`:''}
+    ${rev?`<div class="fbk ${l.ok?'good':'bad'}"><strong>${l.ok?'Answer and reason.':l.t1?'Right answer, different reason.':'Not this time.'}</strong> ${esc(q.x)}</div>${q.ch?`<details class="acc"><summary>What would change your answer?</summary><div class="body"><p>${esc(q.ch)}</p></div></details>`:''}<button type="button" class="btn primary" id="rq-next">${rq.i<RQ.length-1?'Next question →':'See the result'}</button>`:''}`;
+  const nx=$('#rq-next');if(nx)nx.onclick=()=>{if(rq.i<RQ.length-1){rq.i++;rq.a=rq.r=rq.c=null;}else rq.done=true;rqDraw();};rqTopics();}
+function rqTopics(){const by={};RQ.forEach((q,i)=>{const l=rq.log.find(x=>x.i===i);by[q.s]=by[q.s]||[0,0,0];by[q.s][0]++;if(l){by[q.s][1]++;if(l.ok)by[q.s][2]++;}});
+  $('#rq-topics').innerHTML=Object.keys(by).sort().map(s=>{const [n,d,ok]=by[s],r=RECAP.find(x=>x[0]===s);return `<div class="topic"><span><b>Session ${s}</b> ${esc(r[1])}</span><span class="tag ${d<n?'':ok===n?'g':'a'}">${d<n?`${d}/${n} answered`:ok===n?'Solid':'Revisit'}</span></div>`;}).join('');}
+$('#rq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||rq.done)return;if(b.dataset.a!=null){rq.a=+b.dataset.a;rqDraw();return;}if(b.dataset.r!=null){rq.r=+b.dataset.r;rqDraw();return;}
+  if(b.dataset.c){rq.c=+b.dataset.c;const q=RQ[rq.i],t1=rq.a===q.a,ok=t1&&q.r[rq.r][1]===1;rq.log.push({i:rq.i,ok,t1,c:rq.c});store.set('rq-log',rq.log);rqDraw();}});
+rqDraw();
+P.sorter('#lim-sort',{title:'Can the model tell us this?',buckets:[{id:'can',label:'It can help with this'},{id:'cant',label:'It can’t tell us this'}],doneText:'Use the models to organise ideas and conversations. Make decisions from the person in front of you.',cards:[
+ {t:'The onion: that many factors can contribute to someone’s pain',b:'can',why:'That is its job.'},{t:'The onion: what percentage each layer contributes',b:'cant',why:'The layers are not measured.'},
+ {t:'Twin peaks: why pain can persist after tissue heals',b:'can',why:'A useful explanation of protection outlasting healing.'},{t:'Twin peaks: exactly when a tissue is ready for load',b:'cant',why:'The lines are illustrative, not measurements.'},
+ {t:'Neurotags: why context can change an experience',b:'can',why:'A way to explain context and learning.'},{t:'Neurotags: which brain cells are firing in this client',b:'cant',why:'A metaphor, not a scan.'},
+ {t:'The bubble: where to start exploring with this person',b:'can',why:'It organises their current experience of movement.'},{t:'The bubble: the safe tissue-load limit',b:'cant',why:'It is not a boundary between safe and dangerous loading.'},
+ {t:'Traffic lights: a shared way to talk about a response',b:'can',why:'That is how to use them.'},{t:'Traffic lights: which exercise category to prescribe',b:'cant',why:'They support discussion; they do not dictate.'},
+ {t:'A change after symptom modification: that the response can change',b:'can',why:'That is what it shows.'},{t:'A change after symptom modification: the specific mechanism',b:'cant',why:'Many things change at once.'}]});
+
+/* ================= WHAT MATTERS MOST ================= */
+const PO=[['listen','Listen and explore'],['assess','Assess or screen'],['explain','Explain'],['explore','Explore movement'],['plan','Plan or adjust the plan'],['review','Review progress'],['support','Seek support or refer']];
+const PM=[
+ {w:'Greg',t:'He wants to exercise, but keeps coming back to his MRI: “What does bone on bone mean for what I can do?”',f:{listen:[1,'Find out what he understands and exactly what worries him. An explanation lands better once you know the concern.'],explain:[2,'You may answer a question he did not ask. Ask first.'],assess:[2,'Useful soon. The question in front of you is about meaning.'],explore:[2,'An experience can help, after you understand the worry.'],plan:[0,'A plan built past the worry is a plan he may not do.'],review:[0,'Nothing to review yet.'],support:[0,'Nothing suggests referral.']}},
+ {w:'Mary',t:'She understands the explanation and likes the plan, but cares for her husband most mornings and cannot fit the sessions in.',f:{plan:[1,'Make the plan workable in her life: fewer, shorter sessions, linked to things she already does.'],listen:[2,'Understanding her day helps you plan. Keep it focused on the plan.'],support:[2,'Carer support may help in the longer term, if she wants it.'],explain:[0,'Another pain explanation has little value when the obstacle is time.'],assess:[0,'The barrier is practical.'],explore:[0,'Not the problem today.'],review:[0,'Not yet.']}},
+ {w:'Lena',t:'She moves more confidently after a side-step experiment and asks what to do at home.',f:{plan:[1,'Turn the experience into an achievable action at home while it is fresh.'],explore:[2,'One more variation is fine. Leave time to plan.'],review:[2,'Asking what she noticed helps it stick.'],listen:[2,'Fine, briefly.'],explain:[0,'The experience did the explaining. Keep it short.'],assess:[0,'Not needed now.'],support:[0,'No need.']}},
+ {w:'Kath',t:'She reports pins and needles down both legs and trouble walking over the last week. This is not her usual pattern.',f:{assess:[1,'A substantial change from her familiar pattern: assess, and screen for serious pathology.'],support:[1,'If screening raises concern, refer promptly. Urgency depends on what you find, and on your scope as an ES or EP.'],listen:[2,'Take the history, quickly and carefully.'],explain:[0,'Not before you know what this is.'],explore:[0,'Not today.'],plan:[0,'Not yet.'],review:[0,'Not the priority.']}},
+ {w:'Jared',t:'He is progressing well, but asks your permission before every change.',f:{review:[1,'Review what he has learned, and hand over decisions: which variable to change, and when.'],plan:[2,'Planning together, with him choosing, also works.'],listen:[2,'Ask what makes him unsure.'],explain:[0,'He does not need more information.'],assess:[0,'No new findings to chase.'],explore:[0,'Not the issue.'],support:[0,'No need.']}},
+ {w:'Mary',t:'Close to tears: “I’ve had enough. Nothing works.”',f:{listen:[1,'Slow down, acknowledge it, and listen. Check how she is going and whether she needs more support.'],support:[2,'If you are concerned about her mood or wellbeing, discuss support with her and your mentor, within your scope.'],review:[2,'Later, reviewing what has changed may help. Not first.'],explain:[0,'Not now.'],plan:[0,'Not now.'],assess:[0,'Not the physical kind.'],explore:[0,'Not now.']}},
+ {w:'Greg',t:'Before you start: “Can you just crack my back back in?”',f:{listen:[1,'Ask what he has found helpful and what he expects, then decide together.'],explain:[2,'A short explanation can follow, once you know what he means.'],explore:[2,'A movement experiment can meet the same wish for relief.'],plan:[0,'Too early.'],assess:[0,'Not the question.'],review:[0,'Not yet.'],support:[0,'No need.']}}];
+let pmI=0,pm=store.get('pm',{});
+function pmDraw(){const m=PM[pmI],v=pm[pmI];
+  $('#pm').innerHTML=`<div class="row" style="justify-content:space-between"><p class="eyebrow">Moment ${pmI+1} of ${PM.length}</p><span class="tag">${esc(m.w)}</span></div><p class="kit-q">${esc(m.t)}</p>
+    <p class="lab">What comes first?</p><div class="pm7">${PO.map(([k,l])=>`<button type="button" class="opt${v===k?' '+RATE[m.f[k][0]]:''}" data-k="${k}">${l}</button>`).join('')}</div>
+    ${v?`<div class="fbk ${RATE[m.f[v][0]]}"><strong>${['Less useful right now.','A strong first move.','Reasonable.'][m.f[v][0]]}</strong> ${esc(m.f[v][1])}</div>${m.f[v][0]!==1?`<p class="tiny">Also strong: ${PO.filter(([k])=>m.f[k][0]===1).map(x=>x[1].toLowerCase()).join(', ')}.</p>`:''}`:''}
+    <div class="row"><button type="button" class="btn" id="pm-prev" ${pmI?'':'disabled'}>← Back</button><button type="button" class="btn primary" id="pm-next">${pmI<PM.length-1?'Next moment →':'Start again'}</button></div>`;
+  $('#pm-prev').onclick=()=>{pmI--;pmDraw();};$('#pm-next').onclick=()=>{pmI=(pmI+1)%PM.length;pmDraw();};
+  $('#pm-log').innerHTML=PM.map((x,i)=>{const k=pm[i];return `<div class="topic"><span><b>${i+1}. ${esc(x.w)}</b> ${k?esc(PO.find(p=>p[0]===k)[1]):'<em class="tiny">not yet</em>'}</span>${k?`<span class="tag ${['r','g','a'][x.f[k][0]]}">${['Less useful','Strong','Reasonable'][x.f[k][0]]}</span>`:''}</div>`;}).join('');}
+$('#pm').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;pm[pmI]=b.dataset.k;store.set('pm',pm);pmDraw();});
+pmDraw();
+
+
+/* ================= THE CONSULTATION: GREG ================= */
+const G0=()=>({d:0,asked:[],as:{},kn:{},ex:{v:null,e:null,n:null,own:'',asked:false,next:null},tk:{pred:false,v:[0,0,0,0],add:null,tries:[],edge:.25,concl:null},pl:{h:0,vol:0,days:[0,0,0,0,0,0,0],cards:[],crit:[]},cl:{ask:null,fix:null,contact:null}});
+let G=store.get('g',null)||G0();const gs=()=>store.set('g',G);
+const STEPS=['Understand the person','Assess and prioritise','Agree an explanation','Explore a task','Build the first plan','Close the consultation'];
+const GQ=[['What would you love to be doing that the pain is stopping?','Coaching my daughter’s under-12s again. And shooting hoops with my kids.',1,'goal'],
+ ['What do you think is going on in your back?','A crumbling spine. Flattened discs, bone rubbing on bone. Look, I brought the MRI.',1,'concern'],
+ ['What have you tried, and how did it go?','Physio, massage, a chiro. Each helped for a day or two. The gym made it worse years ago.',1,'prev'],
+ ['What does a normal week look like for you?','Designing nine to five, then an hour or two of overtime most nights. Three kids, three lots of sport.',1,'constraint'],
+ ['What has helped, even a little?','Walking the dog. Swapping between sitting and walking.',1,'strength'],
+ ['What are you hoping to get from coming here?','Honestly? Someone to tell me what’s wrong and fix it.',1,'expect'],
+ ['Have you tried core strengthening?','Yeah. Didn’t help.',0,''],['How bad is the pain, out of 10?','About a 6.',0,'']];
+const GF={goal:'Coach the under-12s again; shoot hoops with his kids',concern:'Believes his spine is crumbling (“bone on bone”); carries his MRI',prev:'Passive treatments helped briefly; gym made it worse years ago',constraint:'Overtime most nights; three kids’ sport',strength:'Walks the dog 4 to 5 days a week; walking and position changes help',expect:'Wants someone to find what’s wrong and fix it'};
+const GA=[['a1','Screen for serious pathology: night pain, systemic symptoms, saddle numbness, bladder or bowel change, progressive neurological signs',{today:1,later:0,no:0},'Essential at a first appointment. Leaving it out is an omission, whatever else you do.','No red flags reported.'],
+ ['a2','Watch him bend to pick a basketball up from the floor',{today:1,later:2,no:0},'The task that matters, and the one he fears.','Slow, braced, rounded; stops halfway: “felt something go”. Pain 6/10, back to 4 within a minute.'],
+ ['a3','Standing tolerance and sit-to-stand',{today:2,later:1,no:0},'Useful, though not the first priority today.','Sit-to-stand ×10 fine. Standing about 8 minutes before he shifts.'],
+ ['a4','His rating of two or three activities that matter (a patient-specific function scale)',{today:1,later:2,no:0},'A baseline in his terms, to review against.','Coaching 3/10, shooting hoops 4/10, carrying kids’ sports gear 2/10.'],
+ ['a5','A few questions about sleep, stress and mood',{today:1,later:2,no:0},'Context for his pain and for the plan.','About six hours’ sleep; stressed by deadlines; mood “fine, just fed up”.'],
+ ['a6','Order a new MRI',{today:0,later:0,no:1},'Nothing suggests imaging would change management, and it may feed the worry.',''],
+ ['a7','Strength test every trunk muscle',{today:0,later:2,no:1},'Low value today. Test a capacity if a specific question needs it.',''],
+ ['a8','Neurological screen of the legs',{today:2,later:2,no:0},'He reports no leg symptoms; screen if any appear, or as part of the red-flag check.','']];
+const GK=[['Bending to the floor is his most feared task','known','He told you, and you saw it.'],['He has no red flags','known','Only if you screened for them today.','a1'],['Fear of damage limits him more than capacity','suspect','A reasonable hypothesis. Test it, do not assume it.'],['His back will tolerate repeated bending with a ball','check','The thing to find out, gradually.'],['Overtime limits when he can train','known','He described his week.','',3]];
+const GX={v:[['Five years of this, and lots of different opinions. No wonder you want a clear answer.',1],['Don’t worry about the MRI.',0],['Yes, the MRI shows a lot of wear.',0]],
+ e:[['Those changes are common in people your age with no pain, like grey hair on the inside. After five years your back has become very protective: the alarm is set sensitive. That’s a sensitivity we can retrain, not a spine crumbling.',1],['Your pain is nociplastic, driven by central sensitisation.',0],['The pain isn’t really in your back. It’s in your brain.',0]],
+ n:[['Let’s test it together: find a way of picking up a ball that feels OK, and build toward coaching.',1],['Avoid bending until it settles.',0],['You need to strengthen your core before anything else.',0]]};
+const TV=[['Ball height',['On a chair','On a step','On the floor']],['Speed',['Slow','Normal','Quick']],['Ball',['Basketball','3 kg medicine ball','6 kg medicine ball']],['Predictability',['Placed still','Rolled to him','Bounced to him']]];
+const TADD=[['target','Add an external target: pick it up and pass it to a target'],['attend','Offer a brief attention exercise (breath or an outside focus). He can decline.'],['cap','Look for a capacity limit: check his hip hinge'],['none','Nothing extra: continue the agreed task']];
+const TCON=[['His disc is fine now.',0,'Overclaims. One experiment tells you nothing about the disc.'],['Picking it up from that height was more manageable than he predicted. We don’t know why yet: repeat it, vary it, and see.',1,'States what happened and what is still uncertain.'],['His pain is psychological.',0,'Wrong, and it would cost you his trust.']];
+const GLIB=[['Kettlebell deadlift from blocks','cap'],['Goblet squat to a box','cap'],['Back extension machine','cap'],['Dog walk, 30 minutes','gen'],['Slow breathing on the drive to work','calm'],['Desk breaks every 30 minutes','calm']];
+const GJOB=[['','Choose a purpose'],['goal','Practise the goal activity'],['cap','Build a relevant capacity'],['exp','Explore an expectation'],['conf','Build confidence'],['gen','Enjoyable general activity'],['calm','Calm and recover']];
+const GCRIT=[['p','Add a variable (lower pick-ups, more balls) when it has felt manageable for two sessions',1],['p','Progress every week',0],['m','If it flares: drop back one step, keep walking the dog',1],['m','Any pain: stop all exercise',0],['r','Review in two weeks: his function ratings, coaching, confidence',1],['r','Review pain scores only',0],['c','Greg chooses the days and which variable to change next',1]];
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const doneStep=i=>[G.asked.filter(q=>GQ[q][2]).length>=3,Object.keys(G.as).length===GA.length,G.ex.next!=null,G.tk.concl!=null,planReq().every(r=>r[1]),G.cl.contact!=null][i];
+function csSteps(){$('#cs-steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-s="${i}" class="${G.d===i?'on':''}${doneStep(i)?' done':''}"><span class="n">${doneStep(i)?'✓':i+1}</span>${s}</button>`).join('');}
+$('#cs-steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;G.d=+b.dataset.s;gs();csDraw();if(innerWidth<900)$('#cs-main').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});});
+function tkD(){const v=G.tk.v;return (v[0]*2+v[1]+v[2]+v[3])/10;}
+function planReq(){const P2=G.pl,n=P2.days.filter(Boolean).length,cr=P2.crit,grp=g=>cr.some(i=>GCRIT[i][0]===g&&GCRIT[i][2]===1);
+  return [['The meaningful goal',G.asked.some(q=>GQ[q][3]==='goal'),'Ask Greg what he would love to be doing (decision 1).'],
+   ['A starting task and dose',G.tk.tries.some(t=>t.z==='edge'),'Find a version of the ball pick-up near his edge (decision 4).'],
+   ['A purpose for each supporting exercise',P2.cards.every(c=>c.job&&(c.k!=='cap'||c.why.trim())),'Give every card a purpose; capacity cards need the finding that supports them.'],
+   ['A realistic weekly schedule',n>=1&&n<=3,n>3?'More days than his overtime allows.':'Choose one to three days.'],
+   ['Agreed progression and modification',grp('p')&&grp('m')&&!cr.some(i=>GCRIT[i][2]===0),'One of each, and none of the rules that undo progress.'],
+   ['What you will review',grp('r'),'Agree what you will look at in two weeks.']];}
+function csSum(){const f=G.asked.map(q=>GQ[q][3]).filter(Boolean),as=GA.filter(a=>G.as[a[0]]==='today'&&a[4]);
+  const tk=G.tk.tries.length?G.tk.tries[G.tk.tries.length-1]:null;
+  $('#cs-sum').innerHTML=`<div class="gm-head"><div class="avatar" aria-hidden="true">G</div><div><strong>Greg, 45</strong><p class="tiny">Low back pain for 5 years; disc bulges at L3 and L4 on MRI. Graphic designer. Three kids.</p></div></div>
+    <p class="callout navy tiny">What supports your choice, and what are you still assuming?</p>
+    <dl class="kv">${['goal','concern','expect','prev','strength','constraint'].map(k=>`<dt>${{goal:'Goal',concern:'Concern',expect:'Expects',prev:'Tried before',strength:'Strengths',constraint:'Constraints'}[k]}</dt><dd>${f.includes(k)?esc(GF[k]):'<em class="tiny">not yet known</em>'}</dd>`).join('')}
+    <dt>Findings</dt><dd>${as.length?as.map(a=>esc(a[4])).join(' · '):'<em class="tiny">none yet</em>'}</dd>
+    <dt>Explanation</dt><dd>${G.ex.next!=null?(G.ex.next===0?'Partly shared; he is still unsure. Testing it with an experience.':'Not yet shared'):'<em class="tiny">not yet</em>'}</dd>
+    <dt>Task</dt><dd>${tk?esc(tk.sum):'<em class="tiny">not yet</em>'}</dd>
+    <dt>Plan</dt><dd>${G.pl.days.some(Boolean)?`Driveway shooting, pick-ups ${TV[0][1][G.pl.h].toLowerCase()}, ${['10','15','20'][G.pl.vol]} min, ${G.pl.days.map((d,i)=>d?DAYS[i]:null).filter(Boolean).join(', ')}${G.pl.cards.length?'; plus '+G.pl.cards.map(c=>c.n.toLowerCase()).join(', '):''}`:'<em class="tiny">not yet</em>'}</dd>
+    <dt>Between visits</dt><dd>${G.cl.contact===0?'Messages if a flare lasts more than three days, or anything new appears':'<em class="tiny">not yet</em>'}</dd></dl>`;}
+function csDraw(){csSteps();csSum();const m=$('#cs-main');m.innerHTML=[d1,d2,d3,d4,d5,d6][G.d]();}
+function d1(){const n=G.asked.length;return `<h3>1. Understand the person</h3><p class="tiny">Ask up to five questions. Open questions fill in his picture; some questions narrow it.</p>
+  <div class="chat"><div class="bub"><span class="who">Greg</span>I’ve had back pain for five years. My GP said to come and see you.</div>${G.asked.map(q=>`<div class="bub you"><span class="who">You</span>${esc(GQ[q][0])}</div><div class="bub"><span class="who">Greg</span>${esc(GQ[q][1])}</div>${GQ[q][2]?'':'<div class="bub note"><span class="tag r">Narrows</span> A closed question. Fine later; it adds little to his picture now.</div>'}`).join('')}</div>
+  ${n<5?`<p class="lab">Ask (${5-n} left)</p><div class="opts">${GQ.map((q,i)=>G.asked.includes(i)?'':`<button type="button" class="opt" data-q="${i}">${esc(q[0])}</button>`).join('')}</div>`:''}
+  <div class="row"><button type="button" class="btn sm" data-act="d1reset">Start the conversation again</button>${n?'<button type="button" class="btn primary sm" data-go="1">Next: assess →</button>':''}</div>`;}
+function d2(){const all=Object.keys(G.as).length===GA.length;return `<h3>2. Assess and prioritise</h3><p class="tiny">For each, choose today, later, or not needed.</p>${GA.map(a=>{const v=G.as[a[0]],r=v?a[2][v]:null;return `<div class="dem-row" data-a="${a[0]}"><p><strong>${esc(a[1])}</strong></p><div class="ct-kinds">${[['today','Today'],['later','Later'],['no','Not needed']].map(([k,l])=>`<button type="button" class="opt${v===k?' '+RATE[a[2][k]]:''}" data-v="${k}">${l}</button>`).join('')}</div>${v?`<div class="fbk ${RATE[r]}">${esc(a[3])}${v==='today'&&a[4]?` <strong>Finding:</strong> ${esc(a[4])}`:''}</div>`:''}</div>`;}).join('')}
+  ${G.as.a1&&G.as.a1!=='today'?'<div class="callout stop"><strong>Important omission.</strong> A red-flag screen belongs in the first appointment. Change it to “Today”.</div>':''}
+  ${all?`<h3 style="margin-top:8px">Known, suspected, or still to check?</h3>${GK.map((k,i)=>{const v=G.kn[i],want=k[3]==='a1'&&G.as.a1!=='today'?'check':k[1];return `<div class="dem-row" data-k="${i}"><p>${esc(k[0])}</p><div class="ct-kinds">${[['known','Known'],['suspect','Suspected'],['check','To check']].map(([x,l])=>`<button type="button" class="opt${v===x?(x===want?' good':' bad'):''}" data-kv="${x}">${l}</button>`).join('')}</div>${v?`<div class="fbk ${v===want?'good':'ok'}">${esc(want==='check'&&k[3]==='a1'?'You have not screened yet, so this is still to check.':k[2])}</div>`:''}</div>`;}).join('')}<button type="button" class="btn primary sm" data-go="2">Next: explanation →</button>`:''}`;}
+function d3(){const x=G.ex,full=x.v!=null&&x.e!=null&&x.n!=null,ok=full&&GX.v[x.v][1]&&GX.e[x.e][1]&&GX.n[x.n][1];
+  const slot=(k,l)=>`<p class="lab">${l}</p><div class="opts">${GX[k].map((o,i)=>`<button type="button" class="opt${x[k]===i?(x.asked?' '+RATE[o[1]]:' ok'):''}" data-x="${k}" data-i="${i}" ${x.asked?'disabled':''}>${esc(o[0])}</button>`).join('')}</div>`;
+  return `<h3>3. Agree an explanation</h3><p class="tiny">Build a short explanation tied to his concern, then ask what he makes of it.</p>${slot('v','Validate')}${slot('e','Explain')}${slot('n','Next step')}
+   <label class="ctl" for="gx-own"><span class="lab">Or say it your way</span><textarea id="gx-own" data-own="1" placeholder="Two or three sentences, as you would say it to Greg.">${esc(x.own)}</textarea></label>
+   ${full&&!x.asked?'<button type="button" class="btn primary" data-act="ask">Ask what he makes of it</button>':''}
+   ${x.asked?`<div class="thought ${ok?'mid':'hi'}">“${ok?'So the disc stuff might be like grey hair… I don’t know. It still feels like something’s wrong in there. But I’d try the ball thing.':GX.e[x.e][1]?'I hear you, but you don’t know what it’s like.':GX.e[x.e][0].includes('brain')?'So you think I’m making it up.':'Central… what? So something is damaged.'}”</div>
+     <p class="lab">What now?</p><div class="opts">${[['Accept partial agreement, and test it with an experience',1,'Sandstone shifts through experience, over time. Partial agreement is a fine place to start.'],['Argue the point with the research',0,'Facts bounce off sandstone; it may cost trust.'],['Go through the MRI report again',0,'It keeps the scan at the centre.']].map((o,i)=>`<button type="button" class="opt${x.next===i?' '+RATE[o[1]]:''}" data-nx="${i}">${esc(o[0])}</button>`).join('')}</div>
+     ${x.next!=null?`<div class="fbk ${RATE[[1,0,0][x.next]]}">${esc([['Sandstone shifts through experience, over time. Partial agreement is a fine place to start.'],['Facts bounce off sandstone; it may cost trust.'],['It keeps the scan at the centre.']][x.next][0])}</div>`:''}
+     <div class="row"><button type="button" class="btn sm" data-act="reask">Rebuild the explanation</button>${x.next!=null?'<button type="button" class="btn primary sm" data-go="3">Next: explore a task →</button>':''}</div>`:''}`;}
+function d4(){const t=G.tk,d=tkD(),last=t.tries[t.tries.length-1];return `<h3>4. Explore a task</h3><p class="tiny">Greg is happy to pass a basketball, but hesitant to pick it up from the floor.</p>
+  ${t.pred?'<div class="qa"><p class="lab">His prediction</p><p>“It’ll grab, maybe 7 out of 10. Something might go.” Confidence he can do it: 3 out of 10.</p></div>':'<button type="button" class="btn" data-act="pred">Ask for his prediction first</button>'}
+  ${TV.map((v,i)=>`<div class="ctl"><span class="lab">${v[0]}</span><div class="seg" data-tv="${i}" role="group" aria-label="${v[0]}">${v[1].map((o,j)=>`<button type="button" data-l="${j}" aria-pressed="${t.v[i]===j}">${o}</button>`).join('')}</div></div>`).join('')}
+  <p class="lab">Add anything?</p><div class="opts">${TADD.map(([k,l])=>`<button type="button" class="opt${t.add===k?' ok':''}" data-add="${k}">${l}</button>`).join('')}</div>
+  <button type="button" class="btn primary" data-act="try">Try it with Greg</button>
+  ${last?`<div class="fbk ${last.z==='edge'?'good':last.z==='in'?'ok':'bad'}"><strong>${last.z==='edge'?'At the edge.':last.z==='in'?'Well inside.':'Beyond the edge.'}</strong> ${esc(last.sum)} <em>${esc(last.say)}</em>${last.add?` ${esc(last.add)}`:''}${!t.pred?' <span class="tiny">(No prediction recorded, so it is hard to tell him what surprised him.)</span>':''}</div>
+    <p class="lab">What can you conclude?</p><div class="opts">${TCON.map((o,i)=>`<button type="button" class="opt${t.concl===i?' '+RATE[o[1]]:''}" data-con="${i}">${esc(o[0])}</button>`).join('')}</div>${t.concl!=null?`<div class="fbk ${RATE[TCON[t.concl][1]]}">${esc(TCON[t.concl][2])}</div><button type="button" class="btn primary sm" data-go="4">Next: build the plan →</button>`:''}`:''}`;}
+function d5(){const P2=G.pl,req=planReq();return `<h3>5. Build the first plan</h3><p class="tiny">A compact version of the Session 5 builder.</p>
+  <div class="pcard"><strong>Task practice: driveway shooting with ball pick-ups</strong><div class="ctl"><span class="tiny">Pick-ups from</span><div class="seg" data-ph="1">${TV[0][1].map((o,j)=>`<button type="button" data-l="${j}" aria-pressed="${P2.h===j}">${o}</button>`).join('')}</div></div><div class="ctl"><span class="tiny">Session length</span><div class="seg" data-pv="1">${['10 min','15 min','20 min'].map((o,j)=>`<button type="button" data-l="${j}" aria-pressed="${P2.vol===j}">${o}</button>`).join('')}</div></div></div>
+  <p class="lab">Which days?</p><div class="week">${DAYS.map((d,i)=>`<button type="button" data-day="${i}" aria-pressed="${!!P2.days[i]}">${d}</button>`).join('')}</div><p class="tiny">Already: dog walks 4 to 5 days a week. Overtime most nights.</p>
+  ${P2.cards.map((c,i)=>`<div class="pcard" data-c="${i}"><div class="row" style="justify-content:space-between"><strong>${esc(c.n)}</strong><button type="button" class="icon" data-rm="${i}" aria-label="Remove">✕</button></div><select data-job="${i}" aria-label="Purpose">${GJOB.map(([k,l])=>`<option value="${k}" ${c.job===k?'selected':''}>${l}</option>`).join('')}</select>${c.k==='cap'?`<label class="ctl"><span class="tiny">What finding supports it?</span><input type="text" data-why="${i}" value="${esc(c.why)}"></label>`:''}</div>`).join('')}
+  <p class="lab">Supporting work, if it earns its place</p><div class="chips">${GLIB.map((l,i)=>P2.cards.some(c=>c.n===l[0])?'':`<button type="button" class="chip ctx" data-lib="${i}">+ ${esc(l[0])}</button>`).join('')}</div>
+  <p class="lab">Agreed criteria</p><div class="checks">${GCRIT.map((c,i)=>`<label for="gc${i}"><input type="checkbox" id="gc${i}" data-gc="${i}" ${P2.crit.includes(i)?'checked':''}>${esc(c[1])}</label>`).join('')}</div>
+  <ul class="rcheck">${req.map(r=>`<li class="${r[1]?'ok':''}"><span class="tick" aria-hidden="true">${r[1]?'✓':'·'}</span><span><strong>${r[0]}.</strong>${r[1]?'':' '+esc(r[2])}</span></li>`).join('')}</ul>
+  ${req.every(r=>r[1])?'<button type="button" class="btn primary sm" data-go="5">Next: close the consultation →</button>':''}`;}
+function d6(){const c=G.cl,hasM=G.pl.crit.some(i=>GCRIT[i][0]==='m'&&GCRIT[i][2]===1),days=G.pl.days.map((d,i)=>d?DAYS[i]:null).filter(Boolean);
+  const tb=`I’ll do the driveway shooting on ${days.join(' and ')||'… some days'}, picking the ball up ${TV[0][1][G.pl.h].toLowerCase()}. ${hasM?'If it flares, I drop back a step and keep walking the dog.':'And if it hurts, I’ll stop everything until it settles.'}`;
+  return `<h3>6. Close the consultation</h3><p class="lab">How will you check what he has taken in?</p><div class="opts">${[['“Do you understand?”',0,'Almost everyone says yes.'],['“Any questions?”',2,'Polite, but it tests nothing.'],['“So I know I’ve explained it well, can you tell me what you’ll do this week, and what you’ll do if it flares?”',1,'Teach-back. It checks your explanation, not his intelligence.']].map((o,i)=>`<button type="button" class="opt${c.ask===i?' '+RATE[o[1]]:''}" data-ask="${i}">${esc(o[0])}</button>`).join('')}</div>
+  ${c.ask!=null?`<div class="fbk ${RATE[[0,2,1][c.ask]]}">${esc([['Almost everyone says yes.'],['Polite, but it tests nothing.'],['Teach-back. It checks your explanation, not his intelligence.']][c.ask][0])}</div>`:''}
+  ${c.ask===2?`<div class="thought ${hasM?'lo':'hi'}">“${esc(tb)}”</div>${hasM?'<p class="tiny">He has it, in his words.</p>':`<p class="lab">There is a gap. What do you do?</p><div class="opts">${[['Agree a flare plan together: drop back a step, keep walking, message me if it lasts more than three days',1],['Tell him not to worry about it',0]].map((o,i)=>`<button type="button" class="opt${c.fix===i?' '+RATE[o[1]]:''}" data-fix="${i}">${esc(o[0])}</button>`).join('')}</div>`}`:''}
+  ${c.ask===2&&(hasM||c.fix===0)?`<p class="lab">Between appointments</p><div class="opts">${[['He messages if a flare lasts more than three days, or anything new appears',1,'Clear, and it keeps him in charge.'],['Wait until the next appointment no matter what',0,'Leaves him alone with a new symptom.'],['Call me after every session',0,'Builds dependence.']].map((o,i)=>`<button type="button" class="opt${c.contact===i?' '+RATE[o[1]]:''}" data-ct="${i}">${esc(o[0])}</button>`).join('')}</div>${c.contact!=null?`<div class="fbk ${RATE[[1,0,0][c.contact]]}">${esc(['Clear, and it keeps him in charge.','Leaves him alone with a new symptom.','Builds dependence.'][c.contact])}</div>${c.contact===0?'<a class="btn primary sm" href="#back">Next: he comes back →</a>':''}`:''}`:''}`;}
+$('#cs-main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const D=b.dataset;
+  if(D.q!=null&&G.asked.length<5)G.asked.push(+D.q);
+  else if(D.go!=null)G.d=+D.go;
+  else if(D.act==='d1reset')G.asked=[];
+  else if(D.v){G.as[b.closest('[data-a]').dataset.a]=D.v;}
+  else if(D.kv){G.kn[+b.closest('[data-k]').dataset.k]=D.kv;}
+  else if(D.x){G.ex[D.x]=+D.i;}
+  else if(D.act==='ask')G.ex.asked=true;
+  else if(D.act==='reask'){G.ex.asked=false;G.ex.next=null;}
+  else if(D.nx!=null)G.ex.next=+D.nx;
+  else if(D.act==='pred')G.tk.pred=true;
+  else if(D.l!=null&&b.closest('[data-tv]'))G.tk.v[+b.closest('[data-tv]').dataset.tv]=+D.l;
+  else if(D.add)G.tk.add=D.add;
+  else if(D.act==='try'){const t=G.tk,d=tkD(),z=d<t.edge-.12?'in':d<=t.edge+.12?'edge':'out',where=TV[0][1][t.v[0]].toLowerCase();
+    const sum=z==='in'?`Picked it up ${where}, ten times, easily. Pain 2/10.`:z==='edge'?`Picked it up ${where} five times. Pain 4/10, less than he predicted. Confidence 5/10.`:`Did one ${where}, then stopped. Pain 7/10.`;
+    const say=z==='in'?'“Well, that’s easy. It’s not the floor though.”':z==='edge'?'“Huh. That wasn’t what I expected.”':'“Told you.”';
+    const add={target:'Focusing on the pass, he moved more freely.',attend:'He tried three breaths, said it felt a bit odd, and preferred to just get on with it. Fine: it was an offer.',cap:'His hip hinge looked fine at this load. No obvious capacity limit yet.',none:''}[t.add||'none'];
+    if(z==='edge')t.edge=clamp(t.edge+.05,0,1);if(z==='out')t.edge=clamp(t.edge-.03,.1,1);t.tries.push({z,sum,say,add});t.concl=null;}
+  else if(D.con!=null)G.tk.concl=+D.con;
+  else if(D.l!=null&&b.closest('[data-ph]'))G.pl.h=+D.l;
+  else if(D.l!=null&&b.closest('[data-pv]'))G.pl.vol=+D.l;
+  else if(D.day!=null)G.pl.days[+D.day]=G.pl.days[+D.day]?0:1;
+  else if(D.lib!=null){const l=GLIB[+D.lib];G.pl.cards.push({n:l[0],k:l[1],job:'',why:''});}
+  else if(D.rm!=null)G.pl.cards.splice(+D.rm,1);
+  else if(D.ask!=null){G.cl.ask=+D.ask;G.cl.fix=null;G.cl.contact=null;}
+  else if(D.fix!=null)G.cl.fix=+D.fix;
+  else if(D.ct!=null)G.cl.contact=+D.ct;
+  else return;gs();csDraw();});
+$('#cs-main').addEventListener('change',e=>{const t=e.target;if(t.dataset.gc!=null){const i=+t.dataset.gc;G.pl.crit=t.checked?G.pl.crit.concat(i):G.pl.crit.filter(x=>x!==i);}else if(t.dataset.job!=null)G.pl.cards[+t.dataset.job].job=t.value;else return;gs();csDraw();});
+$('#cs-main').addEventListener('input',e=>{const t=e.target;if(t.dataset.own){G.ex.own=t.value;gs();}else if(t.dataset.why!=null){G.pl.cards[+t.dataset.why].why=t.value;gs();}});
+$('#cs-main').addEventListener('focusout',e=>{if(e.target.dataset.why!=null){csSteps();}});
+const TB=[['The onion (Session 1)','Many layers contribute. Use it when one cause is being blamed for everything.'],['Twin peaks (Session 2)','Protection can outlast healing. Use it when pain persists past healing times.'],['Sand and sandstone (Session 4)','Size the tool to the belief. Greg’s scan belief is sandstone: trust, experience, time.'],['The bubble (Session 5)','Start at the edge of his current experience of movement.'],['Traffic lights (Session 3)','A shared language for a response, not a rule about exercise type.']];
+$('#toolbox').innerHTML=TB.map(t=>`<p><strong>${esc(t[0])}.</strong> ${esc(t[1])}</p>`).join('')+'<div id="tb-pain"></div>';
+P.painLink('#tb-pain',{hash:'compare',label:'Same body, different pain.',why:'A ready-made novella for scan beliefs, for Greg to drive.'});
+$('#roleplay').innerHTML=`<p>In threes: one clinician, one plays Greg, one observes. Take five minutes. Demonstrate and coach the ball pick-up you chose. Then swap.</p><p class="lab">Observer checklist</p><div class="checks" id="rp-checks"></div><div id="rp-note"></div>`;
+(function(){const L=['Asked for his prediction before the task','Gave him a choice in how to do it','Coached with few words and an external focus','Asked what he made of it afterwards','Claimed no more than the result showed'];let v=store.get('rp',[]);
+  $('#rp-checks').innerHTML=L.map((t,i)=>`<label for="rp${i}"><input type="checkbox" id="rp${i}" data-i="${i}" ${v.includes(i)?'checked':''}>${esc(t)}</label>`).join('');
+  $('#rp-checks').addEventListener('change',e=>{const i=+e.target.dataset.i;v=e.target.checked?v.concat(i):v.filter(x=>x!==i);store.set('rp',v);});})();
+note('#rp-note',{id:'rp',q:'What did you notice as the clinician, Greg or observer?',ex:['“Greg relaxed once he chose the step height.” “I talked too much while he moved.”']});
+csDraw();
+
+
+/* ================= THEY COME BACK ================= */
+const FB=[
+ {w:'Week 3',t:'Greg has done the driveway sessions twice most weeks. Pain is similar. He helped at Saturday training for 30 minutes, and rates coaching 5 out of 10, up from 3. “I thought it’d hurt less by now.”',
+  ask:[['Next-day response?','Stiff the next morning, fine by lunch.'],['Where is he picking the ball up from?','The step. Tried the floor once: “It was OK, actually.”'],['How does he feel about it?','Pleased about training. Annoyed about the pain.'],['Any new symptoms?','No.'],['Sleep?','About the same.']],
+  chg:[['c1','Participation and his ratings are up',1],['c2','Pain is unchanged',1],['c3','The plan is not working',0],['c4','He may be ready for a next step',1]],
+  act:[['a1','Keep the driveway sessions',1],['a2','Progress one variable he chooses (pick-ups from lower, more balls)',1],['a3','Talk through his expectation that pain should drop first',1],['a4','Discuss options that might help with symptom relief too',2],['a5','Stop the plan: pain hasn’t changed',0],['a6','Add three new exercises',0]],
+  why:'More participation with similar pain is progress. Name it, explore his expectation, and keep symptom relief on the table as an outcome he values.'},
+ {w:'Week 6',t:'A deadline fortnight: overtime every night, poor sleep, and he moved a bunk bed on Sunday. His back flared for three days. He skipped both driveway sessions.',
+  ask:[['Any new symptoms?','“Actually, some tingling in my left foot after long drives this week. That’s new.”',1],['Is the back pain his usual flare?','Yes, the usual flare.'],['Sleep?','Five hours most nights.'],['What does he think caused it?','“The bed, probably. And work.”'],['How is he feeling about the plan?','“Back to square one.”']],
+  chg:[['c1','Total demand went up, and sleep went down',1],['c2','The plan caused the flare',0],['c3','A new symptom needs checking',1],['c4','The cause of the flare may not be clear',2]],
+  act:[['a1','Reassess: neurological screen and red-flag check for the new foot symptoms',1],['a2','Keep the plan, and plan lighter weeks around deadlines',1],['a3','Drop back one step for a week',2],['a4','Cut the program right back',0],['a5','Reassure him: it’s just a flare',0]],
+  why:'The back flare fits a heavy fortnight, but the foot tingling is new. A changed presentation means reassessment before routine progression. Then plan around deadline weeks.'},
+ {w:'Week 10',t:'The screen was clear, and the foot tingling settled after he changed his car seat. Greg coached a full training last Saturday. He wants to make his own adjustments from here.',ind:true}];
+let F=store.get('f',null)||{i:0,v:FB.map(()=>({asked:[],chg:[],act:[],done:false}))};const fs=()=>store.set('f',F);
+const IND=[['A familiar flare that settles within a few days','m'],['Choosing when to pick up from lower, or add more balls','m'],['Planning lighter weeks around deadlines','m'],['New numbness, weakness, or bladder or bowel changes','h'],['A flare that keeps getting worse after a week, or a pattern that changes','h'],['Adding some jogging drills before training','m'],['Losing confidence after a setback',['m','h']]];
+function fbDraw(){$('#fb-steps').innerHTML=FB.map((f,i)=>{const open=i===0||F.v[i-1].done;return `<button type="button" data-s="${i}" class="${F.i===i?'on':''}${F.v[i].done?' done':''}" ${open?'':'disabled'}><span class="n">${F.v[i].done?'✓':i+1}</span>${f.w}${open?'':' (locked)'}</button>`;}).join('');
+  const f=FB[F.i],s=F.v[F.i];
+  if(f.ind){$('#fb-main').innerHTML=`<div class="gm-head"><div class="avatar" aria-hidden="true">G</div><div><strong>Greg, ${f.w.toLowerCase()}</strong><p class="quote2">${esc(f.t)}</p></div></div><p class="lab">What does Greg now feel able to manage himself, and when would he seek help?</p><div id="ind"></div>`;
+    P.sorter('#ind',{title:'Greg manages, or seeks help?',shuffle:false,buckets:[{id:'m',label:'Greg manages it'},{id:'h',label:'He seeks help'}],doneText:'He leaves with a plan he can run, and clear signs for when to come back.',cards:IND.map(c=>({t:c[0],b:c[1],why:Array.isArray(c[1])?'Either is reasonable: he may handle it, or want a check-in.':c[1]==='m'?'His plan covers this.':'This needs a clinician.'})),onDone:()=>{s.done=true;fs();fbSide();}});
+    fbSide();return;}
+  const R=(list,key)=>`<div class="jobs">${list.map(o=>`<button type="button" class="chip ctx${s.done?(o[2]===1?' ch-good':o[2]===2?' ch-ok':s[key].includes(o[0])?' ch-bad':''):''}" data-${key}="${o[0]}" aria-pressed="${s[key].includes(o[0])}" ${s.done?'disabled':''}>${esc(o[1])}</button>`).join('')}</div>`;
+  const missedNew=s.done&&F.i===1&&!s.asked.includes(0);
+  $('#fb-main').innerHTML=`<div class="gm-head"><div class="avatar" aria-hidden="true">G</div><div><strong>Greg, ${f.w.toLowerCase()}</strong><p class="quote2">${esc(f.t)}</p></div></div>
+    <p class="lab">1. What changed?</p>${R(f.chg,'chg')}
+    <p class="lab">2. What will you keep, change or investigate?</p>${R(f.act,'act')}
+    ${s.done?`${missedNew?'<div class="callout stop"><strong>You didn’t ask about new symptoms.</strong> On his way out, Greg mentions tingling in his left foot after long drives. A changed presentation needs reassessment.</div>':''}<div class="callout"><strong>One reasonable read.</strong> ${esc(f.why)} <span class="tiny">Teal: strongest. Amber: defensible.</span></div><button type="button" class="btn" data-act="again">Try this visit again</button>${F.i<FB.length-1?' <button type="button" class="btn primary" data-act="next">Next visit →</button>':''}`:`<button type="button" class="btn primary" data-act="commit" ${s.chg.length&&s.act.length?'':'disabled'}>Commit</button>`}`;
+  fbSide();}
+function fbSide(){const f=FB[F.i],s=F.v[F.i];
+  if(f.ind){$('#fb-side').innerHTML=`<h3>Outcomes to review at discharge</h3><p class="tiny">Which matter? Pick any.</p><div class="checks" id="oc"></div>${s.done?'<div class="callout">Symptom relief, participation, confidence, recovery and his satisfaction are all legitimate outcomes. Ask which matter most to him.</div><a class="btn primary sm" href="#transfer">Next: your turn →</a>':''}`;
+    const O=['Symptom relief','Participation: coaching, play with the kids','Confidence','Recovery after activity','His satisfaction with care','His function ratings'],v=store.get('oc',[]);$('#oc').innerHTML=O.map((o,i)=>`<label for="oc${i}"><input type="checkbox" id="oc${i}" data-i="${i}" ${v.includes(i)?'checked':''}>${o}</label>`).join('');
+    $('#oc').onchange=e=>{let v2=store.get('oc',[]);const i=+e.target.dataset.i;v2=e.target.checked?v2.concat(i):v2.filter(x=>x!==i);store.set('oc',v2);};return;}
+  $('#fb-side').innerHTML=`<h3>What else do you need to know?</h3><p class="tiny">Ask up to three questions.</p>${s.asked.map(i=>`<div class="qa"><p class="lab">${esc(f.ask[i][0])}</p><p>${esc(f.ask[i][1])}</p></div>`).join('')}<div class="opts">${s.asked.length<3&&!s.done?f.ask.map((a,i)=>s.asked.includes(i)?'':`<button type="button" class="opt" data-q="${i}">${esc(a[0])}</button>`).join(''):''}</div>`;}
+$('#fb-steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;F.i=+b.dataset.s;fs();fbDraw();});
+$('#fb-main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=F.v[F.i],D=b.dataset;
+  if(D.chg){s.chg=s.chg.includes(D.chg)?s.chg.filter(x=>x!==D.chg):s.chg.concat(D.chg);}else if(D.act==='commit')s.done=true;else if(D.act==='again')F.v[F.i]={asked:[],chg:[],act:[],done:false};else if(D.act==='next')F.i++;else if(D.act){s.act=s.act.includes(D.act)?s.act.filter(x=>x!==D.act):s.act.concat(D.act);}else return;fs();fbDraw();});
+$('#fb-side').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const s=F.v[F.i];if(s.asked.length<3&&!s.asked.includes(+b.dataset.q))s.asked.push(+b.dataset.q);fs();fbDraw();});
+fbDraw();
+
+/* ================= YOUR TURN: JUNE ================= */
+const JQ=[['pri','Your first priorities with June'],['ask','Questions or assessments that would guide your decisions'],['exp','A short explanation for June, in her words'],['plan','An achievable first plan'],['chg','What would make you change course?']];
+const JOB=[['Fear of bending',0,'She told you she is comfortable bending. Fear of movement is not always the main issue.'],['Sustained activity and fatigue',2,'Likely part of it.'],['Time and her caring load',2,'Likely part of it too.'],['I don’t know yet: I would ask',1,'The best answer at this point. Explore the person before assuming the obstacle.']];
+let J=store.get('june',{ob:null,a:{},shown:false,rev:''});const js=()=>store.set('june',J);
+function trDraw(){$('#tr-main').innerHTML=`<div class="gm-head"><div class="avatar" aria-hidden="true">J</div><div><strong>June, 69</strong><p>Wants to get back to her vegetable garden. Cares for her husband, who has Parkinson’s disease. Comfortable bending; after about 20 minutes of sustained activity she is tired, her back aches and she needs to sit. Low back pain on and off for ten years, worse this year. “I don’t get any time for myself.”</p></div></div>
+  <p class="lab">What do you think is June’s main obstacle?</p><div class="opts">${JOB.map((o,i)=>`<button type="button" class="opt${J.ob===i?' '+RATE[o[1]]:''}" data-ob="${i}">${esc(o[0])}</button>`).join('')}</div>${J.ob!=null?`<div class="fbk ${RATE[JOB[J.ob][1]]}">${esc(JOB[J.ob][2])}</div>`:''}
+  ${JQ.map(([k,l])=>`<label class="ctl" for="jq-${k}"><span class="lab">${l}</span><textarea id="jq-${k}" data-k="${k}">${esc(J.a[k]||'')}</textarea></label>`).join('')}
+  <div class="row"><button type="button" class="btn primary" id="tr-show">${J.shown?'Hide':'Reveal'} two clinician approaches</button><span class="tiny">Kept on this device only.</span></div>`;
+  $('#tr-side').innerHTML=J.shown?`<h3>Two reasonable approaches</h3>
+    <div class="appr"><span class="tag g">A · Practical first</span><p>Start this week with 10-minute garden bouts, sitting on a stool or kneeler, at a time that fits her husband’s rest. Add two minutes a week if the next day feels fine. Look at raised beds later.</p><p class="tiny"><strong>Trade-off:</strong> quick wins and a reason to come back; may miss how stretched she is as a carer.</p></div>
+    <div class="appr"><span class="tag">B · Explore first</span><p>A longer first conversation about her day, sleep, support and carer load. With her agreement, link her with her GP about carer support or respite. Then start short garden bouts.</p><p class="tiny"><strong>Trade-off:</strong> works on what may be the real obstacle; slower to start, and she may feel it is “not exercise”.</p></div>
+    <p class="callout">Many clinicians would blend the two: a small garden task this week, and a conversation about support.</p>
+    <label class="ctl" for="tr-rev"><span class="lab">Compare with your own reasoning. What would you revise?</span><textarea id="tr-rev">${esc(J.rev)}</textarea></label>
+    <p class="tiny">If you can, compare plans with a colleague: where did you differ, and why?</p>`:`<h3>Then compare</h3><p>Write your answers first. Then reveal two approaches an experienced clinician might take, with their trade-offs.</p>`;}
+$('#tr-main').addEventListener('click',e=>{const b=e.target.closest('[data-ob]');if(b){J.ob=+b.dataset.ob;js();trDraw();return;}if(e.target.id==='tr-show'){J.shown=!J.shown;js();trDraw();}});
+$('#tr-main').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){J.a[k]=e.target.value;js();}});
+$('#tr-side').addEventListener('input',e=>{if(e.target.id==='tr-rev'){J.rev=e.target.value;js();}});
+trDraw();
+
+/* ================= TAKE IT TO CLINIC ================= */
+function evidence(){const ex=[],g=G,pmv=store.get('pm',{}),rl=store.get('rq-log',[]),useful=g.asked.filter(q=>GQ[q][2]).length,fv=F.v;const D={};
+  const put=(k,pts,max,msgs)=>{D[k]={pts,max,msgs};};
+  const pmR=i=>pmv[i]?PM[i].f[pmv[i]][0]:null;
+  let p=0,m=[];if(useful>=4){p+=2;m.push(['+','You asked '+useful+' open questions of Greg.']);}else if(g.asked.length)m.push(['-','Only '+useful+' open questions with Greg: his goal, concerns and week shape the plan.']);
+  if(g.asked.some(q=>GQ[q][3]==='concern'))p++;else if(g.asked.length)m.push(['-','You did not ask what Greg thinks is going on.']);
+  if(J.ob===3||J.ob===1||J.ob===2){p++;if(J.ob===3)m.push(['+','With June, you held off assuming the obstacle.']);}else if(J.ob===0)m.push(['-','You assumed fear of bending for June.']);
+  put('per',p,4,m);
+  p=0;m=[];if(g.as.a1==='today'){p+=2;m.push(['+','You screened for red flags at the first appointment.']);}else if(Object.keys(g.as).length)m.push(['!','Red-flag screening was not done at the first appointment. This is an important omission.']);
+  if(g.as.a6&&g.as.a6!=='today')p++;if(fv[1].done){if(fv[1].act.includes('a1')){p++;m.push(['+','You reassessed Greg’s new foot symptoms.']);}else m.push(['!','At week 6 you did not reassess the new foot symptoms.']);}
+  if(pmR(3)===1)p++;put('assess',p,5,m);
+  p=0;m=[];const x=g.ex;if(x.v!=null&&GX.v[x.v][1]&&GX.e[x.e]&&GX.e[x.e][1]&&GX.n[x.n]&&GX.n[x.n][1]){p+=2;m.push(['+','Your explanation validated, used a picture and pointed to a next step.']);}else if(x.asked)m.push(['-','Greg’s response showed parts of the explanation did not land.']);
+  if(g.cl.ask===2){p++;m.push(['+','You used teach-back.']);}if(g.tk.concl===1)p++;else if(g.tk.concl!=null)m.push(['-','Your conclusion from the task claimed more than it showed.']);put('comm',p,4,m);
+  p=0;m=[];const req=planReq();if(req.every(r=>r[1])){p+=2;m.push(['+','Greg’s plan met all six requirements.']);}else if(g.pl.days.some(Boolean))m.push(['-','Plan gaps: '+req.filter(r=>!r[1]).map(r=>r[0].toLowerCase()).join(', ')+'.']);
+  if(g.tk.tries.some(t=>t.z==='edge'))p++;put('presc',p,3,m);
+  p=0;m=[];const good=i=>fv[i].done&&fv[i].act.some(a=>FB[i].act.find(o=>o[0]===a)[2]===1)&&!fv[i].act.some(a=>FB[i].act.find(o=>o[0]===a)[2]===0);if(good(0)){p++;m.push(['+','At week 3 you recognised progress with similar pain.']);}if(good(1))p++;if(rl.filter(l=>l.ok).length>=7)p++;put('review',p,3,m);
+  p=0;m=[];if(g.cl.contact===0){p++;m.push(['+','Greg knows when to contact you, and when not to.']);}if(g.pl.crit.includes(6))p++;if(fv[2].done){p++;m.push(['+','You mapped what Greg manages himself.']);}if(pmR(4)===1)p++;put('auto',p,4,m);
+  const att={per:g.asked.length>0||J.ob!=null,assess:Object.keys(g.as).length>0||fv[1].done,comm:g.ex.asked||g.cl.ask!=null,presc:g.pl.days.some(Boolean)||g.tk.tries.length>0,review:fv[0].done||rl.length>=RQ.length,auto:g.cl.contact!=null||fv[2].done};
+  Object.keys(D).forEach(k=>{D[k].att=att[k];});return D;}
+function label(d){if(!d||!d.att)return ['','Not attempted yet'];const r=d.pts/d.max;return r>=.75?['g','Demonstrated']:r>=.4?['a','Developing']:['r','Revisit with your mentor'];}
+function drawDom(){const D=evidence(),cb=store.get('cb',null),ca=store.get('ca',null),caSet=store.get('ca-set',0);
+  $('#dom').innerHTML=`<h3>Six domains</h3><p class="tiny">Based on your choices in this session. A guide for mentoring, not a grade.</p>${DOMS.map(([k,l])=>{const d=D[k],lb=label(d);return `<div class="domrow"><div class="row" style="justify-content:space-between"><strong>${l}</strong><span class="tag ${lb[0]}">${lb[1]}</span></div>${d.msgs.length?`<ul class="ev">${d.msgs.map(x=>`<li class="${x[0]==='!'?'warn':x[0]==='+'?'pos':''}">${esc(x[1])}</li>`).join('')}</ul>`:`<p class="tiny">${d.att?'No specific evidence yet.':'Work through the session to see evidence here.'}</p>`}</div>`;}).join('')}`;
+  const cmp=$('#conf-cmp');if(cmp)cmp.innerHTML=cb&&caSet?CONF.map((c,i)=>`<div class="cmp"><span>${esc(c)}</span><span class="mono">${cb[i]} → ${ca[i]}</span></div>`).join(''):'';}
+confRows('#conf-after','ca');$('#conf-after').insertAdjacentHTML('afterend','<div id="conf-cmp" class="stack" style="gap:4px"></div>');
+function onePage(){const g=G,f=g.asked.map(q=>GQ[q][3]).filter(Boolean),D=evidence(),c=store.get('c6',{});
+  return [`CLINICAL REASONING AND ACTION PLAN (fictional client: Greg, 45)`,'','Understanding the person',...['goal','concern','expect','strength','constraint'].map(k=>`  ${k}: ${f.includes(k)?GF[k]:'(not explored)'}`),'',
+   'Assessment',...GA.filter(a=>g.as[a[0]]).map(a=>`  ${a[1]}: ${{today:'today',later:'later',no:'not needed'}[g.as[a[0]]]}${g.as[a[0]]==='today'&&a[4]?' → '+a[4]:''}`),'',
+   `Explanation: ${g.ex.own||(g.ex.e!=null?GX.e[g.ex.e][0]:'(not agreed)')}`,`Task: ${g.tk.tries.length?g.tk.tries[g.tk.tries.length-1].sum:'(not explored)'}`,'',
+   `Plan: driveway shooting, pick-ups ${TV[0][1][g.pl.h].toLowerCase()}, ${['10','15','20'][g.pl.vol]} min, ${g.pl.days.map((d,i)=>d?DAYS[i]:null).filter(Boolean).join(', ')||'(days not set)'}`,...g.pl.cards.map(x=>`  ${x.n}: ${(GJOB.find(j=>j[0]===x.job)||['',''])[1]||'(no purpose)'}${x.why?' ('+x.why+')':''}`),'Criteria:',...g.pl.crit.map(i=>'  '+GCRIT[i][1]),'',
+   'Follow-up',...FB.map((fb,i)=>`  ${fb.w}: ${F.v[i].done?(fb.act?F.v[i].act.map(a=>fb.act.find(o=>o[0]===a)[1]).join('; '):'independence plan agreed'):'(not done)'}`),'',
+   'Your turn: June',...JQ.map(([k,l])=>`  ${l}: ${J.a[k]||'(blank)'}`),'',
+   'Domains',...DOMS.map(([k,l])=>`  ${l}: ${label(D[k])[1]}`),'',
+   'My commitment',`  I will try: ${c.t||''}`,`  I will observe: ${c.o||''}`,`  I will bring to my mentor: ${c.m||''}`].join('\n');}
+function drawOne(){$('#onepage').innerHTML=`<div class="row" style="justify-content:space-between"><h3>One-page plan</h3><button type="button" class="btn primary sm" id="op-copy">Copy</button></div><pre class="plan-pre" id="op-pre" tabindex="0">${esc(onePage())}</pre><p class="tiny" id="op-msg" role="status">Fictional client only. Kept on this device.</p>`;
+  $('#op-copy').onclick=()=>{const t=onePage(),sel=()=>{const r=document.createRange();r.selectNodeContents($('#op-pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#op-msg').textContent='Selected. Press Ctrl+C or Cmd+C to copy.';};try{navigator.clipboard.writeText(t).then(()=>{$('#op-msg').textContent='Copied.';},sel);}catch(e){sel();}};}
+(function(){let c=store.get('c6',{t:'',o:'',m:'',task:-1});const T=['Present Greg’s one-page plan to your mentor in five minutes','Run one real first consultation with a mentor observing (no names)','Bring one real program and talk through each component’s purpose','Role-play a follow-up where a new symptom appears'];
+  $('#commit6').innerHTML=`<h3>One commitment for practice</h3><label class="ctl" for="c6t"><span class="lab">What I will try</span><textarea id="c6t" data-k="t">${esc(c.t)}</textarea></label><label class="ctl" for="c6o"><span class="lab">What I will observe</span><textarea id="c6o" data-k="o">${esc(c.o)}</textarea></label><label class="ctl" for="c6m"><span class="lab">What I will bring to my mentor</span><textarea id="c6m" data-k="m">${esc(c.m)}</textarea></label>
+    <p class="lab">A mentor-review task</p><div class="opts">${T.map((t,i)=>`<button type="button" class="opt${c.task===i?' good':''}" data-t="${i}">${esc(t)}</button>`).join('')}</div><p class="tiny">Kept on this device only.</p>`;
+  $('#commit6').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){c[k]=e.target.value;store.set('c6',c);}});
+  $('#commit6').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;c.task=+b.dataset.t;store.set('c6',c);$$('#commit6 [data-t]').forEach(x=>x.classList.toggle('good',x===b));});})();
+
+/* ================= APP ================= */
+let lastNarrow=narrow();
+P.app({id:'m1-s6',views:[['start','Start'],['refresh','Reconnect'],['priority','What matters most'],['consult','The consultation'],['back','They come back'],['transfer','Your turn'],['clinic','Take it to clinic']],
+  onShow:v=>{if(v==='clinic'){drawDom();drawOne();}if(v==='consult')csDraw();if(v==='back')fbDraw();}});
+
+})();
+</script>
+</body>
+</html>

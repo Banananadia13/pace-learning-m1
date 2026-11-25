@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PACE Learning · Module 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Lato:wght@400;700&family=Noto+Serif:wght@600;700&display=swap">
+<style>/* PACE workshop console: sticky navy header with tab nav; each view is a bench (stage + controls) that stacks on phones. Shared by every PACE workshop: do not change tokens. */
+:root{
+  --bg:#F5F6FB; --surface:#FFFFFF; --surface-2:#EDEFF8; --line:#D8DBEA;
+  --fg:#23264A; --muted:#5C607D; --head:#1F1B4F;
+  --navy:#1F1B4F; --on-navy:#FFFFFF;
+  --teal:#1A9C86; --teal-ink:#0F7D6B; --teal-soft:#E3F3EF; --orange:#D9841F; --orange-ink:#9A5A0B; --orange-soft:#FCEFD9;
+  --rose:#C2413A; --rose-soft:#FAE3E3; --lav-soft:#ECEFFA; --on-accent:#FFFFFF;
+  --f-display:"Noto Serif", Georgia, "Times New Roman", serif;
+  --f-body:"Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }
+/* PACE Learning hub: built on the PACE workshop tokens above. */
+*{box-sizing:border-box}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
+h1,h2,h3,h4{font-family:var(--f-display);color:var(--head);text-wrap:balance;margin:0;line-height:1.2;font-weight:700}
+h1{font-size:clamp(30px,4.4vw,46px)} h2{font-size:clamp(22px,2.6vw,28px)} h3{font-size:19px} h4{font-size:16px}
+p{margin:0} ul,ol{margin:0;padding-left:1.2em} li+li{margin-top:6px}
+a{color:var(--teal-ink);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .tiny{font-size:13.5px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stack{display:grid;gap:14px;align-content:start;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:var(--on-navy)}
+.top .wrap{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--on-navy);text-decoration:none;min-height:44px}
+.brand .mk{width:30px;height:30px;flex:none}
+.brand b{font-family:var(--f-display);font-size:19px;letter-spacing:.01em}
+.brand>span>span{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;display:block;line-height:1}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--on-navy);opacity:.82;text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap;font-size:15px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.08)}
+.nav a[aria-current="page"]{opacity:1;background:rgba(255,255,255,.14);box-shadow:inset 0 -3px 0 var(--teal)}
+.who{display:flex;align-items:center;gap:8px;margin-left:auto}
+.iconbtn{background:transparent;border:1px solid rgba(255,255,255,.28);color:var(--on-navy);border-radius:8px;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer}
+.iconbtn:hover{background:rgba(255,255,255,.1)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--teal);color:var(--on-accent);display:grid;place-items:center;font-family:var(--f-mono);font-size:13px;font-weight:600}
+.who .nm{font-size:14px;line-height:1.2} .who .nm small{display:block;opacity:.72;font-size:12px}
+@media (max-width:760px){.top .wrap{padding-block:6px}.nav{order:3;flex-basis:100%;margin-inline:-6px}.who .nm{display:none}}
+
+/* sample banner */
+.sample{background:var(--orange-soft);color:var(--fg);border-bottom:1px solid var(--line)}
+.sample .wrap{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding-block:8px;font-size:14.5px}
+.sample .tag{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--orange-ink);font-weight:600}
+.sample select{min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;max-width:100%}
+.sample .lnk{background:none;border:0;color:var(--orange-ink);text-decoration:underline;cursor:pointer;padding:8px 4px;min-height:40px}
+
+main{padding-block:28px 64px}
+.view{display:grid;gap:26px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:10px;border:1px solid transparent;font-weight:700;text-decoration:none;cursor:pointer;font-size:16px;line-height:1.2;text-align:center}
+.btn.primary{background:var(--teal);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--head)}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:14.5px}
+.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed;filter:none}
+.btn.onnavy{background:var(--surface);color:var(--navy)}
+.btn.lineonnavy{background:transparent;color:var(--on-navy);border-color:rgba(255,255,255,.45)}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.panel.soft{background:var(--surface-2)}
+.panel.quiet{background:transparent;border-style:dashed}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+
+/* landing */
+.hero{background:var(--navy);color:var(--on-navy);border-radius:14px;padding:clamp(24px,5vw,56px);display:grid;gap:18px;position:relative;overflow:hidden}
+.hero h1{color:var(--on-navy);max-width:16ch}
+.hero p{max-width:58ch;font-size:18px;opacity:.9}
+.hero .eyebrow{color:var(--on-navy);opacity:.75}
+.hero .arc{position:absolute;right:-60px;bottom:-80px;width:340px;height:340px;opacity:.22;pointer-events:none}
+@media (max-width:640px){.hero .arc{width:220px;height:220px;right:-70px;bottom:-90px}}
+.mod{display:grid;gap:12px;align-content:start}
+.mod .num{font-family:var(--f-display);font-size:44px;line-height:1;color:var(--teal-ink)}
+.mod .facts{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-family:var(--f-mono);font-size:12px;letter-spacing:.03em;padding:4px 9px;border-radius:999px;background:var(--surface-2);color:var(--fg);border:1px solid var(--line)}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+.principles .n{font-family:var(--f-mono);font-size:13px;color:var(--orange-ink)}
+
+/* next step */
+.next{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:var(--r);padding:22px}
+.next h2{font-size:clamp(22px,2.8vw,30px)}
+.next .live{grid-column:1/-1;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+.next .live .ic{color:var(--orange-ink)}
+@media (max-width:640px){.next{grid-template-columns:1fr}.next .btn{width:100%}}
+
+/* module card */
+.mcard{display:grid;gap:16px}
+.mcard-h{display:flex;gap:16px;align-items:center}
+.ring{flex:none;width:72px;height:72px}
+.ring .bg{stroke:var(--surface-2)} .ring .fg{stroke:var(--teal);transition:stroke-dashoffset .6s ease}
+.ring text{fill:var(--head);font-family:var(--f-mono);font-size:17px;font-weight:600}
+.wlist{list-style:none;padding:0;margin:0;display:grid;border-top:1px solid var(--line)}
+.wlist li{margin:0;border-bottom:1px solid var(--line)}
+.wlist a,.wlist .w{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 4px;text-decoration:none;color:var(--fg);min-height:52px}
+.wlist a:hover{background:var(--surface-2)}
+.wlist .k{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.wlist .t{font-weight:700;color:var(--head);min-width:0}
+.wlist .d{grid-column:2/-1;font-size:13.5px;color:var(--muted);margin-top:-2px}
+@media (max-width:520px){.wlist a,.wlist .w{grid-template-columns:36px minmax(0,1fr)}.wlist .chip{grid-column:2}}
+
+/* status chip */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:1.2;white-space:nowrap;color:var(--fg)}
+.chip svg{flex:none;width:18px;height:18px}
+.chip small{display:block;font-size:12px;color:var(--muted);white-space:normal}
+.chip .cw{display:grid}
+.st-not-started svg{color:var(--muted)}
+.st-in-progress svg{color:var(--orange)}
+.st-app-complete svg,.st-attended svg{color:var(--teal-ink)}
+.st-complete svg{color:var(--teal)}
+.st-planned svg{color:var(--muted)}
+.chip.mini{font-size:13px;gap:4px}
+.chip.mini svg{width:16px;height:16px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px}
+
+/* quiet cards */
+.qcard{display:grid;gap:6px;padding:18px;border:1px dashed var(--line);border-radius:var(--r);background:transparent}
+.qcard h3{font-size:17px}
+
+/* mentor card */
+.mentor{display:flex;gap:14px;align-items:center}
+.mentor .avatar{width:48px;height:48px;font-size:15px;background:var(--lav-soft);color:var(--head);border:1px solid var(--line)}
+.strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.strip .panel{min-width:220px;flex:1}
+
+/* workshop page */
+.wsh{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.wsh{grid-template-columns:1fr}}
+.qtoday{font-family:var(--f-display);font-size:clamp(19px,2.2vw,23px);color:var(--head);line-height:1.35;border-left:4px solid var(--orange);padding-left:16px}
+.sections{counter-reset:s;list-style:none;padding:0;display:grid;gap:0}
+.sections li{counter-increment:s;display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+.sections li::before{content:counter(s,decimal-leading-zero);font-family:var(--f-mono);font-size:13px;color:var(--muted);padding-top:2px;min-width:24px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:700;color:var(--head)}
+.samplebox{border:2px dashed var(--orange);border-radius:var(--r);padding:16px;display:grid;gap:10px;background:var(--orange-soft)}
+.samplebox .eyebrow{color:var(--orange-ink)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;font-size:15px}
+.tl{list-style:none;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);margin:0;font-size:15px}
+.tl .when{font-family:var(--f-mono);font-size:13px;color:var(--muted);padding-top:2px}
+.tl li.now{background:var(--teal-soft);margin-inline:-8px;padding-inline:8px;border-radius:6px}
+
+/* locked */
+.lock{max-width:640px;margin:20px auto;text-align:left;display:grid;gap:16px;padding:28px}
+.lock .ic{width:48px;height:48px;color:var(--orange-ink)}
+
+/* sign in */
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.person{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;min-height:64px}
+.person:hover{border-color:var(--teal)}
+.person .avatar{grid-row:span 2}
+.person b{color:var(--head)} .person span{font-size:13.5px;color:var(--muted)}
+
+/* completion */
+.cert{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,4vw,40px);display:grid;gap:14px;text-align:center;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:10px;border:1.5px solid var(--teal);border-radius:6px;pointer-events:none;opacity:.6}
+.cert .who{display:block;margin:0;font-family:var(--f-display);font-size:clamp(24px,3.4vw,34px);color:var(--head)}
+.cert .seal{width:64px;height:64px;margin:0 auto;color:var(--teal)}
+.cert .meta{display:flex;justify-content:center;gap:10px 28px;flex-wrap:wrap;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.covered{display:grid;gap:10px;list-style:none;padding:0}
+.covered li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin:0;align-items:start}
+
+/* mentor hub */
+.pack{display:grid;gap:18px}
+.pack ol{display:grid;gap:8px}
+.pack .check{list-style:none;padding:0;display:grid;gap:8px}
+.pack .check li{display:flex;gap:10px;align-items:flex-start;margin:0}
+.pack .box{width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;flex:none;margin-top:3px}
+.signoff{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:14.5px}
+.signoff input{width:20px;height:20px;accent-color:var(--teal)}
+.mentee{display:grid;gap:12px}
+.mentee-h{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.so-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:4px 16px}
+.rhythm{width:100%;border-collapse:collapse;font-size:15px}
+.rhythm th,.rhythm td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.rhythm th{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+
+/* admin */
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.filters label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.filters select{min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;color:var(--fg)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table.adm{border-collapse:collapse;width:100%;font-size:14px}
+.adm th,.adm td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.adm thead th{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--surface-2);position:sticky;top:0}
+.adm th.wcol{min-width:128px}
+.adm td.nm b{color:var(--head);display:block}
+.adm select{margin-top:6px;min-height:36px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font-size:13px;padding:4px 6px}
+.adm .lbl{display:none}
+@media (max-width:700px){
+  .tablewrap{border:0;background:transparent;overflow:visible}
+  table.adm,table.adm tbody,table.adm tr,table.adm td{display:block;width:100%}
+  table.adm thead{display:none}
+  table.adm tr{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;padding:6px 12px}
+  .adm td{border-bottom:1px solid var(--line);display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px;padding:9px 0}
+  .adm td:last-child{border-bottom:0}
+  .adm td.nm{display:block!important}
+  .adm .lbl{display:block;font-size:13px;color:var(--muted)}
+  .adm select{margin-top:4px;min-height:44px}
+}
+textarea.csv{width:100%;min-height:140px;font-family:var(--f-mono);font-size:12.5px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--fg);padding:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:var(--on-navy);padding:12px 18px;border-radius:10px;font-size:15px;z-index:40;max-width:calc(100% - 32px)}
+footer{border-top:1px solid var(--line);padding-block:22px;font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:space-between}
+
+h1[tabindex="-1"]:focus{outline:none}
+
+.field{min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);padding:10px 12px;font-size:17px;width:100%}
+.field:focus{border-color:var(--teal)}
+.opt{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--surface)}
+.opt input{width:20px;height:20px;accent-color:var(--teal)}
+.opt:has(input:checked){border-color:var(--teal);background:var(--teal-soft)}
+.who .me{display:flex;align-items:center;gap:8px;color:var(--on-navy);text-decoration:none;border-radius:10px;padding:2px 4px;min-height:44px}
+.who .me:hover .nm small{text-decoration:underline}
+
+@media print{.top,.sample,footer,.back,.row .btn,.tabs{display:none!important}body{background:#fff}.panel{break-inside:avoid}}
+</style></head><body><script>window.PACE_TRIAL=true;</script><header class="top"><div class="wrap"><a class="brand" href="#journey" aria-label="PACE Learning home"><span><b>PACE Learning</b><span>PACE Health</span></span></a><nav class="nav" id="nav" aria-label="Main"></nav><div class="who" id="who"></div></div></header>
+<div class="sample" id="sample" hidden><div class="wrap"></div></div>
+<main id="main" tabindex="-1"></main>
+<footer><div class="wrap"><span>PACE Learning · Training and development for PACE Health</span><span>Workshops use fictional clients only · <a href="https://banananadia13.github.io/pace-pain-sandbox/" target="_blank" rel="noopener">Understanding Pain</a></span></div></footer><script>/* ================= shell/catalogue.js =================
+   The single list of modules and workshops. Add a workshop here first. */
+const CATALOGUE = (() => {
+  const A = 'https://claude.ai/artifact/';
+  const PAIN = 'https://banananadia13.github.io/pace-pain-sandbox/';
+  const modules = [
+    { id:'m1', n:1, title:'Client-Centred Care', who:'Exercise scientists and exercise physiologists', rhythm:'Six sessions · fortnightly · one hour', hours:6,
+      blurb:'How to see the person behind the problem: the biopsychosocial approach, explaining pain, symptom modification, motivational interviewing, building capacity and putting it all together.' },
+    { id:'m2', n:2, title:'Condition-Specific Case Learning', who:'Exercise physiologists', rhythm:'Eight topics · monthly · one hour · any order', hours:8,
+      blurb:'One condition per month, each built around an interactive model of the body and one fictional client whose case unfolds as you reason.' },
+    { id:'m3', n:3, title:'Site Mentors', who:'PACE staff EPs who have completed Modules 1 and 2', rhythm:'Alongside each mentee’s sessions', hours:null,
+      blurb:'Mentors meet new staff at their site before and after each session, observe one practical in clinic and sign it off.' }
+  ];
+  const w = [
+    // Module 1
+    { id:'m1-s1-bps', path:'s1-bps/', module:'m1', order:1, short:'S1', title:'Biopsychosocial care', status:'live', url:A+'5PxAHzjAY1AjmRTMypYNjh',
+      question:'Two people have the same disc bulge on their scan. One is in pain and one is not. What is different?',
+      sections:['Two models','The onion','Complicated or complex','Ethical care','Meet Greg','Take it to clinic','Check yourself'], cases:'Greg',
+      links:[{to:'m1-s2-pain',why:'Next: how to explain pain'}] },
+    { id:'m1-s2-pain', path:'s2-pain/', module:'m1', order:2, short:'S2', title:'Explaining pain', status:'live', url:A+'CggwvYZSBHfKsMpPRGou7C',
+      question:'If we feel pain, does that mean something is damaged? And if not, how do we explain it to someone who is sure it does?',
+      sections:['Healing times','Twin peaks','A closer look','Learned pain','Recovery','Explain it','Take it to clinic','Check yourself'], cases:'Greg',
+      links:[{to:PAIN,label:'Understanding Pain',why:'The deep dive, to use with clients'},{to:'m2-tendinopathy',why:'Pain and load in tendons'}] },
+    { id:'m1-s3-symptoms', path:'s3-symptoms/', module:'m1', order:3, short:'S3', title:'Symptom modification', status:'live', url:A+'9CKtJragcYBiGHKfn1Tm8H',
+      question:'A client bends forward and it hurts. You try something, they bend again, and it hurts less. What changed?',
+      sections:['Is and is not','Red flags','Reading the response','Neurotags','Expectation violation','The lab','Take it to clinic','Check yourself'], cases:'Meg and Greg',
+      links:[{to:'m1-s5-exercise',why:'From modifying symptoms to building capacity'}] },
+    { id:'m1-s4-mi', path:'s4-mi/', module:'m1', order:4, short:'S4', title:'Motivational interviewing', status:'live', url:A+'SuP8gaz7MK3dXaHDbwF6yw',
+      question:'You know exercise would help. They half know it too. Why doesn’t telling them work, and what does?',
+      sections:['The spirit','Stages','The conversation','Task tools','Misconceptions','Metaphors and sandcastles','The message','Three clients','Misconception clinic','Take it to clinic','Check yourself'], cases:'Greg, Dave and others',
+      links:[{to:'m1-s6-together',why:'Bring the conversation into a full consultation'}] },
+    { id:'m1-s5-exercise', path:'s5-exercise/', module:'m1', order:5, short:'S5', title:'Building capacity', status:'live', url:A+'UDcWdm6zxgi95MigRYcV2w',
+      question:'Your client wants to get back to tennis. How do you decide what they practise today, and what would make you change the plan?',
+      sections:['Finish line','The bubble','Notice and choose','Read the pattern','Work backwards','Programming clinic','Next appointment','Take it to clinic','Check yourself'], cases:'Choose from five clients',
+      links:[{to:PAIN,label:'Understanding Pain',why:'Bodily protection, for clients'},{to:'m1-s3-symptoms',why:'Reading the response'}] },
+    { id:'m1-s6-together', path:'s6-together/', module:'m1', order:6, short:'S6', title:'Putting it together', status:'live', url:A+'8qTjmVEnoS6uvUkiTP2V5p',
+      question:'A client sits down in front of you. What matters most today, what will you do next, and how will you know whether it helped?',
+      sections:['Reconnect','What matters most','The consultation','They come back','Your turn','Take it to clinic'], cases:'Greg, then June',
+      links:[{to:'m1-s1-bps',why:'Revisit any earlier session'}] },
+    // Module 2
+    { id:'m2-tendinopathy', module:'m2', order:1, short:'TEN', title:'Tendinopathy', status:'live', url:A+'4aFpqCERbbLZKkvM3tLRRM', month:'Feb',
+      question:'What does this tendon need to be able to do, and how do we get it there?',
+      model:'Load–capacity bridge: set the goal task and current capacity, choose the loading type and dose, read the next-day response and climb the capacity ladder.',
+      cases:'Jane, then Mike', links:[{to:PAIN,label:'Understanding Pain',why:'Pain is not a damage meter'},{to:'m1-s2-pain',why:'Twin peaks and protection'}] },
+    { id:'m2-osteoarthritis', module:'m2', order:2, short:'OA', title:'Osteoarthritis', status:'planned', month:'Mar',
+      model:'The joint as a living system: load and movement feed cartilage, muscle and synovium; scan findings and pain diverge.', cases:'New case',
+      links:[{to:PAIN,label:'Understanding Pain',why:''},{to:'m2-tendinopathy',why:''}] },
+    { id:'m2-osteoporosis', module:'m2', order:3, short:'OP', title:'Osteoporosis', status:'planned', month:'Apr',
+      model:'Bone loading dose: magnitude, rate and novelty of load versus bone response, with a separate falls-risk panel.', cases:'New case', links:[{to:'m2-cancer',why:''}] },
+    { id:'m2-diabetes', module:'m2', order:4, short:'DM', title:'Diabetes', status:'live', url:A+'WPJWZPbR7hXYY9uCKM7btp', month:'May',
+      question:'What is happening inside the body when glucose stays high, and what does exercise change?',
+      model:'Body map with a glucose slider and zooms into the cell, pancreas, liver and vessels. Type 1, type 2 and prediabetes.', cases:'Kevin', clientMode:true,
+      links:[{to:'m2-cvd',why:'Vessels, plaque and the heart'}] },
+    { id:'m2-cvd', module:'m2', order:5, short:'CVD', title:'Cardiovascular disease', status:'planned', month:'Jun',
+      model:'Artery and heart: plaque over years, supply versus demand at rising intensity, and a peripheral artery walking model.', cases:'New case', links:[{to:'m2-diabetes',why:''}] },
+    { id:'m2-cancer', module:'m2', order:6, short:'CA', title:'Cancer', status:'planned', month:'Jul',
+      model:'Treatment timeline: fatigue, strength and fitness before, during and after treatment, and a daily readiness dial.', cases:'New case', links:[{to:'m2-osteoporosis',why:''}] },
+    { id:'m2-neuro', module:'m2', order:7, short:'NEU', title:'Parkinson’s and dementias', status:'planned', month:'Aug',
+      model:'Signal and movement: cueing, amplitude and dual-task demand change gait and task performance on fluctuating days.', cases:'New case', links:[{to:'m2-stroke-cp',why:''}] },
+    { id:'m2-stroke-cp', module:'m2', order:8, short:'SCP', title:'Stroke and cerebral palsy', status:'planned', month:'Sep',
+      model:'Practice and plasticity: task, repetitions, challenge and feedback versus skill gain, with tone and fatigue as moderators.', cases:'New case', links:[{to:'m2-neuro',why:''}] }
+  ];
+  if (window.PACE_TRIAL) w.forEach(x => { if (x.path) x.url = x.path; else if (x.module === 'm1') x.status = 'planned'; });
+  return { modules, workshops:w, painApp:PAIN,
+    module:id => modules.find(m => m.id === id),
+    get:id => w.find(x => x.id === id),
+    of:mid => w.filter(x => x.module === mid).sort((a,b) => a.order - b.order) };
+})();
+
+/* ================= shell/pace-progress.js =================
+   The only thing the hub talks to. Every call goes to the adapter. */
+const PACE = (() => {
+  let ad = null;
+  const need = () => { if (!ad) throw new Error('PACE: no adapter set'); return ad; };
+  return {
+    setAdapter(a){ ad = a; },
+    get isSample(){ return !!(ad && ad.isSample); },
+    get urls(){ return need().urls; },
+    getSession:() => need().getSession(),
+    getAccess:id => need().getAccess(id),
+    getJourney:() => need().getJourney(),
+    getMentees:() => need().getMentees(),
+    setMentorSignoff:(u,w,d) => need().setMentorSignoff(u,w,d),
+    getLearners:f => need().getLearners(f),
+    setAttendance:(u,w,s) => need().setAttendance(u,w,s),
+    status, catalogue:CATALOGUE
+  };
+  /* Completion rule, HANDOVER.md section 5 */
+  function status(f, delivery){
+    f = f || {};
+    if (f.app && (delivery !== 'cohort' || f.att === 'attended' || f.att === 'not-required')) return 'complete';
+    if (f.app) return 'app-complete';
+    if (f.att === 'attended') return 'attended';
+    if (f.open) return 'in-progress';
+    return 'not-started';
+  }
+})();
+
+/* ================= shell/sample-data.js + shell/adapter-local.js =================
+   Fictional people and sites. Dates are relative to today so the demo always has a
+   live session coming up. Changes are kept on this device only. */
+(() => {
+  const DAY = 864e5;
+  const now = new Date();
+  const at = (d, h, m) => { const x = new Date(d); x.setHours(h, m || 0, 0, 0); return x; };
+  const nextDow = (dow) => { const x = new Date(now); x.setHours(0,0,0,0); x.setDate(x.getDate() + ((dow - x.getDay() + 7) % 7)); if (x.getDay() === dow && now.getHours() >= 14 && x.toDateString() === now.toDateString()) x.setDate(x.getDate() + 7); return x; };
+  const iso = d => new Date(d).toISOString();
+  const firstTue = (y, m) => { const d = new Date(y, m, 1); while (d.getDay() !== 2) d.setDate(d.getDate() + 1); return at(d, 12, 30); };
+  const ago = n => iso(new Date(now.getTime() - n * DAY));
+
+  const M1 = CATALOGUE.of('m1').map(w => w.id), M2 = CATALOGUE.of('m2').map(w => w.id);
+  const fortnightly = (ids, start, nextIdx, h, m) => ids.map((id, i) => ({ workshopId:id, at:iso(at(start.getTime() + (i - nextIdx) * 14 * DAY, h, m)), joinUrl:null }));
+  const cohorts = {
+    'm1-mon': { id:'m1-mon', module:'m1', label:'Monday 12:30–1:30pm', facilitator:'Jordan Hale', sessions:fortnightly(M1, nextDow(1), 3, 12, 30) },
+    'm1-wed': { id:'m1-wed', module:'m1', label:'Wednesday 12:30–1:30pm', facilitator:'Jordan Hale', sessions:fortnightly(M1, new Date(nextDow(3).getTime() + 7 * DAY), 0, 12, 30) },
+    'm1-thu': { id:'m1-thu', module:'m1', label:'Thursday 6–7pm (online)', facilitator:'Jordan Hale', sessions:fortnightly(M1, nextDow(4), 1, 18, 0) },
+    'm1-2026': { id:'m1-2026', module:'m1', label:'2026 Monday cohort', facilitator:'Jordan Hale', sessions:M1.map((id, i) => ({ workshopId:id, at:iso(at(new Date(2026, 2, 2 + i * 14), 12, 30)), joinUrl:null })) },
+    'm2-2026': { id:'m2-2026', module:'m2', label:'2026 · first Tuesday monthly', facilitator:'Jordan Hale', sessions:M2.map((id, i) => ({ workshopId:id, at:iso(firstTue(2026, 1 + i)), joinUrl:null })) },
+    'm2-2027': { id:'m2-2027', module:'m2', label:'2027 · first Tuesday monthly', facilitator:'Jordan Hale', sessions:M2.map((id, i) => ({ workshopId:id, at:iso(firstTue(2027, 1 + i)), joinUrl:null })) }
+  };
+  const sess = (cid, wid) => cohorts[cid].sessions.find(s => s.workshopId === wid);
+
+  // fact shorthands: o = opened, a = app complete (attendance via att)
+  const done = (ids, att) => Object.fromEntries(ids.map((id, i) => [id, { open:1, app:1, att:att || 'attended', at:ago(200 - i * 14) }]));
+  const people = {
+    'staff-es': { user:{ id:'u-tess', displayName:'Tess Nguyen', kind:'staff', discipline:'ES', site:'Hillcrest' }, ent:['m1'], delivery:{ m1:'cohort' }, cohorts:{ m1:'m1-mon' }, mentor:'u-dana', last:ago(1),
+      facts:{ 'm1-s1-bps':{open:1,app:1,att:'attended',at:ago(42)}, 'm1-s2-pain':{open:1,app:1,att:'attended',at:ago(28)}, 'm1-s3-symptoms':{open:1,app:1,att:'makeup-booked',at:ago(13)}, 'm1-s4-mi':{open:1} } },
+    'staff-ep': { user:{ id:'u-leo', displayName:'Leo Martin', kind:'staff', discipline:'EP', site:'Hillcrest' }, ent:['m1','m2'], delivery:{ m1:'cohort', m2:'cohort' }, cohorts:{ m1:'m1-mon', m2:'m2-2027' }, mentor:'u-dana', last:ago(3),
+      facts:{ 'm1-s1-bps':{open:1,app:1,att:'attended',at:ago(41)}, 'm1-s2-pain':{open:1,app:1,att:'attended',at:ago(27)}, 'm1-s3-symptoms':{open:1,att:'attended'} } },
+    'mentor': { user:{ id:'u-dana', displayName:'Dana Okafor', kind:'staff', discipline:'EP', site:'Hillcrest' }, ent:['m1','m2','m3'], delivery:{ m1:'cohort', m2:'cohort' }, cohorts:{ m1:'m1-2026', m2:'m2-2026' }, mentor:null, last:ago(0),
+      facts:{ ...done(M1), ...done(M2) } },
+    'admin': { user:{ id:'u-jordan', displayName:'Jordan Hale', kind:'staff', discipline:'EP', site:'Program office' }, ent:['m1','m2','m3','admin'], delivery:{ m1:'self-paced', m2:'self-paced' }, cohorts:{}, mentor:null, last:ago(0),
+      facts:{ ...done(M1,'not-required'), ...done(['m2-tendinopathy','m2-diabetes'],'not-required') }, learner:false },
+    'ext-m1': { user:{ id:'u-ruby', displayName:'Ruby Chen', kind:'external', discipline:'ES', site:null }, ent:['m1'], delivery:{ m1:'self-paced' }, cohorts:{}, mentor:null, last:ago(5),
+      facts:{ 'm1-s1-bps':{open:1,app:1,at:ago(9)}, 'm1-s2-pain':{open:1} } },
+    'ext-m2': { user:{ id:'u-omar', displayName:'Omar Haddad', kind:'external', discipline:'EP', site:null }, ent:['m2'], delivery:{ m2:'self-paced' }, cohorts:{}, mentor:null, last:ago(2),
+      facts:{ 'm2-tendinopathy':{open:1,app:1,at:ago(20)}, 'm2-diabetes':{open:1} } },
+    'ext-bundle': { user:{ id:'u-grace', displayName:'Grace Kim', kind:'external', discipline:'EP', site:null }, ent:['m1','m2'], delivery:{ m1:'cohort', m2:'self-paced' }, cohorts:{ m1:'m1-thu' }, mentor:null, last:ago(6),
+      facts:{ 'm1-s1-bps':{open:1,app:1,att:'attended',at:ago(12)} } },
+    // learners only (not in the switcher)
+    'x-mia': { user:{ id:'u-mia', displayName:'Mia Rossi', kind:'staff', discipline:'ES', site:'Hillcrest' }, ent:['m1'], delivery:{ m1:'cohort' }, cohorts:{ m1:'m1-wed' }, mentor:'u-dana', last:null, facts:{} },
+    'x-ben': { user:{ id:'u-ben', displayName:'Ben Walsh', kind:'staff', discipline:'EP', site:'Westgate' }, ent:['m1','m2'], delivery:{ m1:'cohort', m2:'cohort' }, cohorts:{ m1:'m1-2026', m2:'m2-2026' }, mentor:'kit', last:ago(4),
+      facts:{ ...done(M1), ...done(M2.slice(0,4)), 'm2-cvd':{open:1,att:'attended'}, 'm2-cancer':{att:'absent'}, 'm2-neuro':{att:'makeup-booked'} } },
+    'x-hannah': { user:{ id:'u-hannah', displayName:'Hannah Lee', kind:'staff', discipline:'EP', site:'Westgate' }, ent:['m1','m2'], delivery:{ m1:'cohort', m2:'cohort' }, cohorts:{ m1:'m1-2026', m2:'m2-2026' }, mentor:'kit', last:ago(11),
+      facts:{ ...done(M1), ...done(M2) } }
+  };
+  // the person using this device: name and role typed in on the welcome screen, progress written by the workshops
+  const MEKEY = 'pace-learning-me-v1', PROGKEY = 'pace-learning-progress-v1';
+  const readJSON = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const meInfo = () => readJSON(MEKEY) || {};
+  people['you'] = { get user(){ const m = meInfo(); return { id:'u-you', displayName:m.name || '', kind:'staff', discipline:m.disc || null, site:m.site || null }; },
+    ent:['m1'], delivery:{ m1:'self-paced' }, cohorts:{}, mentor:null, get last(){ const pr = readJSON(PROGKEY) || {}; return Object.values(pr).map(v => v.last || v.app || v.open).filter(Boolean).sort().pop() || null; },
+    get facts(){ const pr = readJSON(PROGKEY) || {}, f = {}; Object.keys(pr).forEach(k => { f[k] = { open:pr[k].open ? 1 : 0, app:pr[k].app ? 1 : 0, at:pr[k].app || null }; }); return f; }, learner:false };
+  const outsiders = { kit:{ displayName:'Kit Morgan', site:'Westgate' } };
+  const signoffs = { 'u-dana':{ 'u-leo':['m1-s1-bps','m1-s2-pain'], 'u-tess':['m1-s1-bps','m1-s2-pain'] } };
+  const PERSONAS = [['you','You (trial learner)'],
+    ['staff-es','Staff ES'],['staff-ep','Staff EP'],['mentor','Mentor (staff EP)'],['admin','Admin / facilitator'],
+    ['ext-m1','External · Module 1'],['ext-m2','External · Module 2'],['ext-bundle','External · bundle'],['signed-out','Signed out']
+  ];
+
+  // device-only overlay so sample clicks persist between visits
+  const KEY = 'pace-learning-sample-v1';
+  let overlay = {};
+  try { overlay = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { overlay = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(overlay)); } catch (e) {} };
+  const asKey = () => window.PACE_TRIAL ? 'you' : (overlay.as || 'you');
+  const uid = id => Object.values(people).find(p => p.user.id === id);
+  const fact = (p, wid) => Object.assign({}, p.facts[wid], (overlay.f && overlay.f[p.user.id] || {})[wid]);
+  const setFact = (p, wid, patch) => { overlay.f = overlay.f || {}; const u = overlay.f[p.user.id] = overlay.f[p.user.id] || {}; u[wid] = Object.assign({}, u[wid], patch); save(); };
+  const so = (mid, uid2) => { const o = overlay.so && overlay.so[mid] && overlay.so[mid][uid2]; return o || (signoffs[mid] && signoffs[mid][uid2]) || []; };
+  const delay = v => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), 0));
+  const me = () => asKey() === 'signed-out' || (asKey() === 'you' && !meInfo().name) ? null : people[asKey()];
+  const stat = (p, wid) => { const m = CATALOGUE.get(wid).module; return PACE.status(fact(p, wid), p.delivery[m]); };
+  const wsOf = (p, mid) => CATALOGUE.of(mid).map(w => { const f = fact(p, w.id); return { id:w.id, status:stat(p, w.id), attendance:f.att || null, completedAt:f.app ? (f.at || iso(now)) : null }; });
+  const nextSession = p => {
+    const t = now.getTime() - 2 * 36e5; let best = null;
+    Object.values(p.cohorts).forEach(cid => cohorts[cid].sessions.forEach(s => { const d = Date.parse(s.at); if (d >= t && (!best || d < Date.parse(best.at))) best = { workshopId:s.workshopId, at:s.at }; }));
+    return best;
+  };
+
+  const adapter = {
+    isSample:!window.PACE_TRIAL,
+    urls:{ signIn:window.PACE_TRIAL ? '#welcome' : '#signin', getAccess:'#home', account:'#welcome' },
+    getMe:meInfo,
+    setMe(v){ try { localStorage.setItem(MEKEY, JSON.stringify(v)); } catch (e) {} },
+    forgetMe(){ try { localStorage.removeItem(MEKEY); localStorage.removeItem(PROGKEY); Object.keys(localStorage).filter(k => /^pace-m1-/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} if (overlay.f) delete overlay.f['u-you']; save(); },
+    personas:PERSONAS, current:asKey,
+    become(k){ overlay.as = k; save(); },
+    reset(){ const k = overlay.as; overlay = { as:k }; save(); },
+    sampleSet(wid, patch){ const p = me(); if (p) setFact(p, wid, patch); },
+    sampleClear(wid){ const p = me(); if (p) setFact(p, wid, { open:0, app:0, att:null, at:null }); },
+    async getSession(){ const p = me(); return delay(p ? { user:p.user, entitlements:p.ent, delivery:p.delivery } : null); },
+    async getAccess(wid){
+      const p = me(); if (!p) return delay({ allowed:false, reason:'not-signed-in' });
+      const m = wid.startsWith('m1') || wid === 'm1' ? 'm1' : wid.startsWith('m2') || wid === 'm2' ? 'm2' : wid;
+      if (m === 'm2' && !p.ent.includes('m2') && p.user.kind === 'staff' && p.user.discipline !== 'EP') return delay({ allowed:false, reason:'not-eligible' });
+      return delay({ allowed:p.ent.includes(m), reason:p.ent.includes(m) ? 'ok' : 'not-entitled' });
+    },
+    async getJourney(){
+      const p = me(); if (!p) return delay(null);
+      const modules = ['m1','m2'].filter(m => p.ent.includes(m)).map(m => {
+        const ws = wsOf(p, m), c = p.cohorts[m] ? cohorts[p.cohorts[m]] : null;
+        const complete = ws.every(w => w.status === 'complete');
+        return { id:m, delivery:p.delivery[m], cohort:c && { id:c.id, label:c.label, facilitator:c.facilitator, sessions:c.sessions }, workshops:ws, complete, certificateUrl:null };
+      });
+      const mt = p.mentor && (uid(p.mentor) || outsiders[p.mentor]);
+      let catchUp = null;
+      if (mt) { const ns = nextSession(p); if (ns) { const c = new Date(Math.max(now.getTime() + DAY, Date.parse(ns.at) - 5 * DAY)); while (c.getDay() === 0 || c.getDay() === 6) c.setDate(c.getDate() + 1); c.setHours(12, 0, 0, 0); catchUp = iso(c); } }
+      return delay({ modules, mentor:mt ? { displayName:(mt.user || mt).displayName, site:(mt.user || mt).site, nextCatchUp:catchUp } : null });
+    },
+    async getMentees(){
+      const p = me(); if (!p || !p.ent.includes('m3')) return delay([]);
+      const admin = p.ent.includes('admin');
+      const list = Object.values(people).filter(q => q.mentor && (admin || q.mentor === p.user.id));
+      return delay(list.map(q => {
+        const mt = uid(q.mentor) || outsiders[q.mentor];
+        return { userId:q.user.id, displayName:q.user.displayName, site:q.user.site, mentorName:(mt.user || mt).displayName,
+          modules:['m1','m2'].filter(m => q.ent.includes(m)).map(m => ({ id:m, workshops:wsOf(q, m).map(w => ({ id:w.id, status:w.status })) })),
+          nextSession:nextSession(q), signoffs:so(q.mentor, q.user.id), canSign:q.mentor === p.user.id };
+      }));
+    },
+    async setMentorSignoff(menteeId, wid, d){
+      const p = me(); if (!p) return;
+      overlay.so = overlay.so || {}; const m = overlay.so[p.user.id] = overlay.so[p.user.id] || {};
+      const cur = new Set(so(p.user.id, menteeId)); d ? cur.add(wid) : cur.delete(wid); m[menteeId] = [...cur]; save(); return delay(null);
+    },
+    async getLearners(filter){
+      const p = me(); if (!p || !p.ent.includes('admin')) return delay([]);
+      filter = filter || {};
+      let list = Object.values(people).filter(q => q.learner !== false);
+      if (filter.module) list = list.filter(q => q.ent.includes(filter.module));
+      if (filter.site) list = list.filter(q => (q.user.site || 'External') === filter.site);
+      if (filter.cohortId) list = list.filter(q => Object.values(q.cohorts).includes(filter.cohortId) || (filter.cohortId === 'self' && filter.module && q.delivery[filter.module] === 'self-paced'));
+      return delay(list.map(q => ({ userId:q.user.id, displayName:q.user.displayName, site:q.user.site, kind:q.user.kind, discipline:q.user.discipline,
+        cohortIds:Object.values(q.cohorts), delivery:q.delivery,
+        workshops:['m1','m2'].filter(m => q.ent.includes(m)).flatMap(m => wsOf(q, m).map(w => ({ id:w.id, status:w.status, attendance:w.attendance }))),
+        lastActiveAt:q.last })));
+    },
+    async setAttendance(userId, wid, s){ const q = uid(userId); if (q) setFact(q, wid, { att:s || null }); return delay(null); },
+    cohorts
+  };
+  PACE.setAdapter(adapter);
+  window.SAMPLE = adapter;
+})();
+
+/* ================= mentor/packs/<workshopId>.json (drafts) =================
+   Module 1 drafts written from the built workshops. Module 2 packs are written with each workshop. */
+const PACKS = (() => {
+  const wb = 'How is your week going, and how full does your caseload feel right now?';
+  const esc = 'Bring the program lead in if wellbeing or workload worries persist, if something in clinic raises a safety concern, or if your mentee needs more support than these catch-ups allow.';
+  return {
+    'm1-s1-bps': { schema:1, workshopId:'m1-s1-bps',
+      preCheck:[wb, 'In one sentence, what does “biopsychosocial” change about what you actually do in a session?', 'Is there a situation in clinic at the moment where a scan or diagnosis is steering the plan more than you would like?'],
+      debrief:['Which layer of the onion do you tend to skip when time is short?', 'Think of a problem you treated as complicated that turned out to be complex. What gave it away?', 'Which of the four ethical pillars felt hardest to apply in the dilemmas, and why?', 'What will you ask differently in your next initial assessment?', 'What is still unclear about how this approach changes your sessions?'],
+      practical:{ task:'Observe one initial assessment or review.', checklist:['Asks what matters to the client before testing', 'Explores the client’s own explanation for their pain', 'Asks about at least one social factor: work, family, sleep or stress', 'Explains findings without pinning everything on one structure', 'Agrees the plan with the client rather than for them'] },
+      mentorReflection:'When did you last let a scan report steer a session more than the person in front of you?', escalate:esc },
+    'm1-s2-pain': { schema:1, workshopId:'m1-s2-pain',
+      preCheck:[wb, 'How would you explain pain to a client today, in two sentences?', 'Is there a conversation about pain or scan results coming up that you would like to plan?'],
+      debrief:['What surprised you most in the twin peaks model?', 'Explain in 60 seconds, without the word “damage”, why pain can persist after tissue has healed.', 'Which words do you now avoid, and what do you say instead?', 'Where could the Understanding Pain app fit into your sessions?', 'What still feels hard to explain to a client who is sure something is damaged?'],
+      practical:{ task:'Listen to your mentee explain pain to a client.', checklist:['Starts from the client’s own explanation', 'Uses one metaphor and checks it landed', 'Avoids threat words such as “damage”, “wear and tear” and “bone on bone”', 'Links the explanation to what the client will do in exercise', 'Invites the client to say it back in their own words'] },
+      mentorReflection:'Which threat words still slip into your own explanations?', escalate:esc },
+    'm1-s3-symptoms': { schema:1, workshopId:'m1-s3-symptoms',
+      preCheck:[wb, 'When a movement hurts during a session, what do you usually do next?', 'Has a referral or presentation lately left you unsure whether to keep going?'],
+      debrief:['Which red flags would make you stop and refer, and who would you contact at your site?', 'Describe one SIM SIM and one DIM SIM for the same baseline movement.', 'What tells you to keep going, modify or stop when you read a response?', 'Where did expectation change the result in the lab, and what does that mean for your retests?', 'What would you still check with a senior clinician before acting?'],
+      practical:{ task:'Observe your mentee test, modify and retest one painful movement.', checklist:['Screens for red flags before modifying', 'Records a clear baseline', 'Changes one thing at a time', 'Retests and names the change with the client', 'Frames the change as the body adapting, not something being fixed'] },
+      mentorReflection:'When did you last check that your own expectations were not steering a retest?',
+      escalate:'Bring the program lead in if a red-flag presentation was not referred as it should have been, if the referral pathway at your site is unclear, or if wellbeing or workload worries persist.' },
+    'm1-s4-mi': { schema:1, workshopId:'m1-s4-mi',
+      preCheck:[wb, 'When a client is not ready to change, what do you usually find yourself doing?', 'Is there a conversation coming up where you expect pushback?'],
+      debrief:['When did you notice your righting reflex during the workshop?', 'Which of open questions, affirmations, reflections and summaries came easiest, and which needs practice?', 'How do you tell change talk from sustain talk in your own sessions?', 'Pick a misconception you hear often. Which tool fits it best?', 'What will you try in your next three conversations about change?'],
+      practical:{ task:'Observe one conversation about change, for example a review where exercise has slipped.', checklist:['Asks permission before giving information', 'Uses at least as many reflections as questions', 'Summarises the client’s own reasons for change', 'Responds to sustain talk without arguing', 'Ends with a next step the client chose'] },
+      mentorReflection:'Where does your own righting reflex show up when you are mentoring?', escalate:esc },
+    'm1-s5-exercise': { schema:1, workshopId:'m1-s5-exercise',
+      preCheck:[wb, 'How do you decide where to start a new program at the moment?', 'Is there a program you are unsure how to progress or modify?'],
+      debrief:['Pick one client’s finish line. What demands does it make on their body?', 'What signs tell you their bubble of safe movement is widening or narrowing?', 'Talk me through the job of each exercise in one program.', 'What would make you progress, modify or review it?', 'What is one change you will make to how you write programs?'],
+      practical:{ task:'Review one current program together. Use no client names.', checklist:['The program links to a goal the client named', 'Each exercise has a clear job', 'The starting dose fits the client’s current level of protection', 'Progress, modify and review rules are written down', 'A review point is set'] },
+      mentorReflection:'Could you name the job of every exercise in your own last three programs?', escalate:esc },
+    'm1-s6-together': { schema:1, workshopId:'m1-s6-together',
+      preCheck:[wb, 'Which of the five earlier sessions do you use most in clinic?', 'Is there a client situation you would like to think through together, without names?'],
+      debrief:['In the consultation, what did you decide mattered most, and why?', 'When the client came back, what told you whether the plan had helped?', 'Which skill area is your strongest right now?', 'Which area do you want to develop next, and how can I help?', 'What will you bring to our next catch-up?'],
+      practical:{ task:'Observe one full session from start to finish.', checklist:['Sets an agenda with the client', 'Chooses one or two priorities rather than everything', 'Explains the plan in plain words', 'Agrees how both of you will know it is helping', 'Plans the next review'] },
+      mentorReflection:'What have you learned from watching your mentee that you will take into your own sessions?', escalate:esc }
+  };
+})();
+
+/* ================= hub/hub.js =================
+   Reads everything through PACE.*; never touches the sample data directly
+   (the sample banner is the one exception, and only when PACE.isSample). */
+(() => {
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+  const C = PACE.catalogue;
+  const TRIAL = !!window.PACE_TRIAL;
+  const tgt = TRIAL ? '' : ' target="_blank" rel="noopener"';
+  const goIcon = () => TRIAL ? I.arrow : I.ext;
+  const youMode = () => TRIAL || (PACE.isSample && SAMPLE.current() === 'you');
+  const DAY = 864e5;
+
+  /* ---------- formatting ---------- */
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const time = d => { let h = d.getHours(), m = d.getMinutes(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (m ? ':' + String(m).padStart(2,'0') : '') + ap; };
+  const day = (s, yr) => { const d = new Date(s); return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}${yr || d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}`; };
+  const when = s => `${day(s)}, ${time(new Date(s))}`;
+  const inDays = s => { const a = new Date(); a.setHours(0,0,0,0); const b = new Date(s); b.setHours(0,0,0,0); const n = Math.round((b - a) / DAY); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n > 0 ? `in ${n} days` : n === -1 ? 'yesterday' : `${-n} days ago`; };
+  const ago = s => { if (!s) return 'Not yet'; const n = Math.floor((Date.now() - Date.parse(s)) / DAY); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : `${n} days ago`; };
+  const wname = (w, long) => { w = typeof w === 'string' ? C.get(w) : w; return w.module === 'm1' ? (long ? `Session ${w.order} — ${w.title}` : `Session ${w.order}: ${w.title}`) : w.title; };
+  const initials = n => n.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+  const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+
+  /* ---------- icons ---------- */
+  const I = {
+    'not-started':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    'in-progress':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5a7.5 7.5 0 0 0 0 15z" fill="currentColor"/></svg>',
+    'app-complete':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.4 10.2l2.4 2.4 4.8-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'attended':'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 8h14M7 2.5v3M13 2.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.2 12.3l1.9 1.9 3.8-3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'complete':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="currentColor"/><path d="M6.4 10.2l2.4 2.4 4.8-5" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'planned':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.6 2.6"/></svg>',
+    cal:'<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 8h14M7 2.5v3M13 2.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    lock:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="21" width="28" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 21v-6a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="31" r="2.6" fill="currentColor"/></svg>',
+    ext:'<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    arrow:'<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    left:'<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    moon:'<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    seal:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M22 33l7 7 13-15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  const MARK = '<svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#1A9C86" stroke-width="3"/><path d="M16 2a14 14 0 0 1 14 14" fill="none" stroke="#F0A84A" stroke-width="3" stroke-linecap="round"/><path d="M10 17l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ---------- status chips: always icon + word ---------- */
+  const ST = { 'not-started':['Not started',''], 'in-progress':['In progress',''], 'app-complete':['App complete','attend live session'], 'attended':['Attended','finish the app'], 'complete':['Complete',''], 'planned':['Coming soon',''] };
+  const chip = (s, o) => { o = o || {}; const [w, sub] = ST[s]; const showSub = sub && !o.mini && o.sub !== false;
+    return `<span class="chip st-${s}${o.mini ? ' mini' : ''}"${o.title ? ` title="${esc(o.title)}"` : ''}>${I[s]}<span class="cw">${esc(o.word || w)}${showSub ? `<small>${sub}</small>` : ''}</span></span>`; };
+  const legend = () => `<div class="legend tiny" aria-label="What the states mean">${['not-started','in-progress','app-complete','attended','complete'].map(s => chip(s, { mini:true })).join('')}</div>`;
+  const ring = (n, t) => { const r = 30, c = 2 * Math.PI * r, off = c * (1 - (t ? n / t : 0));
+    return `<svg class="ring" viewBox="0 0 72 72" role="img" aria-label="${n} of ${t} workshops complete"><circle class="bg" cx="36" cy="36" r="${r}" fill="none" stroke-width="7"/><circle class="fg" cx="36" cy="36" r="${r}" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle">${n}/${t}</text></svg>`; };
+  const effStatus = (w, cat) => cat.status !== 'live' && w.status === 'not-started' ? 'planned' : w.status;
+
+  /* ---------- toast ---------- */
+  let tt;
+  const toast = m => { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status'); document.body.appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200); };
+
+  /* ---------- theme ---------- */
+  const TKEY = 'pace-learning-theme';
+  try { const t = localStorage.getItem(TKEY); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  const toggleTheme = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); const n = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem(TKEY, n); } catch (e) {} };
+
+  /* ---------- next step (BLUEPRINT 3.3.1) ---------- */
+  function nextStep(j, s){
+    const live = w => C.get(w.id).status === 'live';
+    for (const m of j.modules) {
+      const a = m.workshops.find(w => live(w) && (w.status === 'in-progress' || w.status === 'attended'));
+      if (a) return { kind:'continue', w:a, m };
+      const b = m.workshops.find(w => live(w) && w.status === 'not-started');
+      if (b) return { kind:'start', w:b, m };
+    }
+    for (const m of j.modules) { const a = m.workshops.find(w => w.status === 'app-complete'); if (a) return { kind:'attend', w:a, m, ses:m.cohort && m.cohort.sessions.find(x => x.workshopId === a.id) }; }
+    for (const m of j.modules) { const a = m.workshops.find(w => w.status !== 'complete'); if (a) return { kind:'wait', w:a, m }; }
+    if (s.entitlements.includes('m3')) return { kind:'mentor' };
+    if (s.entitlements.includes('admin')) return { kind:'admin' };
+    return j.modules.length ? { kind:'cert', m:j.modules[j.modules.length - 1] } : { kind:'none' };
+  }
+  function liveSoon(j){
+    const t0 = Date.now() - 2 * 36e5, t1 = Date.now() + 14 * DAY; let best = null;
+    j.modules.forEach(m => m.cohort && m.cohort.sessions.forEach(x => { const t = Date.parse(x.at); if (t >= t0 && t <= t1 && (!best || t < Date.parse(best.at))) best = x; }));
+    return best;
+  }
+  const liveLine = x => `<div class="live"><span class="ic">${I.cal}</span><span><b>Live session ${inDays(x.at)}</b> · ${esc(when(x.at))} · ${esc(wname(x.workshopId, true))}</span>${x.joinUrl ? `<a class="btn ghost small" href="${esc(x.joinUrl)}" target="_blank" rel="noopener">Join ${I.ext}</a>` : '<span class="tiny">The join link appears here before the session.</span>'}</div>`;
+
+  /* ---------- shared bits ---------- */
+  const openBtn = (cat, cls) => cat.status === 'live'
+    ? `<a class="btn ${cls || 'primary'}" href="${esc(cat.url)}"${tgt} data-open="${cat.id}">Open workshop ${goIcon()}</a>`
+    : `<span class="btn ghost" aria-disabled="true">Opens ${esc(cat.month || 'soon')} 2027</span>`;
+  const back = (href, label) => `<a class="back" href="${href}">${I.left} ${esc(label)}</a>`;
+  const linkTo = l => { if (/^https?:/.test(l.to)) return `<li><a href="${esc(l.to)}" target="_blank" rel="noopener">${esc(l.label || l.to)} ${I.ext}</a>${l.why ? ` <span class="tiny">— ${esc(l.why)}</span>` : ''}</li>`;
+    const c = C.get(l.to); return `<li><a href="#${c.id}">${esc(wname(c, true))}</a>${l.why ? ` <span class="tiny">— ${esc(l.why)}</span>` : ''}${c.module !== 'm1' && c.module !== 'm2' ? '' : ''}</li>`; };
+
+  function lockView(reason, what){
+    const t = {
+      'not-signed-in':['Sign in to see this', 'Your journey, workshops and progress are behind PACE sign-in.', `<a class="btn primary" href="${esc(PACE.urls.signIn)}">Sign in</a><a class="btn ghost" href="#home">About PACE Learning</a>`],
+      'not-eligible':['Module 2 is for exercise physiologists', 'Module 2 builds on EP scope of practice, so it opens once you are working as an EP. Module 1 is yours to work through now.', `<a class="btn primary" href="#journey">Back to my journey</a>`],
+      'not-entitled':[`${what || 'This'} isn’t part of your access yet`, 'Nothing is wrong with your account. If you would like it, PACE can add it for you.', `<a class="btn primary" href="#journey">Back to my journey</a><a class="btn ghost" href="${esc(PACE.urls.getAccess)}" data-sample-msg="In the live platform this opens PACE’s access page.">Get access</a>`],
+      'm3':['The mentor hub is for site mentors', 'Mentors are staff EPs who have completed Modules 1 and 2. Your own mentor uses this page to plan your catch-ups.', `<a class="btn primary" href="#journey">Back to my journey</a>`],
+      'admin':['The progress view is for program admins', 'Your own progress is on My journey.', `<a class="btn primary" href="#journey">Back to my journey</a>`]
+    }[reason];
+    return `<section class="panel lock" aria-labelledby="lk"><span class="ic">${I.lock}</span><h1 id="lk" style="font-size:clamp(24px,3vw,32px)">${t[0]}</h1><p>${t[1]}</p><div class="row">${t[2]}</div></section>`;
+  }
+
+  /* ================= views ================= */
+
+  async function vHome(s){
+    const mods = C.modules.map(m => {
+      const ws = m.id === 'm3' ? [] : C.of(m.id);
+      return `<article class="panel mod" aria-labelledby="mh-${m.id}">
+        <span class="num">${m.n}</span><span class="eyebrow">Module ${m.n}</span><h3 id="mh-${m.id}">${esc(m.title)}</h3>
+        <p>${esc(m.blurb)}</p>
+        <div class="facts"><span class="pill">${esc(m.who)}</span><span class="pill">${esc(m.rhythm)}</span>${m.hours ? `<span class="pill">${m.hours} hours</span>` : ''}</div>
+        ${ws.length ? `<ul class="tiny" style="list-style:none;padding:0;display:grid;gap:4px">${ws.map(w => `<li style="margin:0;display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px"><span style="color:var(--fg)">${esc(m.id === 'm1' ? `${w.order}. ${w.title}` : w.title)}</span><span class="mono" style="font-size:11.5px">${w.status === 'live' ? 'READY' : esc(w.month.toUpperCase()) + ' 2027'}</span></li>`).join('')}</ul>` : ''}
+      </article>`; }).join('');
+    return `<div class="view">
+      <section class="hero" aria-labelledby="h1">
+        <svg class="arc" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="none" stroke="#1A9C86" stroke-width="16"/><path d="M100 16a84 84 0 0 1 84 84" fill="none" stroke="#F0A84A" stroke-width="16" stroke-linecap="round"/></svg>
+        <span class="eyebrow">PACE Health · Training and development</span>
+        <h1 id="h1">Practise the decisions you make every day.</h1>
+        <p>PACE Learning is where PACE clinicians and partners build their practice: interactive workshops you can change and watch respond, a fictional client in every session, and a mentor at your site to take it into clinic.</p>
+        <div class="row">${s ? `<a class="btn onnavy" href="#journey">Go to my journey ${I.arrow}</a>` : youMode() ? `<a class="btn onnavy" href="#welcome">Get started ${I.arrow}</a>` : `<a class="btn onnavy" href="${esc(PACE.urls.signIn)}">Sign in</a><a class="btn lineonnavy" href="${esc(PACE.urls.getAccess)}" data-sample-msg="In the live platform this opens PACE’s access page.">Get access</a>`}</div>
+      </section>
+      <section class="stack" aria-labelledby="mods"><h2 id="mods">Three modules</h2><div class="grid3">${mods}</div></section>
+      <section class="panel soft stack" aria-labelledby="how"><h2 id="how">How the workshops work</h2>
+        <div class="principles">
+          <div class="stack" style="gap:6px"><span class="n">01</span><h4>Play before reading</h4><p class="tiny">Each workshop starts with something you can change and watch respond. The text explains what you just saw.</p></div>
+          <div class="stack" style="gap:6px"><span class="n">02</span><h4>One client, start to finish</h4><p class="tiny">A fictional client’s case unfolds as you reason. No real client details, anywhere.</p></div>
+          <div class="stack" style="gap:6px"><span class="n">03</span><h4>Live or on your own</h4><p class="tiny">Join a fortnightly or monthly live session, or work through at your own pace. Every workshop teaches without a facilitator.</p></div>
+          <div class="stack" style="gap:6px"><span class="n">04</span><h4>Scores stay yours</h4><p class="tiny">Mentors and admins see where you are up to, never your check scores.</p></div>
+        </div></section>
+    </div>`;
+  }
+
+  async function vSignin(){
+    if (!PACE.isSample) { location.href = PACE.urls.signIn; return ''; }
+    const ps = SAMPLE.personas.filter(p => p[0] !== 'signed-out');
+    const names = { 'staff-es':'Tess Nguyen','staff-ep':'Leo Martin','mentor':'Dana Okafor','admin':'Jordan Hale','ext-m1':'Ruby Chen','ext-m2':'Omar Haddad','ext-bundle':'Grace Kim' };
+    return `<div class="view" style="max-width:860px;margin:0 auto">
+      <div class="stack"><span class="eyebrow">Sample sign-in</span><h1>Who are you today?</h1>
+      <p class="muted">In the live platform PACE’s own sign-in decides this. Here you can step into any of the seven roles to see what they see.</p></div>
+      <div class="people"><a class="person" href="#welcome" style="text-decoration:none"><span class="avatar">${initials(SAMPLE.getMe().name || 'You')}</span><b>${esc(SAMPLE.getMe().name || 'You')}</b><span>Use your own name</span></a>${ps.filter(p => p[0] !== 'you').map(p => `<button class="person" data-as="${p[0]}"><span class="avatar">${initials(names[p[0]])}</span><b>${names[p[0]]}</b><span>${esc(p[1])}</span></button>`).join('')}</div></div>`;
+  }
+
+  async function vWelcome(s){
+    const me = SAMPLE.getMe(), edit = !!me.name;
+    const disc = [['ES','Exercise scientist (ES)'],['EP','Exercise physiologist (EP)'],['','Other, or a student']];
+    return `<div class="view" style="max-width:640px;margin:0 auto">
+      <div class="stack" style="gap:8px"><span class="eyebrow">${edit ? 'Your details' : 'Welcome to PACE Learning'}</span><h1>${edit ? 'Update your details' : 'What should we call you?'}</h1>
+      <p class="muted">Your name appears on your journey and on your Module 1 certificate. It stays on this device: nothing is sent anywhere.</p></div>
+      <form class="panel stack" id="me-form" novalidate>
+        <label class="stack" style="gap:6px" for="me-name"><b style="color:var(--head)">Your name</b><input id="me-name" name="name" autocomplete="name" maxlength="60" required value="${esc(me.name || '')}" placeholder="First and last name" class="field"></label>
+        <p class="tiny" id="me-err" role="alert" hidden style="color:var(--rose)">Please type your name.</p>
+        <fieldset class="stack" style="gap:6px;border:0;padding:0;margin:0"><legend style="padding:0;margin-bottom:6px"><b style="color:var(--head)">Your role</b></legend>
+          ${disc.map(d => `<label class="opt"><input type="radio" name="disc" value="${d[0]}" ${(me.disc || '') === d[0] && (edit || d[0] === 'ES') ? 'checked' : ''}> ${d[1]}</label>`).join('')}</fieldset>
+        <div class="row"><button class="btn primary" type="submit">${edit ? 'Save' : 'Start my journey'} ${I.arrow}</button>${edit ? '<a class="btn ghost" href="#journey">Cancel</a>' : ''}</div>
+      </form>
+      ${edit ? `<section class="panel quiet stack" style="gap:8px" aria-labelledby="fresh"><h2 id="fresh" style="font-size:18px">Sharing this device?</h2><p class="tiny">Starting fresh clears your name and all Module 1 progress saved in this browser, including what you wrote in the workshops.</p>
+        <div class="row" id="fresh-row"><button class="btn ghost small" type="button" data-fresh>Start fresh on this device</button></div></section>` : ''}
+    </div>`;
+  }
+
+  async function vJourney(s){
+    if (!s) return lockView('not-signed-in');
+    const j = await PACE.getJourney();
+    const ns = nextStep(j, s), soon = liveSoon(j), first = s.user.displayName.split(' ')[0];
+    let nh = '', nb = '', np = '';
+    if (ns.kind === 'continue' || ns.kind === 'start') {
+      const cat = C.get(ns.w.id);
+      nh = `Next: ${esc(wname(cat, true))}`;
+      np = ns.w.status === 'attended' ? 'You were at the live session. Finish the app to complete it.' : ns.kind === 'continue' ? 'Pick up where you left off.' : esc(cat.question || '');
+      nb = `<a class="btn primary" href="${esc(cat.url)}"${tgt} data-open="${cat.id}">${ns.kind === 'continue' ? 'Continue' : 'Start'} ${goIcon()}</a>`;
+    } else if (ns.kind === 'attend') {
+      nh = `Next: the live session for ${esc(wname(ns.w.id, true))}`;
+      np = ns.ses && Date.parse(ns.ses.at) > Date.now() ? `Your app is done. Attending on ${esc(when(ns.ses.at))} completes it.` : 'Your app is done. Attend the session or a make-up to complete it; your facilitator records it.';
+      nb = `<a class="btn primary" href="#${ns.w.id}">See session details</a>`;
+    } else if (ns.kind === 'wait') {
+      const cat = C.get(ns.w.id);
+      nh = `Next: ${esc(wname(cat, true))}`; np = `This workshop opens in ${esc(cat.month)} 2027. Everything available to you is done.`;
+      nb = `<a class="btn primary" href="#${ns.m.id}">See Module ${ns.m.id.slice(1)}</a>`;
+    } else if (ns.kind === 'mentor') {
+      nh = 'Your modules are complete. Next: this fortnight’s mentor catch-ups'; np = 'Open the meeting pack that matches your mentee’s next session.';
+      nb = `<a class="btn primary" href="#mentor">Open this fortnight’s pack</a>`;
+    } else if (ns.kind === 'admin') {
+      nh = 'Next: check who needs attendance marked'; np = 'Your modules are complete.'; nb = `<a class="btn primary" href="#admin">Open the progress view</a>`;
+    } else if (ns.kind === 'cert') {
+      nh = `You’ve completed Module ${ns.m.id.slice(1)}`; np = 'Your certificate is ready.'; nb = `<a class="btn primary" href="#${ns.m.id}-complete">View certificate</a>`;
+    } else { nh = 'Nothing to do yet'; np = 'Your access has not been set up. PACE will be in touch.'; }
+
+    const cards = j.modules.map(m => {
+      const mm = C.module(m.id), done = m.workshops.filter(w => w.status === 'complete').length;
+      return `<article class="panel mcard" aria-labelledby="mc-${m.id}">
+        <div class="mcard-h">${ring(done, m.workshops.length)}<div class="stack" style="gap:4px"><span class="eyebrow">Module ${mm.n}</span><h3 id="mc-${m.id}"><a href="#${m.id}" style="color:inherit;text-decoration:none">${esc(mm.title)}</a></h3>
+        <p class="tiny">${m.cohort ? `Live cohort · ${esc(m.cohort.label)} · Facilitator ${esc(m.cohort.facilitator)}` : 'Self-paced'}</p></div></div>
+        <ul class="wlist">${m.workshops.map(w => { const cat = C.get(w.id); return `<li><a href="#${w.id}"><span class="k">${esc(cat.short)}</span><span class="t">${esc(cat.title)}</span>${chip(effStatus(w, cat), { sub:true })}</a></li>`; }).join('')}</ul>
+        <div class="row"><a class="btn ghost small" href="#${m.id}">Module ${mm.n} page</a>${m.complete ? `<a class="btn ghost small" href="#${m.id}-complete">Certificate</a>` : ''}${m.delivery === 'self-paced' && s.user.kind === 'external' ? `<a class="small" href="${esc(PACE.urls.getAccess)}" data-sample-msg="In the live platform this shows PACE’s upcoming live cohorts.">Join a live cohort</a>` : ''}</div>
+      </article>`; }).join('');
+
+    const has = id => s.entitlements.includes(id);
+    const quiet = [];
+    if (!has('m1')) quiet.push(['Module 1 · Client-Centred Care', 'Six fortnightly sessions on seeing the person behind the problem.']);
+    if (!has('m2')) quiet.push(s.user.kind === 'staff' && s.user.discipline !== 'EP' ? ['Module 2 · For exercise physiologists', 'Condition-specific case learning, one topic a month, once you are working as an EP.'] : ['Module 2 · Condition-Specific Case Learning', 'Eight conditions, each with an interactive body model and an unfolding case.']);
+    if (!has('m3') && s.user.kind === 'staff') quiet.push(['Module 3 · Site Mentors', 'Once you have completed Modules 1 and 2 you can mentor new staff at your site.']);
+
+    let mentees = '';
+    if (has('m3')) {
+      const ms = (await PACE.getMentees()).filter(m => !has('admin') || true).slice(0, 6);
+      mentees = `<section class="stack" aria-labelledby="ym"><div class="sec-h"><h2 id="ym">Your mentees</h2><a href="#mentor">Open the mentor hub ${I.arrow}</a></div>
+        ${ms.length ? `<div class="strip">${ms.map(m => { const all = m.modules.flatMap(x => x.workshops), d = all.filter(w => w.status === 'complete').length;
+          return `<a class="panel" href="#mentor" style="text-decoration:none;color:inherit;display:grid;gap:6px"><b style="color:var(--head)">${esc(m.displayName)}</b><span class="tiny">${d} of ${all.length} workshops complete</span><span class="tiny">${m.nextSession ? `Next: ${esc(wname(m.nextSession.workshopId))}, ${esc(day(m.nextSession.at))}` : 'No session booked'}</span></a>`; }).join('')}</div>` : '<p class="muted">No mentees paired with you yet.</p>'}</section>`;
+    }
+    let admin = '';
+    if (has('admin')) {
+      const ls = await PACE.getLearners({}), need = ls.reduce((n, l) => n + l.workshops.filter(w => w.status === 'app-complete').length, 0);
+      admin = `<section class="panel soft row" style="justify-content:space-between" aria-label="Admin"><div class="stack" style="gap:4px"><span class="eyebrow">Admin</span><b style="color:var(--head)">${ls.length} learners · ${need} session${need === 1 ? '' : 's'} waiting on attendance</b></div><a class="btn ghost" href="#admin">Open the progress view ${I.arrow}</a></section>`;
+    }
+    const mentor = j.mentor ? `<section class="panel mentor" aria-labelledby="ymn"><span class="avatar">${initials(j.mentor.displayName)}</span><div class="stack" style="gap:2px"><span class="eyebrow" id="ymn">Your mentor</span><b style="color:var(--head);font-size:18px">${esc(j.mentor.displayName)}</b><span class="tiny">${esc(j.mentor.site)}${j.mentor.nextCatchUp ? ` · Next catch-up ${esc(day(j.mentor.nextCatchUp))}` : ''}</span></div></section>` : '';
+
+    return `<div class="view">
+      <div class="stack" style="gap:6px"><span class="eyebrow">${esc(day(new Date().toISOString(), false))}</span><h1>${greet()}, ${esc(first)}</h1></div>
+      <section class="next" aria-labelledby="nx"><div class="stack" style="gap:6px"><h2 id="nx">${nh}</h2>${np ? `<p class="muted">${np}</p>` : ''}</div>${nb}${soon ? liveLine(soon) : ''}</section>
+      ${admin}
+      ${mentees}
+      <section class="stack" aria-labelledby="ymods"><h2 id="ymods" class="sr">Your modules</h2><div class="grid2">${cards}</div>${legend()}</section>
+      ${mentor}
+      ${quiet.length ? `<section class="grid3" aria-label="Other modules">${quiet.map(q => `<div class="qcard"><h3>${esc(q[0])}</h3><p class="tiny">${esc(q[1])}</p><a href="#home" class="tiny">Find out more</a></div>`).join('')}</section>` : ''}
+    </div>`;
+  }
+
+  async function vModule(s, mid){
+    if (!s) return lockView('not-signed-in');
+    const acc = await PACE.getAccess(mid);
+    if (!acc.allowed) return lockView(acc.reason, `Module ${mid.slice(1)}`);
+    const j = await PACE.getJourney(), m = j.modules.find(x => x.id === mid), mm = C.module(mid);
+    const done = m.workshops.filter(w => w.status === 'complete').length;
+    const ses = id => m.cohort && m.cohort.sessions.find(x => x.workshopId === id);
+    const nx = m.workshops.find(w => C.get(w.id).status === 'live' && /in-progress|attended/.test(w.status)) || m.workshops.find(w => C.get(w.id).status === 'live' && w.status === 'not-started');
+    return `<div class="view">
+      ${back('#journey', 'My journey')}
+      <section class="mcard-h" style="align-items:flex-start;gap:20px;flex-wrap:wrap">${ring(done, m.workshops.length)}<div class="stack" style="gap:8px;flex:1 1 300px"><span class="eyebrow">Module ${mm.n} · ${esc(mm.rhythm)}</span><h1>${esc(mm.title)}</h1><p style="max-width:65ch">${esc(mm.blurb)}</p>
+        <p class="tiny">${m.cohort ? `Live cohort · ${esc(m.cohort.label)} · Facilitator ${esc(m.cohort.facilitator)}` : 'Self-paced: work through in any order, at your own pace.'}${mid === 'm2' ? ' Complete when all eight are done, in any order.' : ''}</p>
+        <div class="row">${nx ? `<a class="btn primary" href="${esc(C.get(nx.id).url)}"${tgt} data-open="${nx.id}">${nx.status === 'not-started' ? 'Start' : 'Continue'}: ${esc(C.get(nx.id).title)} ${goIcon()}</a>` : ''}${m.complete ? `<a class="btn ${nx ? 'ghost' : 'primary'}" href="#${mid}-complete">View certificate</a>` : ''}</div></div></section>
+      <section class="panel" aria-label="Workshops"><ul class="wlist" style="border-top:0">${m.workshops.map(w => { const cat = C.get(w.id), x = ses(w.id);
+        return `<li><a href="#${w.id}"><span class="k">${esc(cat.short)}</span><span class="t">${esc(mid === 'm1' ? wname(cat, true) : cat.title)}</span>${chip(effStatus(w, cat))}<span class="d">${cat.status === 'live' ? esc(cat.question || '') : `Coming ${esc(cat.month)} 2027 · ${esc(cat.model)}`}${x ? ` · <b>Live: ${esc(when(x.at))}</b>` : ''}</span></a></li>`; }).join('')}</ul></section>
+      ${legend()}
+      ${mid === 'm1' ? `<p class="tiny">Deep dive for clients: <a href="${esc(C.painApp)}" target="_blank" rel="noopener">Understanding Pain ${I.ext}</a></p>` : ''}
+    </div>`;
+  }
+
+  async function vWorkshop(s, wid){
+    if (!s) return lockView('not-signed-in');
+    const cat = C.get(wid), acc = await PACE.getAccess(wid);
+    if (!acc.allowed) return lockView(acc.reason, `Module ${cat.module.slice(1)}`);
+    const j = await PACE.getJourney(), m = j.modules.find(x => x.id === cat.module), w = m.workshops.find(x => x.id === wid);
+    const x = m.cohort && m.cohort.sessions.find(y => y.workshopId === wid), st = effStatus(w, cat);
+    const future = x && Date.parse(x.at) > Date.now() - 2 * 36e5;
+    const say = {
+      'not-started':'Not opened yet. It takes about an hour, and you can stop and come back.',
+      'in-progress':'You have started. The workshop picks up where you left off.',
+      'app-complete':x && future ? `App done. Attend the live session on ${when(x.at)} to complete it.` : 'App done. Attend the live session or a make-up to complete it. Your facilitator records attendance.',
+      'attended':'You were at the live session. Finish the app to complete it.',
+      'complete':`Complete${w.completedAt ? ' · ' + day(w.completedAt) : ''}.`,
+      'planned':`This workshop is being built and opens in ${cat.month} 2027.`
+    }[st];
+    const idx = C.of(cat.module).findIndex(y => y.id === wid), list = C.of(cat.module), nxt = list[idx + 1], prv = list[idx - 1];
+    const sample = PACE.isSample && cat.status === 'live' ? `<div class="samplebox" role="group" aria-label="Sample controls"><span class="eyebrow">Sample controls</span><p class="tiny" style="color:var(--fg)">In the live platform the workshop reports these and the facilitator marks attendance. Here you can try them to see the chips change.</p>
+      <div class="row"><button class="btn ghost small" data-s="app">Mark app complete</button>${m.delivery === 'cohort' ? '<button class="btn ghost small" data-s="att">Mark attended</button>' : ''}<button class="btn ghost small" data-s="clear">Reset this workshop</button></div></div>` : '';
+    return `<div class="view">
+      ${back('#' + cat.module, `Module ${cat.module.slice(1)}`)}
+      <div class="wsh">
+        <div class="stack" style="gap:20px">
+          <div class="stack" style="gap:8px"><span class="eyebrow">Module ${cat.module.slice(1)} · ${cat.module === 'm1' ? 'Session ' + cat.order : 'Topic ' + cat.order + ' of 8'}</span><h1>${esc(cat.title)}</h1></div>
+          ${cat.question ? `<p class="qtoday">${esc(cat.question)}</p>` : ''}
+          <div class="panel stack" style="gap:12px">${chip(st)}<p>${esc(say)}</p><div class="row">${openBtn(cat)}</div>${x ? `<p class="tiny">${I.cal} Live session: <b>${esc(when(x.at))}</b> ${future ? `· ${inDays(x.at)}` : ''}</p>` : ''}</div>
+          ${cat.sections ? `<section class="stack" aria-labelledby="inw"><h2 id="inw" style="font-size:20px">In this workshop</h2><ol class="sections">${cat.sections.map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>` : ''}
+          ${cat.model ? `<section class="stack" aria-labelledby="mdl"><h2 id="mdl" style="font-size:20px">The model</h2><p>${esc(cat.model)}</p>${cat.clientMode ? '<p class="tiny">Includes a Client mode to show clients on your screen. Client mode never records progress.</p>' : ''}</section>` : ''}
+          ${sample}
+        </div>
+        <aside class="stack">
+          <div class="panel"><dl class="kv"><dt>Time</dt><dd>About 60 minutes</dd><dt>Case</dt><dd>${esc(cat.cases || '—')}</dd><dt>Delivery</dt><dd>${m.cohort ? esc(m.cohort.label) : 'Self-paced'}</dd>${m.cohort ? `<dt>Facilitator</dt><dd>${esc(m.cohort.facilitator)}</dd>` : ''}</dl></div>
+          ${(() => { const ls = (cat.links || []).filter(l => /^https?:/.test(l.to) || s.entitlements.includes(C.get(l.to).module)); return ls.length ? `<div class="panel stack" style="gap:8px"><h3 style="font-size:16px">Connects to</h3><ul style="padding-left:1.1em">${ls.map(linkTo).join('')}</ul></div>` : ''; })()}
+          ${s.entitlements.includes('m3') && PACKS[wid] ? `<a class="panel" href="#pack-${wid}" style="text-decoration:none;display:grid;gap:4px"><span class="eyebrow">For mentors</span><b style="color:var(--head)">Meeting pack ${I.arrow}</b></a>` : ''}
+          <div class="row">${prv ? `<a class="btn ghost small" href="#${prv.id}">${I.left} ${esc(prv.short)}</a>` : ''}${nxt ? `<a class="btn ghost small" href="#${nxt.id}">${esc(nxt.short)} ${I.arrow}</a>` : ''}</div>
+        </aside>
+      </div></div>`;
+  }
+
+  async function vComplete(s, mid){
+    if (!s) return lockView('not-signed-in');
+    const acc = await PACE.getAccess(mid);
+    if (!acc.allowed) return lockView(acc.reason, `Module ${mid.slice(1)}`);
+    const j = await PACE.getJourney(), m = j.modules.find(x => x.id === mid), mm = C.module(mid);
+    const done = m.workshops.filter(w => w.status === 'complete');
+    if (!m.complete) {
+      const left = m.workshops.filter(w => w.status !== 'complete');
+      return `<div class="view" style="max-width:820px">${back('#' + mid, `Module ${mm.n}`)}
+        <div class="mcard-h">${ring(done.length, m.workshops.length)}<div class="stack" style="gap:6px"><span class="eyebrow">Module ${mm.n} certificate</span><h1>Not quite there yet</h1></div></div>
+        <p>Your certificate unlocks when all ${m.workshops.length} workshops are complete${m.delivery === 'cohort' ? ': the app done and the live session attended' : ''}. Here is what is left.</p>
+        <ul class="wlist panel" style="padding:0 16px">${left.map(w => { const c = C.get(w.id); return `<li><a href="#${w.id}"><span class="k">${esc(c.short)}</span><span class="t">${esc(c.title)}</span>${chip(effStatus(w, c))}</a></li>`; }).join('')}</ul></div>`;
+    }
+    const last = done.map(w => w.completedAt).filter(Boolean).sort().pop();
+    return `<div class="view" style="max-width:860px">${back('#journey', 'My journey')}
+      <div class="stack" style="gap:6px"><span class="eyebrow">Module ${mm.n} complete</span><h1>Well done, ${esc(s.user.displayName.split(' ')[0])}.</h1><p class="muted">You have completed all ${m.workshops.length} workshops of ${esc(mm.title)}.</p></div>
+      <section class="cert" aria-label="Certificate preview"><span class="seal">${I.seal}</span><span class="eyebrow">PACE Health · PACE Learning</span><p>This certifies that</p><b class="who">${esc(s.user.displayName)}</b><p>has completed <b>Module ${mm.n}: ${esc(mm.title)}</b></p>
+        <div class="meta"><span>${mm.hours} hours</span><span>Completed ${esc(last ? day(last, true) : day(new Date().toISOString(), true))}</span></div></section>
+      <div class="row">${m.certificateUrl ? `<a class="btn primary" href="${esc(m.certificateUrl)}" target="_blank" rel="noopener">Download certificate ${I.ext}</a>` : `<span class="btn primary" aria-disabled="true">Download certificate</span><span class="tiny">PACE generates the PDF. ${PACE.isSample ? 'This sample shows the preview only.' : 'It will appear here shortly.'}</span>`}</div>
+      <section class="stack" aria-labelledby="cov"><h2 id="cov">What you covered</h2><ul class="covered">${m.workshops.map(w => { const c = C.get(w.id); return `<li><span class="chip st-complete">${I.complete}<span class="sr">Complete</span></span><span><b style="color:var(--head)">${esc(wname(c, true))}</b>${c.question ? `<br><span class="tiny">${esc(c.question)}</span>` : ''}</span></li>`; }).join('')}</ul></section>
+      ${mid === 'm1' && s.entitlements.includes('m2') ? `<a class="btn ghost" href="#m2">Go to Module 2 ${I.arrow}</a>` : ''}
+    </div>`;
+  }
+
+  /* ---------- mentor hub (BLUEPRINT 7.2) ---------- */
+  async function vMentor(s){
+    if (!s) return lockView('not-signed-in');
+    if (!s.entitlements.includes('m3')) return lockView('m3');
+    const ms = await PACE.getMentees(), admin = s.entitlements.includes('admin');
+    const soon = ms.filter(m => m.nextSession && Date.parse(m.nextSession.at) - Date.now() < 21 * DAY).sort((a, b) => Date.parse(a.nextSession.at) - Date.parse(b.nextSession.at));
+    const fortnight = soon.length ? soon.map((m, i) => { const ses = m.nextSession, d = Date.parse(ses.at) - Date.now(), pre = d > 0;
+      return `<article class="panel stack" style="gap:10px"><div class="mentee-h"><span class="avatar">${initials(m.displayName)}</span><div><b style="color:var(--head)">${esc(m.displayName)}</b><br><span class="tiny">${esc(wname(ses.workshopId, true))} · ${esc(when(ses.at))}</span></div></div>
+        <p class="tiny">${pre ? `Pre-session check-in (10 min) in the week before. Session ${inDays(ses.at)}.` : `Session ${inDays(ses.at)}. Next: the 20-minute debrief within a week after.`}</p>
+        ${PACKS[ses.workshopId] ? `<a class="btn ${i === 0 ? 'primary' : 'ghost'} small" href="#pack-${ses.workshopId}">Open the pack</a>` : '<span class="tiny">The pack for this topic is written with its workshop.</span>'}</article>`; }).join('') : '<p class="muted">No mentee sessions in the next three weeks.</p>';
+    const all = [...C.of('m1'), ...C.of('m2')];
+    const mentees = ms.length ? ms.map(m => `<article class="panel mentee"><div class="mentee-h"><span class="avatar">${initials(m.displayName)}</span><div><b style="color:var(--head);font-size:18px">${esc(m.displayName)}</b><br><span class="tiny">${esc(m.site)}${admin ? ` · Mentor ${esc(m.mentorName)}` : ''}</span></div></div>
+      ${m.modules.map(mod => `<div class="stack" style="gap:6px"><span class="eyebrow">Module ${mod.id.slice(1)} · ${mod.workshops.filter(w => w.status === 'complete').length} of ${mod.workshops.length} complete</span>
+        <div class="so-grid">${mod.workshops.map(w => { const c = C.get(w.id), on = m.signoffs.includes(w.id);
+          return `<div class="row" style="gap:6px;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:2px">${chip(effStatus(w, c), { mini:true, word:`${c.short} · ${ST[effStatus(w, c)][0]}`, title:c.title })}${c.status === 'live' ? `<label class="signoff"><input type="checkbox" data-so="${m.userId}|${w.id}" ${on ? 'checked' : ''} ${m.canSign ? '' : 'disabled'} aria-label="Signed off: ${esc(c.title)}"><span class="tiny">Signed off</span></label>` : ''}</div>`; }).join('')}</div></div>`).join('')}
+      </article>`).join('') : '<p class="muted">No mentees paired with you yet. Admin pairs new staff with the mentor at their site.</p>';
+    return `<div class="view">
+      <div class="stack" style="gap:6px"><span class="eyebrow">Module 3 · Site mentors</span><h1>Mentor hub</h1><p class="muted" style="max-width:65ch">Plan each catch-up around your mentee’s next session. You see where they are up to, never their scores. Sign-off is a tick: no notes are stored.</p></div>
+      <nav class="tabs" aria-label="On this page">${[['mh-f','This fortnight'],['mh-m','Mentees'],['mh-p','Packs'],['mh-g','Being a mentor']].map(t => `<button data-jump="${t[0]}">${t[1]}</button>`).join('')}</nav>
+      <section class="stack" aria-labelledby="mh-f"><h2 id="mh-f">This fortnight</h2><div class="grid3">${fortnight}</div></section>
+      <section class="stack" aria-labelledby="mh-m"><h2 id="mh-m">Mentees</h2>${mentees}${legend()}</section>
+      <section class="stack" aria-labelledby="mh-p"><h2 id="mh-p">Meeting packs</h2><div class="grid3">${all.map(c => `<div class="panel stack" style="gap:6px"><span class="eyebrow">Module ${c.module.slice(1)} · ${esc(c.short)}</span><b style="color:var(--head)">${esc(c.title)}</b>${PACKS[c.id] ? `<a href="#pack-${c.id}">Open pack ${I.arrow}</a>` : '<span class="tiny">Written with the workshop</span>'}</div>`).join('')}</div></section>
+      <section class="panel stack" aria-labelledby="mh-g"><h2 id="mh-g">Being a mentor</h2>
+        <p>You are the person who helps a new clinician take each session into real clinic. You do not need to be the expert in every topic: your job is to ask good questions, watch one thing well, and notice when someone needs more support.</p>
+        <div style="overflow-x:auto"><table class="rhythm"><thead><tr><th>When</th><th>Length</th><th>What</th></tr></thead><tbody>
+          <tr><td>Week before a session</td><td class="mono">10 min</td><td>Pre-session check-in: three questions from the pack</td></tr>
+          <tr><td>Within a week after</td><td class="mono">20 min</td><td>Debrief: five open questions that link the session to their caseload</td></tr>
+          <tr><td>During the fortnight (M1) or month (M2)</td><td>In clinic</td><td>Observe one practical with the pack’s short checklist</td></tr>
+          <tr><td>After the practical</td><td class="mono">2 min</td><td>Tick the sign-off for that workshop</td></tr></tbody></table></div>
+        <div class="grid2"><div class="stack" style="gap:6px"><h3>Giving feedback</h3><ul><li>Ask what they noticed first.</li><li>Name one specific thing that went well, and one next step.</li><li>Describe what you saw and heard, not what you assume they meant.</li><li>Agree when you will look at it again.</li></ul></div>
+        <div class="stack" style="gap:6px"><h3>When to bring in the program lead</h3><ul><li>Wellbeing or workload worries that persist.</li><li>Anything in clinic that raises a safety concern.</li><li>When your mentee needs more support than the catch-ups allow.</li></ul></div></div>
+        <p class="tiny"><b>Never record client details.</b> Talk about clients without names, and keep anything you write off this platform.</p></section>
+    </div>`;
+  }
+
+  async function vPack(s, wid){
+    if (!s) return lockView('not-signed-in');
+    if (!s.entitlements.includes('m3')) return lockView('m3');
+    const p = PACKS[wid], c = C.get(wid);
+    if (!p) return `<div class="view">${back('#mentor', 'Mentor hub')}<p>The pack for ${esc(c.title)} is written with its workshop.</p></div>`;
+    return `<div class="view pack" style="max-width:820px">${back('#mentor', 'Mentor hub')}
+      <div class="stack" style="gap:6px"><span class="eyebrow">Meeting pack · Module ${c.module.slice(1)}</span><h1>${esc(wname(c, true))}</h1><p class="tiny">Draft · for the program lead to check before use</p></div>
+      <section class="panel stack"><div class="sec-h"><h2 style="font-size:20px">Pre-session check-in</h2><span class="pill">Week before · 10 min</span></div><ol>${p.preCheck.map(q => `<li>${esc(q)}</li>`).join('')}</ol></section>
+      <section class="panel stack"><div class="sec-h"><h2 style="font-size:20px">Debrief</h2><span class="pill">Within a week after · 20 min</span></div><ol>${p.debrief.map(q => `<li>${esc(q)}</li>`).join('')}</ol></section>
+      <section class="panel stack"><div class="sec-h"><h2 style="font-size:20px">Practical in clinic</h2><span class="pill">${c.module === 'm1' ? 'This fortnight' : 'This month'}</span></div><p><b>${esc(p.practical.task)}</b></p><ul class="check">${p.practical.checklist.map(q => `<li><span class="box" aria-hidden="true"></span>${esc(q)}</li>`).join('')}</ul><p class="tiny">Then tick the sign-off for this workshop on the mentor hub. No notes are stored.</p></section>
+      <section class="panel soft stack"><h2 style="font-size:20px">For you</h2><p class="qtoday" style="font-size:18px">${esc(p.mentorReflection)}</p></section>
+      <section class="stack"><h3>When to bring in the program lead</h3><p>${esc(p.escalate)}</p><p class="tiny"><b>Never record client details.</b> Every question here can be answered without naming a client.</p></section>
+      <div class="row">${openBtn(c, 'ghost')}<a class="btn ghost" href="#${wid}">Workshop page</a></div>
+    </div>`;
+  }
+
+  /* ---------- admin view (BLUEPRINT 3.6) ---------- */
+  const F = { module:'m1', cohortId:'', site:'', status:'' };
+  const ATT = [['', '—'], ['attended','Attended'], ['absent','Absent'], ['makeup-booked','Make-up booked'], ['not-required','Not required']];
+  const cohortLabel = id => id === 'self' ? 'Self-paced' : (PACE.isSample && SAMPLE.cohorts[id] ? SAMPLE.cohorts[id].label : id);
+  let csvText = '';
+  async function vAdmin(s){
+    if (!s) return lockView('not-signed-in');
+    if (!s.entitlements.includes('admin')) return lockView('admin');
+    const allMod = await PACE.getLearners({ module:F.module });
+    const cos = [...new Set(allMod.flatMap(l => l.cohortIds).filter(id => !PACE.isSample || SAMPLE.cohorts[id].module === F.module))];
+    if (allMod.some(l => l.delivery && l.delivery[F.module] === 'self-paced')) cos.push('self');
+    const sites = [...new Set(allMod.map(l => l.site || 'External'))].sort();
+    let ls = await PACE.getLearners({ module:F.module, cohortId:F.cohortId || undefined, site:F.site || undefined });
+    const ws = C.of(F.module);
+    ls = ls.map(l => ({ ...l, ws:ws.map(w => l.workshops.find(x => x.id === w.id)) }));
+    if (F.status) ls = ls.filter(l => l.ws.some(w => w && w.status === F.status));
+    const cohortOf = l => (l.delivery && l.delivery[F.module] === 'self-paced');
+    const sel = (name, opts, val) => `<select data-f="${name}">${opts.map(o => `<option value="${esc(o[0])}"${o[0] === val ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+    const rows = ls.map(l => { const n = l.ws.filter(w => w.status === 'complete').length, self = cohortOf(l);
+      return `<tr><td class="nm"><b>${esc(l.displayName)}</b><span class="tiny">${esc(l.discipline || '')} · ${l.kind === 'staff' ? 'Staff' : 'External'} · ${self ? 'Self-paced' : esc(l.cohortIds.filter(id => !PACE.isSample || SAMPLE.cohorts[id].module === F.module).map(cohortLabel).join(', '))}</span></td>
+        <td><span class="lbl">Site</span>${esc(l.site || 'External')}</td>
+        ${l.ws.map((w, i) => `<td><span class="lbl">${esc(wname(ws[i]))}</span><div>${chip(effStatus(w, ws[i]), { mini:true })}${self ? '<div class="tiny">Self-paced</div>' : `<label class="sr" for="a-${l.userId}-${w.id}">Attendance, ${esc(l.displayName)}, ${esc(ws[i].title)}</label><select id="a-${l.userId}-${w.id}" data-att="${l.userId}|${w.id}">${ATT.map(a => `<option value="${a[0]}"${(w.attendance || '') === a[0] ? ' selected' : ''}>${a[1]}</option>`).join('')}</select>`}</div></td>`).join('')}
+        <td><span class="lbl">Complete</span><b class="mono">${n}/${ws.length}</b></td><td><span class="lbl">Last active</span>${esc(ago(l.lastActiveAt))}</td></tr>`; }).join('');
+    csvText = [['Name','Site','Discipline','Kind','Cohort', ...ws.map(w => wname(w) + ' status'), ...ws.map(w => wname(w) + ' attendance'),'Complete','Last active'],
+      ...ls.map(l => [l.displayName, l.site || 'External', l.discipline || '', l.kind, cohortOf(l) ? 'Self-paced' : l.cohortIds.map(cohortLabel).join('; '), ...l.ws.map(w => ST[w.status][0]), ...l.ws.map(w => (ATT.find(a => a[0] === (w.attendance || '')) || ATT[0])[1].replace('—','')), l.ws.filter(w => w.status === 'complete').length + '/' + ws.length, l.lastActiveAt ? l.lastActiveAt.slice(0, 10) : ''])]
+      .map(r => r.map(v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g,'""')}"` : v).join(',')).join('\n');
+    const waiting = ls.reduce((a, l) => a + l.ws.filter(w => w.status === 'app-complete').length, 0);
+    return `<div class="view">
+      <div class="stack" style="gap:6px"><span class="eyebrow">Admin · progress</span><h1>Progress view</h1><p class="muted" style="max-width:65ch">Status and attendance only. Check scores stay with the learner. Changing attendance updates each learner’s status straight away.</p></div>
+      <div class="panel filters" role="group" aria-label="Filters">
+        <label>Module${sel('module', [['m1','Module 1'],['m2','Module 2']], F.module)}</label>
+        <label>Cohort${sel('cohortId', [['','All cohorts'], ...cos.map(c => [c, cohortLabel(c)])], F.cohortId)}</label>
+        <label>Site${sel('site', [['','All sites'], ...sites.map(x => [x, x])], F.site)}</label>
+        <label>Has a workshop that is${sel('status', [['','Any status'], ...['not-started','in-progress','app-complete','attended','complete'].map(x => [x, ST[x][0]])], F.status)}</label>
+      </div>
+      <div class="sec-h"><p><b class="mono">${ls.length}</b> learner${ls.length === 1 ? '' : 's'} · <b class="mono">${waiting}</b> waiting on attendance</p><div class="row"><button class="btn primary small" data-csv>Copy CSV</button><button class="btn ghost small" data-csvshow>Show CSV</button></div></div>
+      <textarea class="csv" readonly hidden aria-label="CSV export">${esc(csvText)}</textarea>
+      ${legend()}
+      <div class="tablewrap"><table class="adm"><thead><tr><th>Learner</th><th>Site</th>${ws.map(w => `<th class="wcol" title="${esc(w.title)}">${esc(w.short)}<br><span style="text-transform:none;letter-spacing:0">${esc(w.title)}</span></th>`).join('')}<th>Complete</th><th>Last active</th></tr></thead><tbody>${rows || `<tr><td colspan="${ws.length + 4}">No learners match these filters.</td></tr>`}</tbody></table></div>
+    </div>`;
+  }
+
+  /* ================= shell: header, banner, router ================= */
+  const ROUTES = ['home','signin','welcome','journey','m1','m2','m1-complete','m2-complete','mentor','admin'];
+  async function render(){
+    let r = decodeURIComponent(location.hash.slice(1));
+    const s = await PACE.getSession();
+    if (!r || (!ROUTES.includes(r) && !C.get(r) && !r.startsWith('pack-'))) r = s ? 'journey' : 'home';
+    if (youMode() && !s && !['home','welcome','signin'].includes(r)) r = 'welcome';
+    if (TRIAL && r === 'signin') r = 'welcome';
+    const has = id => s && s.entitlements.includes(id);
+    const navItems = s ? [['journey','My journey'], ...(has('m1') ? [['m1','Module 1']] : []), ...(has('m2') ? [['m2','Module 2']] : []), ...(has('m3') ? [['mentor','Mentors']] : []), ...(has('admin') ? [['admin','Admin']] : []), ['home','About']] : [['home','PACE Learning'], youMode() ? ['welcome','Get started'] : ['signin','Sign in']];
+    const cur = C.get(r) ? C.get(r).module : r.startsWith('pack-') ? 'mentor' : r.replace('-complete', '');
+    $('#nav').innerHTML = navItems.map(n => `<a href="#${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}>${n[1]}</a>`).join('');
+    $('#who').innerHTML = `<button class="iconbtn" data-theme-toggle aria-label="Switch light or dark theme">${I.moon}</button>${s ? (s.user.id === 'u-you' ? `<a class="me" href="#welcome" aria-label="Your details: ${esc(s.user.displayName)}. Edit"><span class="nm">${esc(s.user.displayName)}<small>${esc([s.user.discipline, 'Edit name'].filter(Boolean).join(' · '))}</small></span><span class="avatar" aria-hidden="true">${initials(s.user.displayName)}</span></a>` : `<span class="nm">${esc(s.user.displayName)}<small>${esc(s.user.kind === 'staff' ? [s.user.discipline || 'Staff', s.user.site].filter(Boolean).join(' · ') : 'External learner')}</small></span><span class="avatar" aria-hidden="true">${initials(s.user.displayName)}</span>`) : ''}`;
+    if (PACE.isSample) {
+      $('#sample').hidden = false;
+      $('#sample .wrap').innerHTML = `<span class="tag">Sample data</span><label class="row" style="gap:8px">Viewing as <select id="as">${SAMPLE.personas.map(p => `<option value="${p[0]}"${p[0] === SAMPLE.current() ? ' selected' : ''}>${esc(p[1])}</option>`).join('')}</select></label><button class="lnk" data-reset>Reset sample data</button>`;
+    }
+    let html;
+    if (r === 'home') html = await vHome(s);
+    else if (r === 'signin') html = await vSignin(s);
+    else if (r === 'welcome') html = await vWelcome(s);
+    else if (r === 'journey') html = await vJourney(s);
+    else if (r === 'm1' || r === 'm2') html = await vModule(s, r);
+    else if (r.endsWith('-complete')) html = await vComplete(s, r.slice(0, 2));
+    else if (r === 'mentor') html = await vMentor(s);
+    else if (r.startsWith('pack-')) html = await vPack(s, r.slice(5));
+    else if (r === 'admin') html = await vAdmin(s);
+    else html = await vWorkshop(s, r);
+    const main = $('#main'); main.innerHTML = `<div class="wrap">${html}</div>`;
+    const titles = { home:'PACE Learning', journey:'My journey', m1:'Module 1', m2:'Module 2', mentor:'Mentor hub', admin:'Progress view', signin:'Sign in', welcome:'Your details' };
+    document.title = (titles[r] || (C.get(r) ? C.get(r).title : r.startsWith('pack-') ? 'Meeting pack' : 'Certificate')) + (r === 'home' ? '' : ' · PACE Learning');
+    return r;
+  }
+  let last = null;
+  async function go(){ const r = await render(); if (r !== last) { window.scrollTo(0, 0); const h = $('#main h1'); if (h && last !== null) { h.tabIndex = -1; h.focus({ preventScroll:true }); } } last = r; }
+
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('[data-theme-toggle],[data-as],[data-reset],[data-s],[data-jump],[data-csv],[data-csvshow],[data-sample-msg],[data-open]');
+    if (!t) return;
+    if (t.dataset.themeToggle !== undefined) return toggleTheme();
+    if (t.dataset.as) { SAMPLE.become(t.dataset.as); location.hash = 'journey'; return go(); }
+    if (t.dataset.reset !== undefined) { SAMPLE.reset(); toast('Sample data reset'); return go(); }
+    if (t.dataset.jump) { const el = document.getElementById(t.dataset.jump); if (el) el.scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+    if (t.dataset.csvshow !== undefined) { const ta = $('textarea.csv'); ta.hidden = !ta.hidden; t.textContent = ta.hidden ? 'Show CSV' : 'Hide CSV'; return; }
+    if (t.dataset.csv !== undefined) { try { await navigator.clipboard.writeText(csvText); toast('CSV copied. Paste it into Excel or Sheets.'); } catch (err) { const ta = $('textarea.csv'); ta.hidden = false; ta.focus(); ta.select(); toast('Copy was blocked here. The CSV is selected: copy it with Ctrl+C or ⌘C.'); } return; }
+    if (t.dataset.sampleMsg && PACE.isSample && /^#(home|signin)?$/.test(t.getAttribute('href') || '')) { e.preventDefault(); toast(t.dataset.sampleMsg); return; }
+    if (t.dataset.open && PACE.isSample) { SAMPLE.sampleSet(t.dataset.open, { open:1 }); setTimeout(go, 300); return; }
+    if (t.dataset.s) { const wid = location.hash.slice(1);
+      if (t.dataset.s === 'app') { SAMPLE.sampleSet(wid, { open:1, app:1, at:new Date().toISOString() }); toast('Marked app complete (sample)'); }
+      if (t.dataset.s === 'att') { SAMPLE.sampleSet(wid, { att:'attended' }); toast('Marked attended (sample)'); }
+      if (t.dataset.s === 'clear') { SAMPLE.sampleClear(wid); toast('Workshop reset (sample)'); }
+      return go(); }
+  });
+  document.addEventListener('change', async e => {
+    const t = e.target;
+    if (t.id === 'as') { SAMPLE.become(t.value); location.hash = t.value === 'signed-out' ? 'home' : 'journey'; return go(); }
+    if (t.dataset.f) { F[t.dataset.f] = t.value; if (t.dataset.f === 'module') F.cohortId = ''; const y = window.scrollY; await go(); window.scrollTo(0, y); const n = $(`[data-f="${t.dataset.f}"]`); if (n) n.focus(); return; }
+    if (t.dataset.att) { const [u, w] = t.dataset.att.split('|'); await PACE.setAttendance(u, w, t.value || null); const y = window.scrollY; await go(); window.scrollTo(0, y); const n = document.getElementById(t.id); if (n) n.focus(); toast('Attendance saved'); return; }
+    if (t.dataset.so) { const [u, w] = t.dataset.so.split('|'); await PACE.setMentorSignoff(u, w, t.checked); toast(t.checked ? 'Signed off' : 'Sign-off removed'); }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'me-name') { const er = $('#me-err'); if (er) er.hidden = true; } });
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'me-form') return; e.preventDefault();
+    const f = e.target, name = $('#me-name').value.trim().replace(/\s+/g, ' ');
+    if (!name) { $('#me-err').hidden = false; $('#me-name').focus(); return; }
+    const d = (f.querySelector('input[name=disc]:checked') || {}).value || '';
+    SAMPLE.setMe({ name, disc:d || null }); if (PACE.isSample) SAMPLE.become('you');
+    toast(`Saved. Hello, ${name.split(' ')[0]}!`); if (location.hash === '#journey') go(); else location.hash = 'journey';
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-fresh],[data-fresh-yes],[data-fresh-no]'); if (!b) return;
+    const row = $('#fresh-row');
+    if (b.dataset.fresh !== undefined) row.innerHTML = '<span class="tiny" style="color:var(--fg)">This can’t be undone.</span><button class="btn small" style="background:var(--rose);color:#fff" type="button" data-fresh-yes>Yes, clear everything</button><button class="btn ghost small" type="button" data-fresh-no>Keep my progress</button>';
+    if (b.dataset.freshNo !== undefined) go();
+    if (b.dataset.freshYes !== undefined) { SAMPLE.forgetMe(); toast('Cleared. This device is ready for someone new.'); location.hash = 'welcome'; go(); }
+  });
+  window.addEventListener('hashchange', go);
+  document.querySelector('.brand').insertAdjacentHTML('afterbegin', MARK);
+  go();
+})();
+</script></body></html>

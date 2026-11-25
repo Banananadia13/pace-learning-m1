@@ -1,0 +1,1366 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body style="margin:0">
+<title>PACE M1 Symptom Modification</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Lato:wght@400;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+
+/* PACE workshop console: sticky navy header with tab nav; each view is a bench (stage + controls) that stacks on phones. Shared by every PACE workshop: do not change tokens. */
+:root{
+  --bg:#F5F6FB; --surface:#FFFFFF; --surface-2:#EDEFF8; --line:#D8DBEA;
+  --fg:#23264A; --muted:#5C607D; --head:#1F1B4F;
+  --navy:#1F1B4F; --on-navy:#FFFFFF;
+  --teal:#1A9C86; --teal-ink:#0F7D6B; --teal-soft:#E3F3EF; --orange:#D9841F; --orange-ink:#9A5A0B; --orange-soft:#FCEFD9;
+  --rose:#C2413A; --rose-soft:#FAE3E3; --lav-soft:#ECEFFA; --on-accent:#FFFFFF;
+  --f-display:"Noto Serif", Georgia, "Times New Roman", serif;
+  --f-body:"Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
+h1,h2,h3{font-family:var(--f-display);color:var(--head);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:clamp(24px,3vw,32px)} h3{font-size:18px}
+p{margin:0} ul,ol{margin:0;padding-left:1.2em} li+li{margin-top:5px}
+a{color:var(--teal-ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .tiny{font-size:13px;color:var(--muted)}
+.wrap{max-width:1260px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stack{display:grid;gap:14px;align-content:start;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.mode-client .team-only{display:none!important} body.mode-team .client-only{display:none!important}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:var(--on-navy)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-block:10px}
+.brand{display:grid;line-height:1.15}
+.brand .eyebrow{color:rgba(255,255,255,.72)}
+.brand strong{font-family:var(--f-display);font-size:20px}
+.nav{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 480px}
+.nav a{color:var(--on-navy);text-decoration:none;font-weight:700;font-size:14.5px;padding:7px 11px;border-radius:999px;opacity:.84}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+.nav a[aria-current="page"]{opacity:1;background:var(--teal);color:var(--on-accent)}
+.modebox{display:flex;align-items:center;gap:8px;font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:22px;background:var(--surface-2);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:7px 13px;min-height:36px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
+.seg.teal button[aria-pressed="true"]{background:var(--teal);color:var(--on-accent)}
+.top .seg{background:transparent;border-color:rgba(255,255,255,.35)}
+.top .seg button{color:var(--on-navy);min-height:30px;padding:4px 12px}
+.top .seg button[aria-pressed="true"]{background:var(--on-navy);color:var(--navy)}
+
+main{padding-block:22px 60px}
+.view-head{display:grid;gap:8px;margin-bottom:18px;max-width:78ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel.soft{background:var(--surface-2);border-color:transparent}
+.bench{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);align-items:start}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.callout{border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:0 var(--r) var(--r) 0;padding:11px 14px}
+.callout.warn{border-color:var(--orange);background:var(--orange-soft)} .callout.stop{border-color:var(--rose);background:var(--rose-soft)}
+.callout.navy{border-color:var(--navy);background:var(--lav-soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--lav-soft)}
+.tag.g{background:var(--teal-soft);color:var(--teal-ink)} .tag.a{background:var(--orange-soft);color:var(--orange-ink)} .tag.r{background:var(--rose-soft);color:var(--rose)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--teal)} .btn.primary{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;min-height:38px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.chip[aria-pressed="true"].dim{background:var(--rose-soft);border-color:var(--rose)} .chip[aria-pressed="true"].sim{background:var(--teal-soft);border-color:var(--teal)}
+.chip[aria-pressed="true"].ctx{background:var(--orange-soft);border-color:var(--orange)}
+.svg-host svg{display:block;width:100%;height:auto}
+.svg-host{background:var(--surface-2);border-radius:8px;overflow:hidden}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:700;font-size:14.5px}
+.ctl-top output{font-family:var(--f-mono);font-weight:600;font-size:13.5px;color:var(--teal-ink)}
+input[type=range]{width:100%;min-height:34px;accent-color:var(--teal-ink)}
+.lab{font-weight:700;font-size:14.5px}
+.meters{display:grid;gap:8px}
+.meter{display:grid;grid-template-columns:minmax(110px,150px) 1fr minmax(64px,auto);gap:10px;align-items:center;font-size:14px}
+.meter .track{height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.meter .track i{display:block;height:100%;border-radius:999px;background:var(--teal);transition:width .25s}
+.meter b{font-family:var(--f-mono);font-weight:600;font-size:12.5px;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.tile{background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font-family:var(--f-mono);font-size:20px;font-weight:600;color:var(--head)}
+.tile span{font-size:12.5px;color:var(--muted)}
+details.acc{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+details.acc>summary{cursor:pointer;list-style:none;padding:13px 15px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:center}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"+";font-family:var(--f-mono);color:var(--teal-ink);width:1ch}
+details.acc[open]>summary::before{content:"\2212"}
+details.acc .body{padding:0 15px 15px;display:grid;gap:10px}
+.ladder{display:grid;gap:6px}
+.rung{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;min-height:46px;cursor:pointer;font-weight:700}
+.rung .n{font-family:var(--f-mono);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2)}
+.rung[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.rung.off{opacity:.5}
+.rung small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.light{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border-radius:var(--r);padding:12px 14px;border:2px solid var(--line)}
+.light .dot{width:34px;height:34px;border-radius:50%}
+.light.g{border-color:var(--teal);background:var(--teal-soft)} .light.g .dot{background:var(--teal)}
+.light.a{border-color:var(--orange);background:var(--orange-soft)} .light.a .dot{background:var(--orange)}
+.light.r{border-color:var(--rose);background:var(--rose-soft)} .light.r .dot{background:var(--rose)}
+select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 8px;width:100%;min-width:0}
+.quiz fieldset{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px;margin:0;min-width:0}
+.quiz legend{font-weight:700;padding:0 6px}
+.quiz label{display:flex;gap:10px;align-items:flex-start;min-height:42px;padding:7px 6px;border-radius:8px;cursor:pointer}
+.quiz label:hover{background:var(--surface-2)}
+.quiz input{margin-top:4px;width:18px;height:18px;accent-color:var(--teal-ink)}
+.quiz .fb{margin-top:6px;font-size:15px} .right{color:var(--teal-ink);font-weight:700} .wrong{color:var(--rose);font-weight:700}
+.sources{font-size:14px} .sources li{overflow-wrap:anywhere}
+svg text{font-family:var(--f-body)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* ---- PACE Module 1 kit components (keep with the kit JS) ---- */
+.nav a .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;background:rgba(255,255,255,.35);vertical-align:middle}
+.nav a.seen .dot{background:var(--teal)} .nav a[aria-current="page"] .dot{background:var(--on-accent)}
+.next-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.kit-q{font-family:var(--f-display);font-size:clamp(18px,2.1vw,22px);line-height:1.35;color:var(--head)}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:11px 14px;min-height:46px;cursor:pointer;font-weight:700}
+.opt:hover{border-color:var(--teal)}
+.opt[disabled]{cursor:default;opacity:.75}
+.opt.good{border-color:var(--teal);background:var(--teal-soft);opacity:1} .opt.bad{border-color:var(--rose);background:var(--rose-soft);opacity:1} .opt.ok{border-color:var(--orange);background:var(--orange-soft);opacity:1}
+.fbk{border-radius:var(--r);padding:10px 13px;background:var(--surface-2)}
+.fbk.good{background:var(--teal-soft)} .fbk.bad{background:var(--rose-soft)} .fbk.ok{background:var(--orange-soft)}
+.sort-card{border:2px dashed var(--line);border-radius:var(--r);padding:16px;background:var(--surface);font-family:var(--f-display);font-size:19px;color:var(--head);min-height:84px;display:grid;align-items:center}
+.sort-buckets{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.sort-log{display:grid;gap:6px;font-size:14px}
+.sort-log div{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.pips{display:flex;gap:4px;flex-wrap:wrap}
+.pips i{width:14px;height:6px;border-radius:3px;background:var(--surface-2)} .pips i.good{background:var(--teal)} .pips i.bad{background:var(--rose)} .pips i.ok{background:var(--orange)}
+.chat{display:grid;gap:10px}
+.bub{max-width:min(92%,620px);border-radius:14px;padding:10px 14px;background:var(--surface-2)}
+.bub.you{justify-self:end;background:var(--lav-soft);border:1px solid var(--line)}
+.bub .who{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.bub.note{justify-self:center;background:transparent;border:1px dashed var(--line);font-size:14px;max-width:100%}
+.scn-meters{display:grid;gap:8px}
+.scale{display:flex;gap:4px;flex-wrap:wrap}
+.scale button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-family:var(--f-mono);font-weight:600;cursor:pointer}
+.scale button[aria-pressed="true"]{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.plink{border:1px solid var(--line);border-left:4px solid var(--navy);background:var(--lav-soft);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;display:grid;gap:8px}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;resize:vertical}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal-ink)}
+@media (max-width:760px){.nav{flex-wrap:nowrap;overflow-x:auto;flex:1 1 100%;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex:none}}
+[hidden]{display:none!important}
+/* ---- shared with Session 1 ---- */
+h4{margin:0;font-size:13px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.maptile{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:grid;gap:4px;border:2px solid transparent;font-size:14.5px}
+.maptile.now{border-color:var(--teal);background:var(--teal-soft)}
+.maptile b{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.goals{list-style:none;padding:0;display:grid;gap:10px}
+.goals li{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:0}
+.goals .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:transparent}
+.goals li.done .tick{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.goals small{display:block;color:var(--teal-ink);font-weight:700;font-size:14px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--navy);color:var(--on-navy);display:grid;place-items:center;font-family:var(--f-display);font-size:20px;font-weight:700;flex:none}
+.sit{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)} .sit:last-child{border:0;padding-bottom:0}
+.two{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pick{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.keypts li{margin-top:4px}
+input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 10px;width:100%;min-width:0}
+.mt{margin-top:16px}
+.grid2{align-items:start}
+.chart-host{background:var(--surface-2);border-radius:8px;overflow:hidden;touch-action:pan-y}
+.chart-host svg{display:block;width:100%;height:auto}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .chip{font-size:13.5px}
+.thought{position:relative;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 16px;font-family:var(--f-display);font-size:17px;color:var(--head);line-height:1.35}
+.thought.hi{border-color:var(--rose)} .thought.mid{border-color:var(--orange)} .thought.lo{border-color:var(--teal)}
+.switch{display:inline-flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px 6px 6px;min-height:42px}
+.switch i{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:left .2s}
+.switch[aria-pressed="true"] i{background:var(--teal-ink)} .switch[aria-pressed="true"] i::after{left:19px}
+.story-card{border-radius:var(--r);padding:14px;display:grid;gap:6px;border-top:4px solid var(--rose);background:var(--surface)}
+.story-card.sim{border-top-color:var(--teal)}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:38px;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--teal-ink)}
+.story-card .tag{justify-self:start}
+/* ---- Session 3 only ---- */
+:root{--ill-k:#000;--ill-w:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ill-k:#000;--ill-w:#fff}}
+:root[data-theme="dark"]{--ill-k:#000;--ill-w:#fff}
+.flips{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.flip{min-height:92px;border:1px solid var(--rose);border-left:5px solid var(--rose);background:var(--surface);border-radius:var(--r);padding:12px 14px;text-align:left;cursor:pointer;font-weight:700;display:grid;gap:4px;align-content:start}
+.flip small{font-family:var(--f-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.flip[aria-pressed="true"]{background:var(--rose-soft);font-weight:400}
+.flow-cap{min-height:48px}
+.lad{display:grid;gap:4px}
+.lad div{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;border-radius:8px;padding:7px 10px;font-weight:700;font-size:14.5px}
+.lad b{font-family:var(--f-mono);font-size:12px;text-align:center}
+.cat-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.audit{display:grid;gap:10px}
+.audit .arow{display:grid;gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.audit .arow p{grid-column:1/-1;font-weight:700;font-size:14.5px}
+@media (max-width:520px){.audit .arow{grid-template-columns:minmax(0,1fr)}}
+.toggles{display:grid;gap:6px}
+.tg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;min-height:44px;cursor:pointer;text-align:left;font-weight:700;font-size:14px}
+.tg .box{width:20px;height:20px;border-radius:5px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent}
+.tg[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.tg[aria-pressed="true"] .box{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.tg[disabled]{cursor:default;opacity:.85}
+.tg .fx{font-family:var(--f-mono);font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tg.dimx{border-left:4px solid var(--rose)} .tg.simx{border-left:4px solid var(--teal)} .tg.mixx{border-left:4px solid var(--orange)}
+.winner{font-family:var(--f-display);font-size:20px;color:var(--head)}
+.menu{display:grid;gap:6px}
+.menu .opt{font-size:14.5px}
+.menu .opt[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.order-picks{display:grid;gap:6px}
+.order-picks .opt .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-family:var(--f-mono);margin-right:8px;font-size:12.5px}
+.ill{display:grid;gap:10px}
+.ill svg{display:block;width:100%;height:auto;max-width:440px;margin:0 auto}
+.lights{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lights .opt{text-align:center;padding:10px 6px}
+.lights .opt i{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto 4px}
+.readout{display:flex;flex-wrap:wrap;gap:8px}
+.readout .tile{flex:1 1 120px}
+/* ---- lab v2 ---- */
+.cases{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.case{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:10px 12px;text-align:left;cursor:pointer;display:grid;gap:3px;min-height:86px}
+.case:hover{border-color:var(--teal)}
+.case[aria-pressed="true"]{border:2px solid var(--teal);background:var(--teal-soft)}
+.case b{font-family:var(--f-display);font-size:16px;color:var(--head)}
+.case small{color:var(--muted);font-size:12.5px}
+.stars{font-size:15px;letter-spacing:2px;color:var(--orange)}
+.stars .off{color:var(--line)}
+.steps{list-style:none;padding:0;margin:16px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps li{margin:0;flex:none}
+.steps button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px 6px 6px;min-height:40px;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.steps button .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-mono);font-size:12px}
+.steps button.done .n{background:var(--teal-ink);color:var(--on-accent)}
+.steps button[aria-current="step"]{border:2px solid var(--teal);background:var(--teal-soft)}
+.steps button[disabled]{cursor:default;opacity:.45}
+.case-head{display:flex;gap:12px;align-items:center}
+.case-head .who{display:grid;gap:2px;min-width:0}
+.case-head .obs{font-size:13.5px;color:var(--muted)}
+.stage-row{display:grid;gap:12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}
+@media (max-width:560px){.stage-row{grid-template-columns:minmax(0,1fr)}}
+.fig-host svg{max-width:320px;max-height:280px;margin:0 auto}
+.nt-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12.5px}
+.nt{padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:700;transition:all .3s}
+.nt.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal-ink)}
+.mods{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.mod{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:9px 11px;text-align:left;cursor:pointer;display:grid;gap:3px;min-height:64px}
+.mod b{font-size:14px} .mod span{font-size:12.5px;color:var(--muted)}
+.mod .tg2{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.mod .tg2.e{color:var(--teal-ink)} .mod .tg2.h{color:var(--rose)}
+.mod[aria-pressed="true"]{border:2px solid var(--teal);background:var(--teal-soft)}
+.mod.tried{border-style:dashed}
+.rungs{display:grid;gap:6px}
+.rungs .rg{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-weight:700;font-size:14px;background:var(--surface)}
+.rungs .rg .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-mono);font-size:12px}
+.rungs .rg.at{border:2px solid var(--teal);background:var(--teal-soft)}
+.rungs .rg.done .n{background:var(--teal-ink);color:var(--on-accent)}
+.rungs .rg .lt{width:14px;height:14px;border-radius:50%}
+.solved{border:2px solid var(--teal);background:var(--teal-soft);border-radius:var(--r);padding:14px;display:grid;gap:6px;text-align:center}
+.solved .stars{font-size:26px}
+.tlog{display:grid;gap:4px;font-size:13.5px;max-height:240px;overflow:auto}
+.tlog div{display:grid;grid-template-columns:24px 56px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+.tlog .n{font-family:var(--f-mono);color:var(--muted)}
+.tlog .d{font-family:var(--f-mono);font-weight:600;font-size:12px}
+.tlog .d.up{color:var(--rose)} .tlog .d.dn{color:var(--teal-ink)}
+@keyframes brfire{to{stroke-dashoffset:-16}}
+.fire{animation:brfire .9s linear infinite}
+@media (prefers-reduced-motion: reduce){.fire{animation:none}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="eyebrow">PACE Health · Module 1 · Session 3</span><strong>Symptom modification</strong></div>
+    <nav class="nav" id="nav" aria-label="Workshop sections"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ================= START ================= -->
+<section class="view" id="view-start">
+  <div class="view-head"><p class="eyebrow">The question for today</p>
+    <h2>A client bends forward and it hurts. You try something, they bend again, and it hurts less. What changed?</h2>
+    <p class="muted">Answer four quick questions, then go and test them. You will triage referrals, read symptom maps, mix neurotags, run an expectation machine and test, intervene and retest in the lab.</p></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="panel" id="pr1"></div>
+      <div class="panel" id="pr2"></div>
+      <div class="panel" id="pr3"></div>
+      <div class="panel" id="pr4"></div>
+    </div>
+    <div class="stack">
+      <div class="panel stack"><h3>By the end you can</h3>
+        <ol><li>Say what symptom modification is and what it is not.</li>
+          <li>Recognise red flags and decide whether to treat, monitor or refer.</li>
+          <li>Read the response to an intervention: stop, modify or keep going; peripheralising or centralising.</li>
+          <li>Spot DIMs and SIMs in the seven places they hide.</li>
+          <li>Explain neurotags and how expectation violation updates them.</li>
+          <li>Choose and frame a SIM SIM or DIM SIM using test, intervene, retest.</li></ol></div>
+      <div class="panel" id="checkin"></div>
+      <div class="panel stack"><h3>Module 1</h3><div class="grid3" id="modmap"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BASICS ================= -->
+<section class="view" id="view-basics" hidden>
+  <div class="view-head"><p class="eyebrow">Is and is not</p>
+    <h2>What symptom modification is, and what it is not</h2>
+    <p class="muted">Twelve statements. Sort each one, then practise saying it better.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel" id="basics-sort"></div></div>
+    <div class="stack">
+      <div class="panel stack"><h3>When to use it</h3>
+        <p>When the primary goal is to modify symptoms, for example pain or restricted range of movement, <strong>and</strong> there are no <a href="#flags">red flags</a>.</p></div>
+      <div class="panel stack"><h3>When it is unhelpful</h3><p>When it builds reliance on you or on one technique, or when red flags are present.</p></div>
+    </div>
+  </div>
+  <div class="panel stack mt"><h3>Say it better</h3><p class="muted">Five things clinicians say. Pick the better way to say each one.</p><div class="stack" id="basics-say"></div></div>
+</section>
+
+<!-- ================= FLAGS ================= -->
+<section class="view" id="view-flags" hidden>
+  <div class="view-head"><p class="eyebrow">Red flags</p>
+    <h2>Before any symptom modification: is this ours to treat?</h2>
+    <p class="muted">Ten referrals are waiting at the triage desk. Decide for each, and watch where it sits on the pathway.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel" id="triage"></div>
+      <div class="panel stack"><div class="row" style="justify-content:space-between"><h3>The pathway</h3><span class="tiny">Tap a box</span></div>
+        <div class="svg-host" id="flow" role="img" aria-label="Red flag pathway"></div>
+        <div class="callout flow-cap" id="flow-cap" role="status" aria-live="polite"></div></div></div>
+    <div class="stack">
+      <div class="panel stack"><h3>Red flags</h3><p class="tiny">Tap a card to see why it matters.</p><div class="flips" id="flips"></div></div>
+      <div class="panel stack"><h3>Other considerations</h3>
+        <ul><li>History of cancer</li><li>Night pain: consistently unable to get back to sleep because of pain</li><li>Excessive unexplained weight loss (more than 4 kg)</li><li>Your gut feeling</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= READING ================= -->
+<section class="view" id="view-reading" hidden>
+  <div class="view-head"><p class="eyebrow">Reading the response</p>
+    <h2>Stop, modify or keep going?</h2>
+    <p class="muted">Eight clients. Look at the baseline, try an intervention, watch the symptom map change, then call the light.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3 id="tl-title">Client 1 of 8</h3><span class="tag">Illustrative</span></div>
+      <div class="pips" id="tl-pips" aria-hidden="true"></div>
+      <div class="row" style="align-items:stretch;flex-wrap:nowrap;gap:14px">
+        <div class="svg-host" id="tl-body" style="flex:0 0 min(46%,220px)" role="img" aria-label="Symptom map"></div>
+        <div class="stack" style="flex:1;gap:8px">
+          <p class="eyebrow">Baseline</p><p id="tl-base" class="lab"></p>
+          <p class="eyebrow" id="tl-after-h" hidden>After the intervention</p><p id="tl-after" class="lab" hidden></p>
+          <div class="readout" id="tl-read"></div></div></div>
+      <button type="button" class="btn primary" id="tl-try">Try an intervention</button>
+      <div class="lights" id="tl-lights" hidden>
+        <button type="button" class="opt" data-l="stop"><i style="background:var(--rose)"></i>Stop</button>
+        <button type="button" class="opt" data-l="mod"><i style="background:var(--orange)"></i>Modify</button>
+        <button type="button" class="opt" data-l="go"><i style="background:var(--teal)"></i>Keep going</button></div>
+      <div class="fbk" id="tl-fb" role="status" aria-live="polite" hidden></div>
+      <button type="button" class="btn" id="tl-next" hidden>Next client →</button></div></div>
+    <div class="stack">
+      <div class="panel stack"><h3>The rule</h3>
+        <div class="light r"><span class="dot"></span><span><strong>Stop:</strong> symptoms have spread or become more intense.</span></div>
+        <div class="light a"><span class="dot"></span><span><strong>Modify:</strong> symptoms have not changed.</span></div>
+        <div class="light g"><span class="dot"></span><span><strong>Keep going:</strong> able to positively modify symptoms.</span></div></div>
+      <div class="panel stack"><h3>Centralising or peripheralising?</h3>
+        <div class="row" style="flex-wrap:nowrap;align-items:center;gap:12px"><div class="svg-host" id="cp-body" style="flex:0 0 120px" role="img" aria-label="Symptom area"></div>
+          <div class="stack" style="flex:1;gap:8px"><label class="ctl" for="cp"><span class="ctl-top"><span>How far it spreads</span><output id="cp-out"></output></span><input id="cp" type="range" min="0" max="4" value="2"></label><p id="cp-read" role="status"></p></div></div>
+        <p class="tiny"><strong>Peripheralisation:</strong> discomfort is spreading away from the centre. <strong>Centralisation:</strong> discomfort is becoming more isolated towards the centre.</p></div>
+    </div>
+  </div>
+
+  <div class="view-head mt" style="margin-top:28px"><h3>Other indicators of protective output</h3>
+    <p class="muted">Pain is one output. Watch the whole person. Place each observation on the ladder.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel" id="ladder-sort"></div></div>
+    <div class="stack"><div class="panel stack"><h3>The protection ladder</h3><div class="lad" id="ladder"></div>
+      <p class="tiny">You will use this ladder again in Session 5 to choose the type of exercise.</p></div></div>
+  </div>
+
+  <div class="view-head mt" style="margin-top:28px"><h3>Seven places DIMs and SIMs hide</h3>
+    <p class="muted">From Explain Pain Supercharged. Open a category, then sort the cards.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="cat-grid" id="cats"></div></div>
+    <div class="stack"><div class="panel" id="dimsim-sort"></div></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Your session, audited</h3><p class="muted">For each place, one DIM and one SIM a client might meet in a PACE session.</p><div class="audit" id="audit"></div>
+      <div class="row"><button type="button" class="btn sm" id="audit-cmp">Compare with some examples</button><span class="tiny">Kept on this device only.</span></div>
+      <div class="callout" id="audit-ex" hidden><ul><li><strong>Senses:</strong> the word “degeneration” on a report left on the desk.</li><li><strong>Things you do:</strong> handing over a self-management tool.</li><li><strong>Things you say:</strong> “Let’s see what your back can do.”</li><li><strong>Places:</strong> the clinic itself.</li><li><strong>People:</strong> you.</li></ul></div></div>
+    <div id="reading-pain"></div>
+  </div>
+</section>
+
+<!-- ================= BRAIN ================= -->
+<section class="view" id="view-brain" hidden>
+  <div class="view-head"><p class="eyebrow">Neurotags</p>
+    <h2>Everything you perceive is put together by the brain</h2>
+    <p class="muted">From stored and incoming information. Pain included. Try it on yourself first.</p></div>
+  <div class="grid2">
+    <div class="panel ill"><div class="row" style="justify-content:space-between"><h3>Same grey?</h3><button type="button" class="btn sm" id="g-rev">Reveal</button></div>
+      <p class="tiny">Adjust the right-hand square until it matches the left-hand one.</p>
+      <div class="svg-host" id="g-svg" role="img" aria-label="Two grey squares on light and dark backgrounds"></div>
+      <label class="ctl" for="g-s"><span class="ctl-top"><span>Right square</span><output id="g-out"></output></span><input id="g-s" type="range" min="20" max="80" value="50"></label>
+      <p class="fbk" id="g-fb" role="status" aria-live="polite" hidden></p></div>
+    <div class="panel ill"><div class="row" style="justify-content:space-between"><h3>Same length?</h3><button type="button" class="btn sm" id="m-rev">Reveal</button></div>
+      <p class="tiny">Adjust the bottom line until it is the same length as the top one.</p>
+      <div class="svg-host" id="m-svg" role="img" aria-label="Two lines with arrowheads"></div>
+      <label class="ctl" for="m-s"><span class="ctl-top"><span>Bottom line</span><output id="m-out"></output></span><input id="m-s" type="range" min="120" max="260" value="190"></label>
+      <p class="fbk" id="m-fb" role="status" aria-live="polite" hidden></p></div>
+  </div>
+  <div class="callout navy mt">Your brain used context to decide what you saw. It does the same with danger signals.</div>
+  <div class="grid3 mt">
+    <div class="panel stack"><h4>Neurotag</h4><p>A network of neurons that fire and wire together to produce an output.</p></div>
+    <div class="panel stack"><h4>Action neurotags</h4><p>Any of the output systems that have effects outside the brain: movement, pain, sight (what you see).</p></div>
+    <div class="panel stack"><h4>Modulation neurotags</h4><p>Things we know that we don't necessarily know we know: stored internal data that influences action neurotags. For sight: visual data, predictions, object size. For movement: proprioception, visual data, the state of the body.</p></div>
+  </div>
+
+  <div class="view-head mt" style="margin-top:28px"><h3>The neurotag mixer</h3>
+    <p class="muted">Meg wants to dance. Switch her modulation neurotags on and off and watch which action neurotag wins.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3>Meg at the studio door</h3><span class="tag">Illustrative</span></div>
+      <div class="row" style="flex-wrap:nowrap;gap:14px;align-items:center"><div class="svg-host" id="mx-fig" style="flex:0 0 130px" role="img" aria-label="Meg"></div>
+        <div class="stack" style="flex:1;gap:8px"><p class="winner" id="mx-win" role="status" aria-live="polite"></p><div id="mx-bars"></div></div></div>
+      <div class="callout" id="mx-read"></div></div>
+      <div class="panel stack"><div class="row" style="justify-content:space-between"><h3>Inside Meg's brain</h3><span class="tag">Illustrative</span></div>
+        <p class="tiny">There is no single pain centre. Areas all over the brain link up, like an airline route map, and a neurotag is one pattern of activity across them. Switch inputs on and off and watch the networks change. Tap a dot to see what that area does.</p>
+        <div class="svg-host" id="br-svg" role="img" aria-label="Meg's brain"></div>
+        <div class="legend" id="br-legend"></div>
+        <div class="callout" id="br-read" role="status" aria-live="polite"></div>
+        <details class="acc"><summary>How to read this picture</summary><div class="body">
+          <p><strong>Dots are brain areas</strong>, the “ignition nodes” Explain Pain describes. Pain uses many of them at once: areas for sensation, movement, emotion, memory and prediction.</p>
+          <p><strong>Small dotted networks are modulation neurotags</strong>: green for SIMs, red for DIMs. Each one fires in a few areas.</p>
+          <p><strong>Thick dotted networks are action neurotags</strong>: dance, protective movement and pain. The more weight they get, the bolder they are. The winner fires.</p>
+          <p><strong>Neurotags share areas.</strong> Thinking about a scan or a past flare fires some of the same areas as the pain neurotag, which makes pain easier to fire. Safety inputs share areas with dance.</p>
+          <p class="tiny">Areas are approximate and the networks are simplified. Based on Butler and Moseley, Explain Pain (2nd ed.) and Explain Pain Supercharged.</p></div></details></div>
+      <div class="panel"><h3 style="margin-bottom:10px">Challenges</h3><ul class="goals" id="mx-goals"></ul></div>
+      <div class="panel" id="mx-big"></div></div>
+    <div class="stack"><div class="panel stack"><h3>Modulation neurotags</h3><p class="tiny">Each input adds weight to one or more outputs. The heaviest wins. A tie goes to protection.</p><div class="toggles" id="mx-tg"></div>
+      <button type="button" class="btn sm" id="mx-reset">Start again</button></div></div>
+  </div>
+</section>
+
+<!-- ================= VIOLATE ================= -->
+<section class="view" id="view-violate" hidden>
+  <div class="view-head"><p class="eyebrow">Expectation violation</p>
+    <h2>Every client walks in with a prediction</h2>
+    <p class="muted">“If I do A, then B will happen.” Symptom modification is a chance to test it. Pick a client, then run the expectation machine.</p></div>
+  <div class="panel stack" style="margin-bottom:16px">
+    <div class="seg teal" id="ev-client" role="group" aria-label="Client"><button type="button" data-v="greg">Greg</button><button type="button" data-v="meg">Meg</button><button type="button" data-v="susan">Susan</button></div>
+    <p class="kit-q" id="ev-pred"></p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3>The expectation machine</h3><span class="tag">Illustrative</span></div>
+      <div class="svg-host" id="ev-svg" role="img" aria-label="Expectation flow"></div>
+      <div id="ev-meters"></div>
+      <div class="callout" id="ev-read" role="status" aria-live="polite"></div></div>
+      <div class="panel"><h3 style="margin-bottom:10px">Challenges</h3><ul class="goals" id="ev-goals"></ul></div>
+      <blockquote class="callout navy" style="margin:0">“Expectations and priors can critically change a patient's perception of, and adherence to, treatment. Assessing and managing them is a crucial step in clinical practice.”</blockquote></div>
+    <div class="stack"><div class="panel stack">
+      <label class="ctl" for="ev-p"><span class="ctl-top"><span>How precise is the prior?</span><output id="ev-p-out"></output></span><input id="ev-p" type="range" min="0" max="100" value="70"></label>
+      <p class="tiny" id="ev-p-say"></p>
+      <p class="lab">What happens in the intervention?</p>
+      <div class="seg" id="ev-out" role="group" aria-label="Outcome"><button type="button" data-v="match">Gets what they expect</button><button type="button" data-v="violate">Does not get what they expect</button></div>
+      <p class="lab">How you set it up</p><div class="toggles" id="ev-tg"></div>
+      <p class="lab">What you say afterwards</p>
+      <div class="menu" id="ev-words" role="group" aria-label="What you say afterwards"></div></div></div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="view" id="view-lab" hidden>
+  <div class="view-head"><p class="eyebrow">The lab</p>
+    <h2>Test, intervene, retest</h2>
+    <p class="muted">Work a case from start to finish: screen, test, change the context, retest, then build it back to the real task. Six referrals are on the board. Solve them all.</p></div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="panel" id="lab-pred"></div>
+    <div class="panel stack"><p><strong>SIM SIM:</strong> the intervention is <strong>easier</strong> than the baseline test. Safety first: the retest feels better because protection has come down.</p>
+      <p><strong>DIM SIM:</strong> the intervention is <strong>harder</strong> than the baseline test. Contrast: after something more demanding, the baseline feels easier than predicted.</p>
+      <p class="tiny">The aim of any intervention: reproduce the same movement while changing the neurotag and the context, so the movement is more of a SIM and less of a DIM.</p></div>
+  </div>
+  <div class="panel stack">
+    <div class="row" style="justify-content:space-between"><h3>Case board</h3><span class="mono tiny" id="cb-total"></span></div>
+    <div class="cases" id="cb"></div></div>
+  <ol class="steps" id="steps" aria-label="Procedure steps"></ol>
+  <div class="bench">
+    <div class="stack">
+      <div class="panel stack">
+        <div class="case-head" id="st-head"></div>
+        <div class="stage-row">
+          <div class="svg-host fig-host" id="st-fig" role="img" aria-label="The movement"></div>
+          <div class="stack" style="gap:8px;min-width:0">
+            <div class="svg-host" id="st-dial" role="img" aria-label="Range of movement"></div>
+            <div class="readout" id="st-read"></div></div></div>
+        <div class="nt-row" id="st-nt" aria-label="Neurotag inputs changed"></div>
+        <div class="callout" id="st-say" role="status" aria-live="polite"></div>
+      </div>
+      <div class="panel stack"><h3>Run log</h3><div class="tlog" id="st-log"></div></div>
+    </div>
+    <div class="stack"><div class="panel stack" id="st-ctl"></div></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>What the evidence adds</h3><div id="evid"></div></div>
+    <div class="panel stack"><h3>What this lab adds to the procedure</h3>
+      <ol><li><strong>Screen first.</strong> Red flags before any test.</li>
+        <li><strong>Read the person, not only the joint.</strong> Their protection level today decides whether to go easier or harder.</li>
+        <li><strong>Ask for a prediction.</strong> “What do you think will happen?” turns the retest into an expectation violation.</li>
+        <li><strong>Let them do it.</strong> Client-led versions build self-efficacy. Things done to them build reliance.</li>
+        <li><strong>Combine if it partly helps.</strong> Two context changes together can do more than one.</li>
+        <li><strong>Build it back (SAID).</strong> Fade the modification back towards the real, meaningful task, in the places it happens.</li>
+        <li><strong>Judge it across sessions.</strong> A change today is a doorway. Track the real task over weeks.</li></ol></div>
+  </div>
+<div class="view-head mt" style="margin-top:28px"><h3>Intervention principles</h3></div>
+  <div class="grid2">
+    <div class="panel stack"><h4>1. How we set the scene matters</h4>
+      <ul><li>Frame the intervention to promote self-efficacy and curiosity.</li><li>Fragile versus anti-fragile: describe the body as living, plastic and adaptable, not a dead part or a broken machine.</li><li>Avoid building reliance on any specific movement, protocol or procedure.</li><li>Reinforce that symptom modification is complex, not complicated.</li><li>Explore possible DIMs and SIMs.</li></ul>
+      <div id="frame-sort"></div></div>
+    <div class="stack">
+      <div class="panel stack"><h4>2. Tolerable pain should not be a barrier</h4><p>Don't fear pain, but respect it. Let the progress of discomfort tell you whether the movement is appropriate right now. <a href="#reading">Back to the traffic light.</a></p></div>
+      <div class="panel stack"><h4>3. Aim to promote independence</h4><p>Make sure the client has given informed consent. Use strategies the client can do themselves before strategies that need you or special equipment.</p>
+        <p class="lab">Tap these in order, from most to least independent.</p><div class="order-picks" id="order"></div><div class="fbk" id="order-fb" role="status" hidden></div><button type="button" class="btn sm" id="order-reset">Start again</button></div>
+    </div>
+  </div>
+  <div class="panel stack mt"><h4>4. Consider the cues you give</h4>
+    <div class="grid2"><div id="note-ext"></div><div id="note-int"></div></div>
+    <div id="cue-sort"></div></div>
+</section>
+
+<!-- ================= CLINIC ================= -->
+<section class="view" id="view-clinic" hidden>
+  <div class="view-head"><p class="eyebrow">Take it to clinic</p><h2>One action for the next fortnight, one question for your mentor</h2></div>
+  <div class="grid2">
+    <div class="panel" id="commit"></div>
+    <div class="stack" id="clinic-links"></div>
+  </div>
+</section>
+
+<!-- ================= CHECK ================= -->
+<section class="view" id="view-check" hidden>
+  <div class="view-head"><p class="eyebrow">Check yourself</p><h2>Eight questions</h2>
+    <p class="muted">Seven or more correct and you are ready for Session 4.</p></div>
+  <div id="quiz"></div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Take-aways</h3>
+      <ul><li>Red flags always come first.</li>
+        <li>Symptom modification changes prediction and protection. It does not fix structures.</li>
+        <li>Read the response: stop if it spreads or intensifies, modify if nothing changes, keep going if it improves.</li>
+        <li>DIMs and SIMs hide in seven places, and the same thing can be either.</li>
+        <li>A violated expectation only updates the belief if it cannot be explained away. Let the client own the result.</li>
+        <li>SIM SIM for high alert, DIM SIM for a relaxed system with a strong prediction. Frame it anti-fragile.</li></ul></div>
+    <div class="panel stack"><h3>Sources</h3><ol class="sources">
+      <li>Moseley GL, Butler DS. Explain Pain Supercharged. Noigroup; 2017 (DIMs and SIMs, neurotags).</li>
+      <li>Rief W et al. Expectancy-focused psychological interventions. Curr Opin Psychiatry. 2015.</li>
+      <li>Craske MG et al. Maximizing exposure therapy: an inhibitory learning approach. Behav Res Ther. 2014.</li>
+      <li>Wulf G. Attentional focus and motor learning: a review of 15 years. Int Rev Sport Exerc Psychol. 2013.</li>
+      <li>Lewis JS, McCreesh K, Barratt E, Hegedus EJ, Sim J. Inter-rater reliability of the Shoulder Symptom Modification Procedure in people with shoulder pain. BMJ Open Sport Exerc Med. 2016.</li>
+      <li>Testa M, Rossettini G. Enhance placebo, avoid nocebo: how contextual factors affect physiotherapy outcomes. Man Ther. 2016.</li>
+      <li>Moseley GL, Vlaeyen JWS. Beyond nociception: the imprecision hypothesis of chronic pain. Pain. 2015.</li>
+      <li>Boyd BS. Bodily Relearning. Noigroup; 2023.</li>
+      <li>Lehman GJ. The role and value of symptom-modification approaches in musculoskeletal practice. J Orthop Sports Phys Ther. 2018.</li>
+      <li>PACE Health Mentorship Handbook, Session 3.</li></ol>
+      <p class="tiny">The symptom maps, mixer, expectation machine and lab cases are illustrative teaching models. They show direction and reasoning. They are not measurements, a protocol or a clinical tool.</p></div>
+  </div>
+</section>
+</main>
+
+<script>window.PACE_WORKSHOP={id:"m1-s3-symptoms",prefix:"pace-m1-s3-",rule:"quiz",min:2,title:"Session 3"};</script><script>/* PACE Learning bridge (GitHub trial build only). Records that this workshop was opened and,
+   when its end-of-session check is passed, that the app is complete. Progress lives in this
+   browser only (localStorage key pace-learning-progress-v1), where the hub reads it. */
+(function(){
+  var W = window.PACE_WORKSHOP, K = 'pace-learning-progress-v1', ls;
+  try { ls = window.localStorage; } catch (e) { return; }
+  var orig = Storage.prototype.setItem, lastTouch = 0;
+  function rd(){ try { return JSON.parse(ls.getItem(K) || '{}') || {}; } catch (e) { return {}; } }
+  function mark(field){
+    var p = rd(), r = p[W.id] = p[W.id] || {}, now = new Date().toISOString(), first = field && !r[field];
+    if (first) r[field] = now; r.last = now;
+    try { orig.call(ls, K, JSON.stringify(p)); } catch (e) {}
+    if (first && field === 'app') done();
+  }
+  function check(k, raw){
+    var v; try { v = JSON.parse(raw); } catch (e) { return; }
+    if (W.rule === 'quiz' && k === 'quiz') { var t = document.querySelectorAll('#quiz fieldset[data-q]').length; if (t && v / t >= 0.8) return mark('app'); }
+    if (W.rule === 'tt' && k === 'tt' && v >= W.min) return mark('app');
+    if (W.rule === 'c6' && k === 'c6' && v && v.task >= 0) return mark('app');
+    if (Date.now() - lastTouch > 15000) { lastTouch = Date.now(); mark(null); }
+  }
+  Storage.prototype.setItem = function(k, v){
+    orig.apply(this, arguments);
+    try { if (this === ls && String(k).indexOf(W.prefix) === 0) check(String(k).slice(W.prefix.length), v); } catch (e) {}
+  };
+  function done(){
+    var t = document.createElement('div');
+    t.className = 'pl-done'; t.setAttribute('role', 'status');
+    t.innerHTML = '<b>' + W.title + ' is complete.</b> It is saved on your journey. <a href="../#journey">Back to my journey</a> <button type="button" aria-label="Close">×</button>';
+    t.querySelector('button').onclick = function(){ t.remove(); };
+    document.body.appendChild(t);
+  }
+  function addBack(){
+    var w = document.querySelector('.top .wrap'); if (!w || document.querySelector('.pl-back')) return;
+    var a = document.createElement('a'); a.className = 'pl-back'; a.href = '../#journey';
+    a.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> My journey';
+    w.insertBefore(a, w.firstChild);
+  }
+  var css = document.createElement('style');
+  css.textContent = '.pl-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;color:var(--on-navy,#fff);text-decoration:none;font-size:14px;white-space:nowrap}.pl-back:hover{background:rgba(255,255,255,.1)}'
+    + '.pl-done{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--navy,#1F1B4F);color:var(--on-navy,#fff);padding:14px 44px 14px 18px;border-radius:12px;max-width:calc(100% - 32px);width:max-content;font-size:15px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.25)}'
+    + '.pl-done a{color:inherit;font-weight:700}.pl-done button{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer;border-radius:8px}';
+  document.head.appendChild(css);
+  mark('open');
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBack); else addBack();
+})();
+</script><script>
+/* ================= PACE Module 1 kit =================
+   Shared helpers for every Module 1 workshop. Copy unchanged; build the workshop below it.
+   P.setId(id)           call FIRST (e.g. 'm1-s2'): sets the storage prefix before any component reads saved values
+   P.app(cfg)            call LAST: header nav, hash routing, visited dots, Next buttons
+   P.seg(el,attr,fn,val) segmented control
+   P.predict(el,cfg)     one predict-then-reveal question
+   P.sorter(el,cfg)      one card at a time into buckets, with reasons
+   P.scenario(el,cfg)    branching conversation or decision game with meters
+   P.quiz(el,items,cfg)  check yourself
+   P.checkIn(el)         "How are you going?" five sliders, kept on this device
+   P.scale(el,cfg)       0-10 scaling question
+   P.acc(el,rows)        reveal list
+   P.painLink(el,cfg)    link card into the Understanding Pain app
+   P.commit(el,cfg)      "Take it to clinic" action + mentor question, kept on this device
+   P.meters(el,rows)     labelled bars  [[label, 0..1, word, colour?]]
+   ====================================================== */
+const P=(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const el=q=>typeof q==='string'?$(q):q;
+let PREFIX='pace-m1-';
+const store={get(k,d){try{const v=localStorage.getItem(PREFIX+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}};
+const PAIN='https://banananadia13.github.io/pace-pain-sandbox/';
+
+function seg(q,attr,fn,val){const e=el(q);const set=v=>$$('button',e).forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute(attr)===String(v))));
+  e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;set(b.getAttribute(attr));fn(b.getAttribute(attr));});set(val);return set;}
+
+/* cfg: {id:'m1-s2', views:[['start','Start'],...], onShow(viewId)} — sections are <section class="view" id="view-<id>"> */
+function setId(id){PREFIX='pace-'+id+'-';}
+function app(cfg){setId(cfg.id);const seen=new Set(store.get('seen',[]));const nav=$('#nav');
+  function draw(cur){nav.innerHTML=cfg.views.map(v=>`<a href="#${v[0]}" class="${seen.has(v[0])?'seen':''}"${v[0]===cur?' aria-current="page"':''}>${esc(v[1])}<span class="dot" aria-hidden="true"></span></a>`).join('');}
+  function route(){let v=(location.hash||'').slice(1);if(!cfg.views.some(x=>x[0]===v))v=cfg.views[0][0];
+    $$('.view').forEach(s=>s.hidden=s.id!=='view-'+v);seen.add(v);store.set('seen',[...seen]);draw(v);window.scrollTo(0,0);const cu=$('[aria-current]',nav);if(cu)nav.scrollLeft=cu.offsetLeft-nav.clientWidth/2+cu.offsetWidth/2;topH();
+    const i=cfg.views.findIndex(x=>x[0]===v),sec=$('#view-'+v);let row=$('.next-row',sec);if(!row){row=document.createElement('div');row.className='next-row';sec.appendChild(row);}
+    const pv=cfg.views[i-1],nx=cfg.views[i+1];row.innerHTML=(pv?`<a class="btn" href="#${pv[0]}">← ${esc(pv[1])}</a>`:'<span></span>')+(nx?`<a class="btn primary" href="#${nx[0]}">Next: ${esc(nx[1])} →</a>`:'<span></span>');
+    if(cfg.onShow)cfg.onShow(v);}
+  const topH=()=>{const t=$('.top');if(t)document.documentElement.style.setProperty('--top-h',t.offsetHeight+'px');};window.addEventListener('resize',topH);
+  window.addEventListener('hashchange',route);route();return{route,seen};}
+
+/* cfg: {q, opts:[..], answer:index | [indexes], why, onAnswer(correct)} */
+function predict(q,cfg){const e=el(q);const right=i=>Array.isArray(cfg.answer)?cfg.answer.includes(i):cfg.answer===i;
+  e.innerHTML=`<div class="stack"><p class="eyebrow">${esc(cfg.label||'Predict first')}</p><p class="kit-q">${esc(cfg.q)}</p><div class="opts">${cfg.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`;
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;const i=+b.dataset.i,ok=right(i);
+    $$('.opt',e).forEach((x,k)=>{x.disabled=true;if(right(k))x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('.fbk',e);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?(cfg.yes||'Yes.'):(cfg.no||'Not quite.')}</strong> ${esc(cfg.why)}`;if(cfg.onAnswer)cfg.onAnswer(ok);});}
+
+/* cfg: {buckets:[{id,label}], cards:[{t, b:'id' | ['id','id'], why}], shuffle:true, title, onDone(score,total)} */
+function sorter(q,cfg){const e=el(q);let order,i,log;
+  const start=()=>{order=cfg.cards.map((_,k)=>k);if(cfg.shuffle!==false)for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]];}i=0;log=[];draw();};
+  const fits=(c,b)=>Array.isArray(c.b)?c.b.includes(b):c.b===b, name=b=>(cfg.buckets.find(x=>x.id===b)||{}).label;
+  function draw(){const done=i>=order.length,c=done?null:cfg.cards[order[i]],n=log.filter(x=>x.ok).length;
+    e.innerHTML=`<div class="stack"><div class="row" style="justify-content:space-between"><p class="eyebrow">${esc(cfg.title||'Sort it')}</p><span class="mono tiny">${Math.min(i+1,order.length)} / ${order.length}</span></div>
+      <div class="pips" aria-hidden="true">${order.map((_,k)=>`<i class="${log[k]?(log[k].ok?'good':'bad'):''}"></i>`).join('')}</div>
+      ${done?`<div class="fbk good"><strong>${n} of ${order.length} first time.</strong> ${esc(cfg.doneText||'')}</div><button type="button" class="btn" data-again>Shuffle and go again</button>`
+        :`<div class="sort-card">${esc(c.t)}</div><div class="sort-buckets">${cfg.buckets.map(b=>`<button type="button" class="opt" data-b="${esc(b.id)}">${esc(b.label)}</button>`).join('')}</div>`}
+      <div class="fbk" role="status" aria-live="polite" ${log.length&&!done?'':'hidden'}>${log.length?`<strong>${log[log.length-1].ok?'Yes.':'Not quite: '+esc(name(log[log.length-1].want))+'.'}</strong> ${esc(log[log.length-1].why||'')}`:''}</div>
+      ${done?`<div class="sort-log">${log.map(l=>`<div><span class="tag ${l.ok?'g':'r'}">${esc(name(l.want))}</span><span>${esc(l.t)}</span></div>`).join('')}</div>`:''}</div>`;
+    if(log.length&&!done){const f=$('.fbk',e);f.className='fbk '+(log[log.length-1].ok?'good':'bad');}
+    if(done&&cfg.onDone)cfg.onDone(n,order.length);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return start();const b=ev.target.closest('[data-b]');if(!b)return;const c=cfg.cards[order[i]],ok=fits(c,b.dataset.b);
+    log.push({ok,t:c.t,why:c.why,want:Array.isArray(c.b)?c.b[0]:c.b});i++;draw();});
+  start();return{restart:start};}
+
+/* cfg: {start:'n1', meters:[{id,label,max,start,good:true}], you:'You', them:'Greg',
+         nodes:{id:{say, note, opts:[{t, tag, fb, tone:'good'|'ok'|'bad', d:{meterId:+1}, to:'id'}], end:true, endText}},
+         onEnd(state)}  — tag is a short label shown after choosing (e.g. "Open question", "Righting reflex") */
+function scenario(q,cfg){const e=el(q);let st;
+  const begin=()=>{st={node:cfg.start,m:Object.fromEntries((cfg.meters||[]).map(m=>[m.id,m.start||0])),log:[],tags:[]};draw();};
+  function draw(){const n=cfg.nodes[st.node],ms=cfg.meters||[];
+    e.innerHTML=`<div class="stack">${ms.length?`<div class="scn-meters">${ms.map(m=>`<div class="meter"><span>${esc(m.label)}</span><div class="track"><i style="width:${clamp(st.m[m.id]/m.max,0,1)*100}%;background:${m.good===false?'var(--rose)':'var(--teal)'}"></i></div><b>${st.m[m.id]} / ${m.max}</b></div>`).join('')}</div>`:''}
+      <div class="chat" role="log" aria-live="polite">${st.log.map(l=>`<div class="bub ${l.c}">${l.who?`<span class="who">${esc(l.who)}</span>`:''}${l.h}</div>`).join('')}
+        ${n.note?`<div class="bub note">${esc(n.note)}</div>`:''}${n.say?`<div class="bub"><span class="who">${esc(cfg.them||'Client')}</span>${esc(n.say)}</div>`:''}</div>
+      ${n.end?`<div class="fbk good"><strong>${esc(n.endTitle||'End of conversation.')}</strong> ${esc(n.endText||'')}</div>${st.tags.length?`<p class="tiny">You used: ${esc([...new Set(st.tags)].join(', '))}.</p>`:''}<button type="button" class="btn" data-again>Replay and try other choices</button>`
+        :`<div class="opts">${n.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`}</div>`;
+    const lg=$('.chat',e);if(lg&&lg.lastElementChild&&st.log.length)lg.lastElementChild.scrollIntoView({block:'nearest'});
+    if(n.end&&cfg.onEnd)cfg.onEnd(st);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return begin();const b=ev.target.closest('[data-k]');if(!b)return;const n=cfg.nodes[st.node],o=n.opts[+b.dataset.k];
+    if(n.say)st.log.push({c:'',who:cfg.them||'Client',h:esc(n.say)});
+    st.log.push({c:'you',who:cfg.you||'You',h:esc(o.t)});
+    if(o.fb||o.tag)st.log.push({c:'note',h:`${o.tag?`<span class="tag ${o.tone==='good'?'g':o.tone==='bad'?'r':'a'}">${esc(o.tag)}</span> `:''}${esc(o.fb||'')}`});
+    if(o.tag)st.tags.push(o.tag);Object.entries(o.d||{}).forEach(([k,v])=>{const m=(cfg.meters||[]).find(x=>x.id===k);st.m[k]=clamp((st.m[k]||0)+v,0,m?m.max:99);});
+    st.node=o.to;draw();});
+  begin();return{restart:begin};}
+
+/* items: [[question, [4 options], answerIndex, explanation]]  cfg:{pass:.8, onPass()} */
+function quiz(q,items,cfg){cfg=cfg||{};const e=el(q),id=e.id||'quiz';e.classList.add('quiz','stack');
+  e.innerHTML=items.map((it,i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${esc(it[0])}</legend>${it[1].map((o,j)=>`<label><input type="radio" name="${id}q${i}" id="${id}q${i}o${j}" value="${j}"><span>${esc(o)}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')+
+    `<div class="panel" role="status" aria-live="polite"><p class="kit-q" data-res>Answer every question, then check.</p></div><div class="row"><button class="btn primary" type="button" data-check>Check my answers</button><button class="btn" type="button" data-clear>Clear</button></div>`;
+  e.addEventListener('click',ev=>{const res=$('[data-res]',e);
+    if(ev.target.closest('[data-clear]')){$$('input',e).forEach(x=>x.checked=false);$$('.fb',e).forEach(f=>f.hidden=true);res.textContent='Answer every question, then check.';return;}
+    if(!ev.target.closest('[data-check]'))return;let n=0;const miss=items.findIndex((_,i)=>!$(`input[name=${id}q${i}]:checked`,e));
+    if(miss>=0){res.textContent=`Question ${miss+1} still needs an answer.`;$(`#${id}q${miss}o0`).focus();return;}
+    items.forEach((it,i)=>{const ok=+$(`input[name=${id}q${i}]:checked`,e).value===it[2];if(ok)n++;const fb=$(`[data-q="${i}"] .fb`,e);fb.hidden=false;fb.innerHTML=`<span class="${ok?'right':'wrong'}">${ok?'Correct.':'Not quite.'}</span> ${esc(it[3])}`;});
+    const pass=n/items.length>=(cfg.pass||.8);res.textContent=`${n} of ${items.length}. ${pass?'Well done.':'Read the explanations and try again.'}`;if(pass){store.set('quiz',n);if(cfg.onPass)cfg.onPass(n);}});}
+
+const CHECKIN=['Workload','Stress management','Sleep quality','Diet and hydration','Social life'];
+function checkIn(q){const e=el(q);let v=store.get('checkin',null);try{const g=localStorage.getItem('pace-m1-checkin');if(!v&&g)v=JSON.parse(g);}catch(x){}v=v||[5,5,5,5,5];
+  const msg=()=>{const lo=CHECKIN.filter((_,i)=>v[i]<=3);return lo.length?`Low right now: ${lo.join(', ').toLowerCase()}. Worth raising with your mentor. Your own DIMs and SIMs shape how you show up for clients.`:'Thanks for checking in. This stays on your device.';};
+  e.innerHTML=`<div class="stack"><h3>How are you going?</h3><p class="tiny">1 = struggling, 10 = going really well. Only you can see this.</p>${CHECKIN.map((c,i)=>`<label class="ctl" for="ci${i}"><span class="ctl-top"><span>${c}</span><output id="ci${i}o">${v[i]}</output></span><input id="ci${i}" type="range" min="1" max="10" value="${v[i]}" data-i="${i}"></label>`).join('')}<p class="tiny" data-msg role="status">${esc(msg())}</p></div>`;
+  e.addEventListener('input',ev=>{const i=+ev.target.dataset.i;v[i]=+ev.target.value;$('#ci'+i+'o').textContent=v[i];store.set('checkin',v);try{localStorage.setItem('pace-m1-checkin',JSON.stringify(v));}catch(x){}$('[data-msg]',e).textContent=msg();});}
+
+/* cfg: {id, q, lo:'Least', hi:'Most', value, onChange(v)} */
+function scale(q,cfg){const e=el(q);let v=cfg.value==null?null:cfg.value;
+  const draw=()=>{e.innerHTML=`<div class="stack"><p class="lab">${esc(cfg.q)}</p><div class="scale" role="group" aria-label="${esc(cfg.q)}">${Array.from({length:11},(_,i)=>`<button type="button" data-v="${i}" aria-pressed="${v===i}">${i}</button>`).join('')}</div><p class="tiny">0 = ${esc(cfg.lo||'least')} · 10 = ${esc(cfg.hi||'most')}</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;v=+b.dataset.v;draw();if(cfg.onChange)cfg.onChange(v);});draw();return{get:()=>v};}
+
+function acc(q,rows){el(q).innerHTML=rows.map(r=>`<details class="acc"><summary>${esc(r[0])}</summary><div class="body">${r[1]}</div></details>`).join('');}
+function meters(q,rows){el(q).innerHTML=`<div class="meters">${rows.map(m=>`<div class="meter"><span>${esc(m[0])}</span><div class="track"><i style="width:${Math.round(clamp(m[1],0,1)*100)}%${m[3]?';background:'+m[3]:''}"></i></div><b>${esc(m[2]||'')}</b></div>`).join('')}</div>`;}
+
+/* cfg: {hash:'healing', label:'Twin Peaks: protection over time', why:'See the two lines move as tissue heals.'} */
+function painLink(q,cfg){el(q).innerHTML=`<div class="plink"><p class="eyebrow">Understanding Pain</p><p><strong>${esc(cfg.label)}</strong> ${esc(cfg.why||'')}</p><div class="row"><a class="btn sm" href="${PAIN}#${esc(cfg.hash||'start')}" target="_blank" rel="noopener">Open in Understanding Pain ↗</a></div></div>`;}
+
+/* cfg: {actions:[..], mentorQ:'Question to take to your mentor'} */
+function commit(q,cfg){const e=el(q);let s=store.get('commit',{a:-1,own:'',q:''});
+  const draw=()=>{e.innerHTML=`<div class="stack"><h3>Take it to clinic</h3><p class="muted">Pick one thing to try before the next session.</p><div class="opts">${cfg.actions.map((a,i)=>`<button type="button" class="opt${s.a===i?' good':''}" data-a="${i}">${esc(a)}</button>`).join('')}</div>
+    <label class="ctl" for="cm-own"><span class="lab">Or write your own</span><textarea id="cm-own" placeholder="No client names or details.">${esc(s.own)}</textarea></label>
+    <div class="callout navy"><strong>Bring to your mentor:</strong> ${esc(cfg.mentorQ)}</div>
+    <label class="ctl" for="cm-q"><span class="lab">A question of your own for your mentor</span><textarea id="cm-q">${esc(s.q)}</textarea></label><p class="tiny">Kept on this device only.</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;s.a=+b.dataset.a;store.set('commit',s);draw();});
+  e.addEventListener('input',ev=>{if(ev.target.id==='cm-own')s.own=ev.target.value;if(ev.target.id==='cm-q')s.q=ev.target.value;store.set('commit',s);});draw();}
+
+return{$,$$,esc,clamp,store,setId,seg,app,predict,sorter,scenario,quiz,checkIn,scale,acc,meters,painLink,commit,PAIN};
+})();
+
+/* ================= Workshop code starts here: Session 3 ================= */
+(function(){
+const {$,$$,esc,clamp,store,seg}=P;
+P.setId('m1-s3');
+const narrow=()=>window.innerWidth<620;
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- small helpers (same as Session 1) ---------- */
+function note(q,cfg){const e=$(q),k='note-'+cfg.id;
+  e.innerHTML=`<div class="stack"><label class="ctl" for="nt-${cfg.id}"><span class="lab">${esc(cfg.q)}</span><textarea id="nt-${cfg.id}" placeholder="Your own words. No client names or details.">${esc(store.get(k,''))}</textarea></label>
+    <div class="row"><button type="button" class="btn sm" data-cmp>${esc(cfg.btn||'Compare with some examples')}</button><span class="tiny">Kept on this device only.</span></div>
+    <div class="callout" hidden>${cfg.ex.length>1?`<ul>${cfg.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(cfg.ex[0])}</p>`}</div></div>`;
+  $('textarea',e).addEventListener('input',ev=>store.set(k,ev.target.value));
+  $('[data-cmp]',e).addEventListener('click',()=>{const c=$('.callout',e);c.hidden=!c.hidden;});}
+function goals(q,list){const e=$(q);const done=list.map(()=>false);
+  const draw=()=>{e.innerHTML=list.map((g,i)=>`<li class="${done[i]?'done':''}"><span class="tick" aria-hidden="true">✓</span><span>${esc(g.t)}${done[i]?`<small>${esc(g.shows)}</small>`:''}</span></li>`).join('');};
+  draw();return{check(){let ch=false;list.forEach((g,i)=>{if(!done[i]&&g.test()){done[i]=true;ch=true;}});if(ch)draw();},reset(){done.fill(false);draw();}};}
+/* one question, a reason for every option, retry until right */
+function choice(q,cfg){const e=$(q);
+  e.innerHTML=`<div class="stack"><p class="eyebrow">${esc(cfg.label||'What would you say?')}</p><p class="kit-q">${esc(cfg.q)}</p><div class="opts">${cfg.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${esc(o[0])}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`;
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;const o=cfg.opts[+b.dataset.i];b.classList.add(o[1]?'good':'bad');
+    if(o[1])$$('.opt',e).forEach(x=>x.disabled=true);const f=$('.fbk',e);f.hidden=false;f.className='fbk '+(o[1]?'good':'bad');f.innerHTML=`<strong>${o[1]?'Yes.':'Not this one.'}</strong> ${esc(o[2])}`;});}
+/* two-button situations with a reason (Session 1 pattern) */
+function sits(q,cfg){const e=$(q);let n=0;
+  e.innerHTML=cfg.items.map((s,i)=>`<div class="sit" data-i="${i}"><p><strong>${i+1}.</strong> ${esc(s.t)}</p><div class="two">${cfg.choices.map(c=>`<button type="button" class="opt" data-a="${c[0]}">${esc(c[1])}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`).join('');
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;const box=b.closest('.sit'),s=cfg.items[+box.dataset.i],ok=s.a===b.dataset.a;
+    if(!box.dataset.done){box.dataset.done=1;n++;}
+    $$('.opt',box).forEach(x=>{x.classList.remove('good','bad');if(x.dataset.a===s.a)x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('.fbk',box);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?'Yes.':'Have another look.'}</strong> ${esc(s.why)}`;
+    if(n===cfg.items.length&&cfg.onDone)cfg.onDone();});}
+function chips(q,list,set,cls,fn){const e=$(q);
+  const draw=()=>{e.innerHTML=list.map(c=>`<button type="button" class="chip ${cls}" data-c="${esc(c)}" aria-pressed="${set.has(c)}">${esc(c)}</button>`).join('');};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(set.has(c))set.delete(c);else set.add(c);draw();fn(c,set.has(c));});draw();return draw;}
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const pathOf=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+const txt=(x,y,s,o)=>{o=o||{};return `<text x="${x}" y="${y}" ${o.halo?`stroke="${o.halo}" stroke-width="4" paint-order="stroke" stroke-linejoin="round"`:''} font-size="${o.fs||12}" ${o.anchor?`text-anchor="${o.anchor}"`:''} ${o.fw?`font-weight="${o.fw}"`:''} fill="${o.fill||'var(--fg)'}" ${o.base?`dominant-baseline="${o.base}"`:''}>${s}</text>`;};
+const visible=id=>!$('#view-'+id).hidden;
+
+
+function fig(x,y,bend,o){o=o||{};const a=bend*Math.PI/180*72,hx=x+Math.sin(a)*44,hy=y-Math.cos(a)*44;let s=`<g stroke="var(--fg)" stroke-width="4" stroke-linecap="round" fill="none"><path d="M${x},${y} l-9,40 M${x},${y} l9,40"/><path d="M${x},${y} L${hx.toFixed(1)},${hy.toFixed(1)}"/>`;
+  const sx=x+Math.sin(a)*34,sy=y-Math.cos(a)*34;s+=`<path d="M${sx.toFixed(1)},${sy.toFixed(1)} l${(Math.sin(a+.5)*26).toFixed(1)},${(Math.cos(a+.5)*22).toFixed(1)}"/></g><circle cx="${(hx+Math.sin(a)*11).toFixed(1)}" cy="${(hy-Math.cos(a)*11).toFixed(1)}" r="11" fill="var(--surface)" stroke="var(--fg)" stroke-width="3"/>`;
+  const bx=x-Math.cos(a)*9+Math.sin(a)*12,by=y-Math.sin(a)*9-Math.cos(a)*12;
+  if(o.pain)s+=`<path d="M${(bx-18).toFixed(1)},${(by-8).toFixed(1)} l8,6 l-6,4 l10,8" stroke="var(--rose)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o.pain}"/>`;
+  if(o.injury)s+=`<path d="M${(bx+4).toFixed(1)},${(by-6).toFixed(1)} l3,7 l7,1 l-5,5 l2,7 l-7,-4 l-7,4 l2,-7 l-5,-5 l7,-1z" fill="var(--rose)"/>`;
+  if(o.ok)s+=`<circle cx="${(bx+4).toFixed(1)}" cy="${by.toFixed(1)}" r="10" fill="var(--teal)"/><path d="M${(bx-1).toFixed(1)},${by.toFixed(1)} l4,4 l7,-8" stroke="var(--on-accent)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;return s;}
+
+/* ================= START ================= */
+P.predict('#pr1',{q:'What is symptom modification?',opts:['Realigning a joint','An opportunity to challenge negative expectations of movement','A specialist manual technique'],answer:1,why:'It gives the person a different experience of a movement they expected to hurt.'});
+P.predict('#pr2',{q:'What is happening in the body when symptoms change within minutes?',opts:['Tissue has healed','A joint has gone back into place','The nervous system has changed its level of protection'],answer:2,why:'Tissue cannot remodel in two minutes. Protection can change that fast.'});
+P.predict('#pr3',{q:'When is it helpful?',opts:['When the main goal is to modify symptoms and there are no red flags','Always','Only for acute injuries'],answer:0,why:'It is a tool for when changing symptoms is the goal, and only once red flags are cleared.'});
+P.predict('#pr4',{q:'When is it unhelpful?',opts:['When it works too well','When it builds reliance on you or a technique, or when red flags are present','Never'],answer:1,why:'It works as a way to show clients what their body can do. As a ritual they need from you, it backfires. Red flags always come first.'});
+P.checkIn('#checkin');
+$('#modmap').innerHTML=['How to be ethical and evidence based.','Understand pain and how to communicate it.','Deal with pain using symptom modification.','Elicit behaviour change and address misconceptions.','Prescribe exercise and build action plans with a BPS approach.','Put it all together.']
+  .map((m,i)=>`<div class="maptile${i===2?' now':''}"><b>SESSION ${i+1}${i===2?' · TODAY':''}</b><span>${esc(m)}</span></div>`).join('');
+
+/* ================= BASICS ================= */
+const NOT='Structures do not change in minutes. Saying so builds reliance on you.';
+P.sorter('#basics-sort',{title:'Symptom modification…',buckets:[{id:'is',label:'Is…'},{id:'not',label:'…is not'}],doneText:'It changes how a movement is predicted and experienced. It does not fix a structure.',cards:[
+  {t:'An opportunity to challenge negative expectations of movement',b:'is',why:'A different experience of a feared movement.'},
+  {t:'A way to build self-efficacy and reduce fear avoidance around aggravating movements',b:'is',why:'The client finds out what their body can do.'},
+  {t:'A way to reframe beliefs about movement',b:'is',why:'Experience is more convincing than explanation.'},
+  {t:'An aid for bringing aggravating movements back into daily life',b:'is',why:'The change is a doorway back to the activity.'},
+  {t:'A change that is unlikely to be explained by anatomical structures alone',b:'is',why:'Symptoms change faster than any tissue can.'},
+  {t:'Realigning joints back into position',b:'not',why:NOT},
+  {t:'Correcting muscle imbalances',b:'not',why:NOT},
+  {t:'Fixing fascia, scar tissue or trigger points',b:'not',why:NOT},
+  {t:'Fixing posture',b:'not',why:'No single posture causes pain. Variety matters more than position.'},
+  {t:'A highly specific protocol that only a skilled clinician can perform in a certain way',b:'not',why:'Many different approaches work, and the client can learn most of them.'},
+  {t:'A procedure that is crucial for recovery',b:'not',why:'It is one tool. Recovery does not depend on it.'},
+  {t:'A tool you can fix pain with',b:'not',why:'It shows that pain can change. Managing pain is a longer, shared process.'}]});
+$('#basics-say').innerHTML=[0,1,2,3,4].map(i=>`<div class="panel soft" id="say${i}"></div>`).join('');
+[['“I’ll just release that tight muscle.”',['“I’ll loosen off that tight muscle so it stops pulling on your back.”',false,'Still something done to a structure. It suggests the muscle was the problem and you were the fix.'],['“Let’s see if we can help that area feel safer to move.”',true,'It puts the focus on safety and on the client moving.']],
+ ['“Your pelvis was out; I’ve put it back.”',['“Your pelvis has settled back into place now.”',false,'Pelvises do not slip out of place in a way you can feel or fix. This builds reliance on you.'],['“That movement feels freer now. Your body is letting you go further.”',true,'It describes what changed, the movement, without a structural story.']],
+ ['“You’ll need me to do this each week.”',['“Let’s book you in weekly so I can keep this under control.”',false,'Same message: the control sits with you.'],['“Here is how to do this yourself when it tightens up.”',true,'It hands the tool to the client.']],
+ ['“That fixed it.”',['“Great, that’s sorted it.”',false,'Still a fix, and you get the credit.'],['“Interesting. What do you make of that change?”',true,'The client owns the result and updates their own prediction.']],
+ ['“Your posture is causing this.”',['“Let’s correct your posture so this stops.”',false,'Same idea. No single posture is the cause.'],['“Let’s find a few positions that feel comfortable and vary them.”',true,'Variety and comfort, without blame.']]]
+ .forEach((p,i)=>choice('#say'+i,{label:'Say it better',q:p[0],opts:i%2?[p[2],p[1]]:[p[1],p[2]]}));
+
+/* ================= FLAGS ================= */
+const FLAGS=[['Loss of sensation','Can signal nerve compression that needs medical assessment.'],['Major weakness, or inability to move or contract muscles','Can signal significant nerve or muscle injury.'],['Loss of bowel, bladder or sexual function','Possible cauda equina syndrome. Urgent medical review.'],
+  ['Following a major trauma, collision, fall or accident','A fracture or serious injury needs ruling out before any loading.'],['Loss of circulation','A cold, pale or pulseless limb needs urgent medical care.'],['Significant redness, heat or swelling; signs of infection','Possible infection, clot or inflammatory condition. Medical assessment first.']];
+$('#flips').innerHTML=FLAGS.map((f,i)=>`<button type="button" class="flip" data-i="${i}" aria-pressed="false"><small>Red flag</small><span>${esc(f[0])}</span></button>`).join('');
+$('#flips').addEventListener('click',e=>{const b=e.target.closest('.flip');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true',f=FLAGS[+b.dataset.i];b.setAttribute('aria-pressed',on);b.innerHTML=on?`<small>Why it matters</small><span>${esc(f[1])}</span>`:`<small>Red flag</small><span>${esc(f[0])}</span>`;});
+const FN={top:[1,0,['Person referred with a','musculoskeletal condition']],no:[0,1,['No concerning','features']],few:[1,1,['Few concerning','features']],some:[2,1,['Some concerning','features']],
+  plan:[0,2,['Treat as planned','and monitor']],mon:[1,2,['Treat with close','monitoring']],prog:[0,3,['Progress as','expected']],notimp:[1,3,['Not improving, or','new concerning','features']],
+  ref:[2,3,['Further','investigation or','onward referral']],dis:[0,4,['Treatment','proceeds,','discharged']]};
+const FE=[['top','no'],['top','few'],['top','some'],['no','plan'],['plan','prog'],['prog','dis'],['few','mon'],['mon','prog',1],['mon','notimp'],['notimp','ref'],['some','ref']];
+const BR={treat:{set:['top','no','plan','prog','dis'],c:'var(--teal)',cap:'No concerning features: treat as planned and monitor symptoms. If they progress as expected, treatment proceeds and the client is discharged.'},
+  mon:{set:['top','few','mon','prog','notimp','ref','dis'],c:'var(--orange)',cap:'Few concerning features: treat with close monitoring. Either they progress as expected and rejoin the usual path, or they are not improving or develop new concerning features, and you consider further investigation or onward referral.'},
+  ref:{set:['top','some','ref'],c:'var(--rose)',cap:'Some concerning features: consider further investigation or onward referral before going on.'}};
+let flowBr=null;
+function drawFlow(){const n=narrow(),W=n?360:720,cx=n?[62,180,298]:[130,360,590],bw=n?112:200,ys=[8,86,170,254,346],H=n?416:410,fs=n?11:12.5;const B=flowBr?BR[flowBr]:null;
+  const box=k=>{const [c,r,l]=FN[k],w=k==='top'?(n?240:320):bw,h=14+l.length*(fs+3);return{x:cx[c]-w/2,y:ys[r],w,h,cx:cx[c],l};};let s='',e='';
+  FE.forEach(([a,b,dash])=>{const A=box(a),Bb=box(b),on=B&&B.set.includes(a)&&B.set.includes(b);let x1,y1,x2,y2;
+    if(FN[a][1]===FN[b][1]){x1=A.x+A.w;y1=A.y+A.h/2;x2=Bb.x;y2=Bb.y+Bb.h/2;}else{x1=A.cx;y1=A.y+A.h;x2=Bb.cx;y2=Bb.y;}
+    e+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2-3}" stroke="${on?B.c:'var(--muted)'}" stroke-width="${on?3:1.5}" ${dash?'stroke-dasharray="5 4"':''} marker-end="url(#ah${on?'on':''})" opacity="${B&&!on?.35:1}"/>`;});
+  Object.keys(FN).forEach(k=>{const b=box(k),on=B&&B.set.includes(k),fade=B&&!on;
+    s+=`<g data-n="${k}" style="cursor:pointer" opacity="${fade?.4:1}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="9" fill="${on?B.c:'var(--surface)'}" fill-opacity="${on?.18:1}" stroke="${on?B.c:'var(--line)'}" stroke-width="${on?2.5:1.5}"/>${b.l.map((t,i)=>txt(b.cx,b.y+9+(i+.5)*(fs+3),t,{anchor:'middle',fs,fw:700,base:'middle'})).join('')}</g>`;});
+  const mk=c=>`<path d="M0,0 L8,4 L0,8z" fill="${c}"/>`;
+  $('#flow').innerHTML=`<svg viewBox="0 0 ${W} ${H}"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">${mk('var(--muted)')}</marker><marker id="ahon" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">${mk(B?B.c:'var(--muted)')}</marker></defs>${e}${s}</svg>`;
+  $('#flow-cap').textContent=B?B.cap:'Every referral starts at the top. How many concerning features are there?';}
+const nodeBr=k=>['no','plan','prog','dis'].includes(k)?'treat':['few','mon','notimp'].includes(k)?'mon':['some','ref'].includes(k)?'ref':null;
+$('#flow').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(!g)return;flowBr=nodeBr(g.dataset.n);drawFlow();});
+drawFlow();
+const TRI=[
+  {t:'Greg: 5 years of low back pain, worse with sitting, eases with walking, no leg symptoms, general health good.',b:'treat',why:'No concerning features.'},
+  {t:'Low back pain, new numbness in the saddle area and trouble passing urine since yesterday.',b:'ref',why:'Loss of sensation and bladder function. Urgent medical review today.'},
+  {t:'Meg: widespread pain for 10 years, fatigue, poor sleep, no new symptoms.',b:'treat',why:'Long-standing and stable. Stay alert for change.'},
+  {t:'Shoulder pain after falling off a ladder two days ago. Cannot lift the arm at all.',b:'ref',why:'Major trauma and major loss of function.'},
+  {t:'Back pain for 6 weeks, history of breast cancer 4 years ago. Pain wakes her and she cannot get back to sleep.',b:'ref',why:'Cancer history plus true night pain.'},
+  {t:'Knee pain for a year, occasional night ache that settles when he changes position.',b:'mon',why:'Night ache that settles is different from night pain that prevents sleep. Monitor.'},
+  {t:'Calf pain, hot, red and swollen since a long flight.',b:'ref',why:'Signs that need medical assessment before any exercise.'},
+  {t:'Neck pain with occasional pins and needles in one hand when looking up. Strength is normal.',b:'mon',why:'A few concerning features. Retest sensation and strength each session.'},
+  {t:'Low back pain. Has lost 6 kg in two months without trying, and feels generally unwell.',b:'ref',why:'Unexplained weight loss.'},
+  {t:'Hip pain. Everything on paper looks routine, but something feels off to you.',b:['mon','ref'],why:'Gut feeling counts. Monitor closely, discuss with a senior colleague, and refer if it persists. Either answer is accepted.'}];
+P.sorter('#triage',{title:'The triage desk',shuffle:false,buckets:[{id:'treat',label:'Treat as planned'},{id:'mon',label:'Treat with close monitoring'},{id:'ref',label:'Investigate or refer'}],cards:TRI,doneText:'Red flags always come first. If you are unsure, ask a senior colleague before you continue.'});
+let triI=0;$('#triage').addEventListener('click',e=>{if(e.target.closest('[data-again]')){triI=0;flowBr=null;drawFlow();return;}const b=e.target.closest('[data-b]');if(!b)return;const c=TRI[triI++];if(!c)return;flowBr=Array.isArray(c.b)?c.b[0]:c.b;drawFlow();});
+
+/* ================= READING ================= */
+const REG=[['low back',100,142,24,13],['right buttock',116,182,15,13],['back of the right thigh',115,226,11,28],['right calf',115,282,9,24],['right foot',116,322,12,6]];
+function bodySvg(op,o){o=o||{};let s=`<g fill="var(--surface)" stroke="var(--muted)" stroke-width="1.5"><circle cx="100" cy="28" r="18"/><path d="M62,58 Q100,48 138,58 L132,150 L136,172 L64,172 L68,150 Z"/><path d="M62,60 L46,168 L56,170 L70,90"/><path d="M138,60 L154,168 L144,170 L130,90"/><path d="M68,172 L72,318 L96,318 L99,176"/><path d="M132,172 L128,318 L104,318 L101,176"/><ellipse cx="84" cy="324" rx="12" ry="6"/><ellipse cx="116" cy="324" rx="12" ry="6"/></g><line x1="100" y1="60" x2="100" y2="165" stroke="var(--muted)" stroke-dasharray="3 4"/>`;
+  REG.forEach((r,i)=>{if(op[i]>.01)s+=`<ellipse cx="${r[1]}" cy="${r[2]}" rx="${r[3]+3}" ry="${r[4]+3}" fill="var(--rose)" fill-opacity="${(op[i]*.85).toFixed(2)}" stroke="var(--rose)" stroke-opacity="${op[i].toFixed(2)}"/>`;});
+  if(o.pins)s+=`<g fill="var(--orange-ink)" opacity="${o.pins}">${[[108,318],[114,326],[121,320],[126,327],[110,330],[119,313]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2"/>`).join('')}</g>`;
+  return `<svg viewBox="30 0 140 340" style="max-width:220px;margin:0 auto">${s}</svg>`;}
+const opOf=st=>REG.map((_,i)=>i>=st.f&&i<=st.t?.15+.075*st.l:0);
+const where=st=>{const n=REG.slice(st.f,st.t+1).map(r=>r[0]);return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0];};
+const ROUNDS=[
+  {b:{f:0,t:1,l:5},a:{f:0,t:0,l:3},ans:'go',fb:'Intensity is down and the area is smaller. Both changed in the right direction.'},
+  {b:{f:0,t:1,l:5},a:{f:0,t:1,l:5},ans:'mod',fb:'Nothing changed. Try a different intervention.'},
+  {b:{f:0,t:1,l:4},a:{f:0,t:1,l:7},ans:'stop',fb:'Same area, more intense. Stop.'},
+  {b:{f:0,t:2,l:5},a:{f:0,t:3,l:5},ans:'stop',fb:'Same intensity, but it has spread into the calf. Stop.'},
+  {b:{f:1,t:2,l:5},a:{f:0,t:0,l:5},ans:'go',fb:'Same intensity, but it has moved from the thigh back to the low back. That is centralising, a positive change.'},
+  {b:{f:0,t:2,l:6},a:{f:0,t:3,l:5},ans:'stop',fb:'A little less intense, but spreading further down the leg. Peripheralisation wins: stop.'},
+  {b:{f:0,t:1,l:5,rg:'Fingertips to knees'},a:{f:0,t:1,l:5,rg:'Fingertips to mid-shin'},ans:'go',fb:'Pain is unchanged, but range improved. That is a positive modification.'},
+  {b:{f:0,t:1,l:4},a:{f:0,t:1,l:4,pins:1},ans:'stop',fb:'New pins and needles in the foot. Stop, and go back to the red flags.'}];
+let tl={order:[],i:0,state:'base',score:[]};
+function tlStart(){tl.order=ROUNDS.map((_,i)=>i);for(let k=tl.order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[tl.order[k],tl.order[j]]=[tl.order[j],tl.order[k]];}tl.i=0;tl.score=[];tlRound();}
+function tlTiles(st){$('#tl-read').innerHTML=`<div class="tile"><b>${st.l}/10</b><span>Pain</span></div><div class="tile"><b>${st.t-st.f+1}</b><span>Area${st.t>st.f?'s':''}</span></div>${st.rg?`<div class="tile"><b style="font-size:14px">${esc(st.rg)}</b><span>Range</span></div>`:''}`;}
+function tlRound(){const R=ROUNDS[tl.order[tl.i]];tl.state='base';
+  $('#tl-title').textContent=`Client ${tl.i+1} of ${ROUNDS.length}`;$('#tl-pips').innerHTML=ROUNDS.map((_,k)=>`<i class="${tl.score[k]==null?'':tl.score[k]?'good':'bad'}"></i>`).join('');
+  $('#tl-body').innerHTML=bodySvg(opOf(R.b));$('#tl-base').textContent=`Bending forward: ${R.b.l}/10, ${where(R.b)}.`;tlTiles(R.b);
+  ['#tl-after-h','#tl-after','#tl-lights','#tl-fb','#tl-next'].forEach(q=>$(q).hidden=true);$('#tl-try').hidden=false;$$('#tl-lights .opt').forEach(b=>{b.disabled=false;b.className='opt';});}
+$('#tl-try').addEventListener('click',()=>{const R=ROUNDS[tl.order[tl.i]],o0=opOf(R.b),o1=opOf(R.a),t0=performance.now();$('#tl-try').hidden=true;
+  const fin=()=>{$('#tl-body').innerHTML=bodySvg(o1,{pins:R.a.pins});$('#tl-after-h').hidden=false;$('#tl-after').hidden=false;$('#tl-after').textContent=`Bending forward: ${R.a.l}/10, ${where(R.a)}${R.a.pins?', with new pins and needles in the foot':''}.`;tlTiles(R.a);$('#tl-lights').hidden=false;};
+  if(reduced)return fin();(function step(now){const k=clamp((now-t0)/800,0,1),e=k*k*(3-2*k);$('#tl-body').innerHTML=bodySvg(o0.map((v,i)=>v+(o1[i]-v)*e),{pins:R.a.pins?e:0});if(k<1)requestAnimationFrame(step);else fin();})(t0);});
+$('#tl-lights').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;const R=ROUNDS[tl.order[tl.i]],ok=b.dataset.l===R.ans;
+  if(tl.score[tl.i]==null)tl.score[tl.i]=ok;$$('#tl-lights .opt').forEach(x=>{x.disabled=true;if(x.dataset.l===R.ans)x.classList.add('good');});if(!ok)b.classList.add('bad');
+  const f=$('#tl-fb');f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?'Yes.':'Not quite: '+{stop:'stop',mod:'modify',go:'keep going'}[R.ans]+'.'}</strong> ${esc(R.fb)}`;
+  const nx=$('#tl-next');nx.hidden=false;nx.textContent=tl.i<ROUNDS.length-1?'Next client →':`See your score: ${tl.score.filter(Boolean).length} of ${ROUNDS.length}`;
+  $('#tl-pips').innerHTML=ROUNDS.map((_,k)=>`<i class="${tl.score[k]==null?'':tl.score[k]?'good':'bad'}"></i>`).join('');});
+$('#tl-next').addEventListener('click',()=>{if(tl.i<ROUNDS.length-1){tl.i++;tlRound();return;}const n=tl.score.filter(Boolean).length,f=$('#tl-fb');
+  f.className='fbk good';f.innerHTML=`<strong>${n} of ${ROUNDS.length} first time.</strong> Watch both intensity and area. If either gets worse, stop.`;$('#tl-next').textContent='Shuffle and go again';$('#tl-next').onclick=()=>{$('#tl-next').onclick=null;tlStart();};});
+tlStart();
+let cpPrev=2;function drawCp(v){const op=REG.map((_,i)=>i<=v?.6:0);$('#cp-body').innerHTML=bodySvg(op);$('#cp-out').textContent=REG[v][0];
+  $('#cp-read').innerHTML=v>cpPrev?'<strong>Peripheralising.</strong> Discomfort is spreading away from the centre. Stop.':v<cpPrev?'<strong>Centralising.</strong> Discomfort is becoming more isolated towards the centre. A positive change.':v===0?'Isolated to the centre.':'Move the slider to see the area spread or settle.';cpPrev=v;}
+$('#cp').addEventListener('input',e=>drawCp(+e.target.value));drawCp(2);
+const LAD=[['freak','Really freaking out','var(--rose-soft)'],['gut','Upset gut or heart flutters','var(--rose-soft)'],['fat','Fatigued','var(--orange-soft)'],['edge','On edge but OK','var(--orange-soft)'],['rel','Relaxed','var(--teal-soft)'],['vrel','Very relaxed','var(--teal-soft)']];
+$('#ladder').innerHTML=LAD.map((l,i)=>`<div style="background:${l[2]}"><b>${i===0?'DIM':i===5?'SIM':''}</b><span>${l[1]}</span></div>`).join('');
+P.sorter('#ladder-sort',{title:'Where on the ladder?',buckets:LAD.map(l=>({id:l[0],label:l[1]})),doneText:'Breath, gut, energy and attention all show the level of protection. You can see it before the client says a word.',cards:[
+  {t:'Holding her breath as she bends',b:['edge','gut'],why:'Guarding, but still doing it.'},
+  {t:'Chatting and laughing between sets',b:['rel','vrel'],why:'Attention is free for other things.'},
+  {t:'Says her stomach is in knots',b:'gut',why:'The gut is one of the protective outputs.'},
+  {t:'Yawning, heavy limbs, hard to concentrate',b:'fat',why:'Fatigue is a protective output too.'},
+  {t:'Watching every movement closely, but willing to try',b:'edge',why:'Vigilant, and still engaged.'},
+  {t:'Asks to try a harder version',b:['vrel','rel'],why:'Curious and confident.'},
+  {t:'Tearful, refuses to try, says it will snap',b:'freak',why:'Very high protection. Calm first, and do not push.'}]});
+const CATS=[['1 · Things you hear, see, smell, taste, touch',['Looking at an X-ray','Sounds at the dentist'],['Hearing that the scan is all clear','Gentle massage']],
+  ['2 · Things you do',['Only taking pills','Staying at home all the time'],['Gentle exercise','Learning about pain']],
+  ['3 · Things you say',['“It’s just old age”','“I’ve got fibromyalgia”'],['“There is hope”','“I understand what is happening”']],
+  ['4 · Things you think and believe',['Pain is forever'],['Broken bones can heal in 6 weeks','Belief in my health professional']],
+  ['5 · Places you go',['Hospital','Surgeon’s office'],['Hospital','Dance class']],
+  ['6 · People in your life',['Nosey neighbour','Out-of-date health professional'],['Friends who understand me','Up-to-date health professional']],
+  ['7 · Things happening in your body',['Depressed, anxious','Acute inflammation'],['Happy, optimistic','Acute inflammation']]];
+P.acc('#cats',CATS.map(c=>[c[0],`<p><span class="tag r">DIMs</span> ${c[1].map(esc).join(' · ')}</p><p><span class="tag g">SIMs</span> ${c[2].map(esc).join(' · ')}</p>`]));
+P.sorter('#dimsim-sort',{title:'DIM, SIM, or it depends?',buckets:[{id:'d',label:'DIM'},{id:'s',label:'SIM'},{id:'x',label:'It depends'}],doneText:'The same thing can be a DIM for one person and a SIM for the next. Ask, don’t assume.',cards:[
+  {t:'Looking at an X-ray',b:'d',why:'Images of “wear” are often threatening.'},{t:'Hearing that the scan is all clear',b:'s',why:'Evidence of safety.'},
+  {t:'Staying at home all the time',b:'d',why:'Less movement, less company, more time to worry.'},{t:'Learning about pain',b:'s',why:'Understanding lowers threat.'},
+  {t:'“It’s just old age”',b:'d',why:'Implies nothing can change.'},{t:'“There is hope”',b:'s',why:'A reason to engage.'},
+  {t:'Pain is forever',b:'d',why:'A hopeless prediction.'},{t:'Belief in my health professional',b:'s',why:'Trust makes safety cues more convincing.'},
+  {t:'Nosey neighbour',b:'d',why:'Unhelpful stories and judgement.'},{t:'Dance class',b:'s',why:'Movement, music and joy.'},
+  {t:'Hospital',b:'x',why:'Frightening for one person, the place that helped for another.'},
+  {t:'Acute inflammation',b:'x',why:'A sign of injury, and a sign that healing is under way.'},
+  {t:'“I’ve got fibromyalgia”',b:'x',why:'A threat to one person, a relief to have a name for another.'}]});
+(function(){const s=store.get('audit',{}),e=$('#audit');
+  e.innerHTML=CATS.map((c,i)=>`<div class="arow"><p>${esc(c[0])}</p><label class="ctl" for="au-d${i}"><span class="tiny">DIM</span><input type="text" id="au-d${i}" data-k="d${i}" value="${esc(s['d'+i]||'')}" placeholder="No client details"></label><label class="ctl" for="au-s${i}"><span class="tiny">SIM</span><input type="text" id="au-s${i}" data-k="s${i}" value="${esc(s['s'+i]||'')}" placeholder="No client details"></label></div>`).join('');
+  e.addEventListener('input',ev=>{const k=ev.target.dataset.k;if(k){s[k]=ev.target.value;store.set('audit',s);}});
+  $('#audit-cmp').addEventListener('click',()=>{$('#audit-ex').hidden=!$('#audit-ex').hidden;});})();
+P.painLink('#reading-pain',{hash:'my-plan',label:'My DIMs and SIMs.',why:'Clients build their own list here.'});
+
+/* ================= BRAIN: illusions ================= */
+let gRev=false;function drawGrey(){const v=+$('#g-s').value,mix=p=>`color-mix(in srgb, var(--ill-k) ${100-p}%, var(--ill-w))`;
+  const bgL=gRev?'var(--surface)':mix(88),bgD=gRev?'var(--surface)':mix(12),bgRim='none';
+  $('#g-svg').innerHTML=`<svg viewBox="0 0 400 180"><rect x="0" y="0" width="200" height="180" style="fill:${bgL};transition:fill .8s" stroke="${bgRim}"/><rect x="200" y="0" width="200" height="180" style="fill:${bgD};transition:fill .8s" stroke="${bgRim}"/><rect x="65" y="55" width="70" height="70" style="fill:${mix(50)}"/><rect x="265" y="55" width="70" height="70" style="fill:${mix(v)}"/>${gRev?txt(100,150,'50%',{anchor:'middle',fs:13,fw:700})+txt(300,150,v+'%',{anchor:'middle',fs:13,fw:700}):''}</svg>`;
+  $('#g-out').textContent=v+'% lightness';}
+$('#g-s').addEventListener('input',drawGrey);
+$('#g-rev').addEventListener('click',()=>{gRev=!gRev;$('#g-rev').textContent=gRev?'Hide':'Reveal';const v=+$('#g-s').value,f=$('#g-fb');f.hidden=!gRev;
+  f.className='fbk';f.innerHTML=v===50?'<strong>Both are 50%.</strong> You left them identical. Most people see the right one as lighter, because the dark background makes it look brighter.':`<strong>The left square is 50%. You set yours to ${v}%.</strong> ${v<50?'You made it darker to match, because the dark background made the same grey look lighter.':'You made it lighter. Most people go darker. Context changes the grey you see, in both directions.'}`;drawGrey();});
+drawGrey();
+let mRev=false;function drawML(){const L=+$('#m-s').value,top=190,cx=200;const fin=(x,y,d)=>`<path d="M${x},${y} l${d*16},-14 M${x},${y} l${d*16},14" stroke="var(--fg)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  let s=`<line x1="${cx-top/2}" y1="50" x2="${cx+top/2}" y2="50" stroke="var(--fg)" stroke-width="3"/><line x1="${cx-L/2}" y1="130" x2="${cx+L/2}" y2="130" stroke="var(--fg)" stroke-width="3"/>`;
+  if(!mRev)s+=fin(cx-top/2,50,-1)+fin(cx+top/2,50,1)+fin(cx-L/2,130,1)+fin(cx+L/2,130,-1);
+  else s+=`<line x1="${cx-top/2}" y1="40" x2="${cx-top/2}" y2="140" stroke="var(--teal)" stroke-dasharray="4 4"/><line x1="${cx+top/2}" y1="40" x2="${cx+top/2}" y2="140" stroke="var(--teal)" stroke-dasharray="4 4"/>`;
+  $('#m-svg').innerHTML=`<svg viewBox="0 0 400 170">${s}</svg>`;$('#m-out').textContent=L+' units';}
+$('#m-s').addEventListener('input',drawML);
+$('#m-rev').addEventListener('click',()=>{mRev=!mRev;$('#m-rev').textContent=mRev?'Hide':'Reveal';const L=+$('#m-s').value,f=$('#m-fb');f.hidden=!mRev;f.className='fbk';
+  f.innerHTML=Math.abs(L-190)<4?'<strong>Spot on.</strong> Both lines are 190 units. Most people find this hard.':`<strong>The top line is 190 units. Yours is ${L}.</strong> ${L>190?'You made it longer, because inward arrowheads make a line look shorter.':'You made it shorter. The arrowheads still changed what you saw.'}`;drawML();});
+drawML();
+
+/* ---- Inside Meg's brain: neurotags as networks of brain areas (Explain Pain "ignition nodes") ---- */
+const BRN={think:[175,118,'Thinking and predicting','Prefrontal cortex: predicts, evaluates and decides how dangerous things are.',10,-16,'middle'],
+  move:[268,66,'Planning movement','Motor and premotor cortex: plans and sends movement.',-4,-14,'end'],
+  bodymap:[338,70,'Body map','Sensory cortex: the map of where things are happening in the body.',8,-12,'start'],
+  attn:[300,138,'Attention and emotion','Cingulate cortex: attention, emotion and how much something matters.',0,-14,'middle'],
+  state:[232,176,'Body state','Insula: how the body feels on the inside.',-10,4,'end'],
+  fear:[226,240,'Threat','Amygdala: spots threat and drives fear.',-12,6,'end'],
+  stress:[294,250,'Stress','Hypothalamus: stress hormones and the immune system.',0,22,'middle'],
+  relay:[348,176,'Relay','Thalamus: relays and filters incoming signals.',12,4,'start'],
+  mem:[352,236,'Memory','Hippocampus: memory and context. Has this happened here before?',-8,22,'middle'],
+  hear:[410,206,'Hearing','Auditory cortex: hearing, words and music.',12,4,'start'],
+  see:[478,140,'Seeing','Visual cortex: what you see.',0,-14,'middle'],
+  balance:[458,288,'Coordination','Cerebellum: coordinates and smooths movement.',0,30,'middle'],
+  dial:[368,330,'Volume dial','Brainstem: turns signals at the spinal cord up or down.',14,4,'start']};
+const BACT=[['dance',['think','move','bodymap','hear','balance','mem'],'var(--teal)'],['protect',['move','attn','fear','dial','balance'],'var(--orange)'],['pain',['bodymap','relay','attn','state','fear','think'],'var(--rose)']];
+const BMOD={loves:['mem','hear','think'],flare:['mem','fear','state'],prop:['bodymap','balance','move'],noc:['dial','relay','bodymap','state'],social:['think','fear','attn'],cold:['stress','state','bodymap'],
+  scan:['see','think','fear'],careful:['hear','think','fear'],warm:['hear','stress','mem'],teacher:['hear','think','attn'],knows:['think','attn','mem']};
+let brLast=null,brFocus=null;
+const isSim=m=>m[2][0]>0&&m[2][1]<=0;
+function drawBrain(){const n=narrow(),fs=n?19:13,s=mxSc(),w=mxWin(s),mx=Math.max(1,...s);let g='';
+  // brain outline
+  g+=`<path d="M118,200 C95,130 150,52 255,40 C345,28 440,44 496,94 C541,138 541,200 513,228 C492,250 456,252 421,246 C396,262 362,268 332,262 C300,280 250,282 214,268 C174,262 134,240 118,200 Z" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/>`;
+  g+=`<ellipse cx="458" cy="284" rx="56" ry="34" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/><path d="M414,274 q44,-14 88,0 M410,288 q48,-12 96,0 M416,301 q42,-10 84,0" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+  g+=`<path d="M342,258 C346,300 348,330 350,388 L384,388 C382,330 382,300 388,262" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/>`;
+  g+=`<path d="M186,214 C240,194 300,190 368,202 M302,44 C290,92 300,132 290,176 M150,150 q30,-20 60,0 M380,110 q30,-24 60,-4 M420,180 q26,-14 50,4" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+  // signals in from the body
+  const noc=mxOn.has('noc');g+=`<path d="M367,396 L367,340" stroke="${noc?'var(--rose)':'var(--line)'}" stroke-width="3" stroke-dasharray="4 5" class="${noc&&!reduced?'fire':''}"/>`+txt(380,394,'from the body',{fs:n?18:11.5,fill:'var(--muted)'});
+  // action neurotags: thick dotted networks, stronger = bolder
+  const P=k=>BRN[k];
+  BACT.forEach(([id,nodes,col],i)=>{const st=clamp(s[i]/mx,0,1),win=i===w,pts=nodes.map(k=>P(k));
+    const d='M'+pts.map(p=>p[0]+','+p[1]).join(' L')+' Z';
+    g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${(2+6*st).toFixed(1)}" stroke-dasharray="2 6" stroke-linecap="round" opacity="${win?.95:(.12+.4*st).toFixed(2)}" class="${win&&!reduced?'fire':''}"/>`;
+    nodes.forEach(k=>{const p=P(k);g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${(5+9*st*(win?1:.6)).toFixed(1)}" fill="${col}" fill-opacity="${win?.32:(.06+.18*st).toFixed(2)}"/>`;});});
+  // modulation neurotags: small dotted networks, SIM green, DIM red
+  MX.forEach((m,i)=>{if(!mxOn.has(m[0]))return;const nodes=BMOD[m[0]],a=i*2.4,ox=Math.cos(a)*7,oy=Math.sin(a)*7,col=isSim(m)?'var(--teal-ink)':'var(--rose)',hl=brLast===m[0];
+    const pts=nodes.map(k=>[P(k)[0]+ox,P(k)[1]+oy]);g+=`<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')}${nodes.length>2?' Z':''}" fill="none" stroke="${col}" stroke-width="${hl?3:1.8}" stroke-dasharray="3 4" opacity="${hl?1:.6}"/>`;
+    pts.forEach(p=>{g+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${hl?5.5:4}" fill="${col}" stroke="var(--surface)" stroke-width="1.2"/>`;});});
+  // brain areas
+  Object.entries(BRN).forEach(([k,b])=>{const on=brFocus===k;g+=`<g data-br="${k}" style="cursor:pointer"><circle cx="${b[0]}" cy="${b[1]}" r="${on?8:5}" fill="var(--head)" stroke="var(--surface)" stroke-width="2"/><circle cx="${b[0]}" cy="${b[1]}" r="16" fill="transparent"/>${txt(b[0]+b[4],b[1]+b[5],b[2],{fs,fw:on?700:600,anchor:b[6],fill:'var(--fg)',halo:'var(--surface)'})}</g>`;});
+  $('#br-svg').innerHTML=`<svg viewBox="${n?'25 25 565 375':'70 20 520 380'}">${g}</svg>`;
+  const act=MX.filter(m=>mxOn.has(m[0])),ns=act.filter(isSim).length,nd=act.length-ns;
+  $('#br-svg').setAttribute('aria-label',`Meg's brain. ${nd} DIM and ${ns} SIM neurotags active. ${OUTS[w][0]} neurotag is firing most strongly.`);
+  let r;if(brFocus){const b=BRN[brFocus],inA=BACT.filter(a=>a[1].includes(brFocus)).map(a=>OUTS[BACT.indexOf(a)][0]),inM=act.filter(m=>BMOD[m[0]].includes(brFocus)).map(m=>m[1]);
+    r=`<strong>${esc(b[3])}</strong> Part of the ${inA.length?inA.join(', ').toLowerCase()+' neurotag'+(inA.length>1?'s':''):'no action neurotag here'}.${inA.length>1?' Shared areas are why firing one neurotag makes another easier to fire.':''}${inM.length?` Active inputs here: ${inM.map(esc).join('; ')}.`:''}`;}
+  else if(brLast){const m=MX.find(x=>x[0]===brLast),on=mxOn.has(brLast),fx=m[2].map((v,i)=>v?`${OUTS[i][0]} ${v>0?'+':'−'}${Math.abs(v)}`:'').filter(Boolean).join(', ');
+    r=`<strong>${on?'Switched on':'Switched off'}: ${esc(m[1])}.</strong> ${isSim(m)?'A SIM (green)':'A DIM (red)'} that fires in ${BMOD[brLast].map(k=>BRN[k][2].toLowerCase()).join(', ')}. ${on?'It adds':'Removing it takes away'}: ${fx}. ${OUTS[w][0]} is now firing most strongly.`;}
+  else r=`Each dot is a brain area. Dotted lines link areas that fire together as one neurotag. Right now ${nd} DIM${nd===1?'':'s'} and ${ns} SIM${ns===1?'':'s'} are active, and the <strong>${OUTS[w][0].toLowerCase()}</strong> neurotag is firing most strongly.`;
+  $('#br-read').innerHTML=r;}
+$('#br-svg').addEventListener('click',e=>{const g=e.target.closest('[data-br]');if(!g)return;brFocus=brFocus===g.dataset.br?null:g.dataset.br;drawBrain();});
+$('#br-legend').innerHTML='<span><i style="background:var(--teal-ink)"></i>SIM input</span><span><i style="background:var(--rose)"></i>DIM input</span><span><i style="background:var(--teal);height:10px"></i>Dance neurotag</span><span><i style="background:var(--orange);height:10px"></i>Protective movement</span><span><i style="background:var(--rose);height:10px;opacity:.6"></i>Pain neurotag</span>';
+
+/* ---- neurotag mixer ---- */
+const MX=[['loves','Memory of loving dance classes',[2,0,0]],['flare','Memory of a flare-up after dancing',[0,2,1]],['prop','Proprioception: “this feels familiar”',[1,0,0]],['noc','Nociception from stiff tissues',[0,1,1],1],
+  ['social','Social threat: “people think I’m making it up”',[0,1,2]],['cold','Room temperature: cold studio',[0,1,0]],['scan','X-ray or scan findings on her mind',[0,1,2]],['careful','“Be careful of your back”',[0,2,1]],
+  ['warm','Warm room, music she loves',[2,0,-1]],['teacher','A teacher who understands flare-ups',[2,-1,-1]],['knows','Knows a flare is not damage',[1,-1,-2]]];
+const OUTS=[['Dance','free movement','var(--teal)'],['Protective movement','guarding','var(--orange)'],['Pain','stop','var(--rose)']];
+let mxOn,mxSeen={};
+const mxReset=()=>{mxOn=new Set(['noc','loves','flare']);};mxReset();
+const mxSc=()=>{const s=[0,0,0];MX.forEach(m=>{if(mxOn.has(m[0]))m[2].forEach((v,i)=>s[i]+=v);});return s;};
+const mxWin=s=>{const mx=Math.max(...s);return s[2]===mx?2:s[1]===mx?1:0;};
+function megFig(w){const x=65,s=[];if(w===0){s.push('M65,58 L65,100','M65,66 L42,38','M65,66 L90,36','M65,100 L50,138','M65,100 L92,124 L104,134');}
+  else if(w===1){s.push('M65,60 L66,100','M64,68 L52,92 L58,100','M66,68 L78,92 L72,100','M66,100 L56,120 L60,140','M66,100 L76,120 L72,140');}
+  else s.push('M58,66 L68,104','M60,72 L82,98','M60,72 L80,100','M68,104 L60,140','M68,104 L78,140');
+  const head=w===2?[52,48]:w===1?[66,44]:[65,40];
+  return `<svg viewBox="20 10 100 140"><g stroke="var(--fg)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none">${s.map(p=>`<path d="${p}"/>`).join('')}</g><circle cx="${head[0]}" cy="${head[1]}" r="12" fill="var(--surface)" stroke="var(--fg)" stroke-width="3.5"/>${w===2?'<path d="M84,86 l8,4 l-6,4 l9,5" stroke="var(--rose)" stroke-width="3.5" fill="none" stroke-linecap="round"/>':''}${w===0?'<path d="M98,26 q6,-4 10,2 M104,40 q6,-3 9,2" stroke="var(--teal)" stroke-width="2.5" fill="none" stroke-linecap="round"/>':''}</svg>`;}
+function drawMx(){const s=mxSc(),w=mxWin(s),tie=s.filter(v=>v===s[w]).length>1;mxSeen[w]=true;
+  $('#mx-tg').innerHTML=MX.map(m=>{const fx=m[2].map((v,i)=>v?`${OUTS[i][0].split(' ')[0]} ${v>0?'+':'−'}${Math.abs(v)}`:'').filter(Boolean).join(' · '),cls=m[2][0]>0&&m[2][1]<=0?'simx':m[2][0]>0?'mixx':'dimx';
+    return `<button type="button" class="tg ${cls}" data-k="${m[0]}" aria-pressed="${mxOn.has(m[0])}" ${m[3]?'disabled':''}><span class="box" aria-hidden="true">✓</span><span>${esc(m[1])}${m[3]?' (always on)':''}</span><span class="fx">${fx}</span></button>`;}).join('');
+  const mn=Math.min(0,...s),mx=Math.max(1,...s);
+  P.meters('#mx-bars',OUTS.map((o,i)=>[o[0],(s[i]-mn)/(mx-mn||1),String(s[i]),i===w?o[2]:'var(--line)']));
+  $('#mx-win').textContent=`${OUTS[w][0]} wins${tie?' (a tie goes to protection)':''}`;$('#mx-fig').innerHTML=megFig(w);
+  $('#mx-fig').setAttribute('aria-label',w===0?'Meg dancing':w===1?'Meg moving stiffly, guarding':'Meg stopped, holding her back');
+  const why=w===0?'Enough safe, familiar and joyful inputs outweigh the threats. Meg dances, even with stiff tissues sending signals.':w===1?'The threats are strong enough to make her guard. She moves, but stiffly and carefully.':'Threat inputs dominate. The pain neurotag wins and Meg stops. Her tissues are no different from when she danced.';
+  $('#mx-read').textContent=why;drawBrain();mxGoals.check();}
+const mxGoals=goals('#mx-goals',[{t:'Make Pain win.',shows:'Threat inputs are enough on their own. The tissues did not change.',test:()=>mxWin(mxSc())===2},
+  {t:'Make Dance win with nociception still on.',shows:'Nociception is one input among many. It does not decide the output on its own.',test:()=>{const s=mxSc();return s[0]>s[1]&&s[0]>s[2];}},
+  {t:'Find the single input that makes the biggest difference for Meg (below).',shows:'A teacher who understands flare-ups pulls the most weight away from both protection and pain.',test:()=>mxSeen.big}]);
+$('#mx-tg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;if(mxOn.has(k))mxOn.delete(k);else mxOn.add(k);brLast=k;brFocus=null;drawMx();});
+$('#mx-reset').addEventListener('click',()=>{mxReset();brLast=null;brFocus=null;drawMx();});
+drawMx();
+choice('#mx-big',{label:'Challenge 3',q:'Meg can change one thing before her first class back. Which makes the biggest difference?',opts:[
+  ['Warm room, music she loves',false,'A strong SIM for dance, but it does nothing to her protective movement neurotag.'],
+  ['A teacher who understands flare-ups',true,'It adds to dance and takes weight from both protection and pain. It also answers her fear of being disbelieved and of a flare.'],
+  ['Stop thinking about her scan',false,'Helpful, but it only removes a threat. It adds nothing towards dancing. And telling someone not to think about something rarely works.'],
+  ['Proprioception: “this feels familiar”',false,'A small help. One point towards dance.']]});
+$('#mx-big').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&b.classList.contains('good')){mxSeen.big=true;mxGoals.check();}});
+
+/* ================= VIOLATE ================= */
+const EVP={greg:['If I bend forward,','my disc will get worse.'],meg:['If I dance,','I will be in bed for three days.'],susan:['If I lift anything at the gym,','I will hurt my back again.']};
+let ev={c:'greg',p:70,out:'violate',set:new Set(),w:'ask'};
+const SETUPS=[['predict','Ask them to predict out loud first'],['self','Let them do it themselves, not you doing it to them'],['vary','Repeat it in a few different ways'],['debrief','Debrief: “What do you make of that?”']];
+const WORDS=[['fixed','“See, I fixed it.”'],['lucky','“Lucky. Must be a good day.”'],['ask','“What does that tell you about your back?”']];
+function evModel(){const k=ev.set.size;if(ev.out==='match')return{U:0,I:0,exit:'confirm'};
+  let U=70-.5*ev.p+10*k,I=15+.6*ev.p-10*k;if(ev.w==='fixed'){U-=15;I+=10;}if(ev.w==='lucky')I+=25;if(ev.w==='ask')U+=15;U=clamp(U,0,100);I=clamp(I,0,100);return{U,I,exit:U>I?'update':'immune'};}
+const EVN={prior:['Prior',''],int:['Intervention',''],match:['Gets what','they expect'],vio:['Does not get','what they expect'],confirm:['Confirmed and','reinforced'],update:['Prior was wrong:','update, new','neurotag'],immune:['Prior still right:','cognitive','immunisation']};
+function drawEv(){const n=narrow(),m=evModel(),c=EVP[ev.c];
+  const L=n?{W:360,H:410,b:{prior:[120,8,120],int:[120,92,120],match:[10,180,160],vio:[190,180,160],confirm:[10,280,160],update:[190,270,160],immune:[190,346,160]}}:
+    {W:660,H:290,b:{prior:[8,110,118],int:[160,110,118],match:[316,20,150],vio:[316,170,150],confirm:[504,20,150],update:[504,128,150],immune:[504,212,150]}};
+  const path=ev.out==='match'?['prior','int','match','confirm']:['prior','int','vio',m.exit];
+  const box=k=>{const [x,y,w]=L.b[k],l=EVN[k].slice();if(k==='prior')l[1]=ev.p>=67?'high precision':ev.p>=34?'medium precision':'low precision';const lines=l.filter(Boolean);return{x,y,w,h:16+lines.length*16,l:lines};};
+  const col=k=>k==='update'||k==='confirm'&&false?'var(--teal)':k==='immune'?'var(--rose)':k==='confirm'?'var(--orange)':'var(--head)';
+  let e='',s='';[['prior','int'],['int','match'],['int','vio'],['match','confirm'],['vio','update'],['vio','immune']].forEach(([a,b])=>{const A=box(a),B=box(b),on=path.includes(a)&&path.includes(b);
+    const dx=(B.x+B.w/2)-(A.x+A.w/2),dy=(B.y+B.h/2)-(A.y+A.h/2);let x1,y1,x2,y2;
+    if(Math.abs(dx)>Math.abs(dy)*1.2){x1=A.x+A.w;y1=A.y+A.h/2;x2=B.x;y2=B.y+B.h/2;}else{x1=A.x+A.w/2;y1=dy>0?A.y+A.h:A.y;x2=B.x+B.w/2;y2=dy>0?B.y:B.y+B.h;}
+    e+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?'var(--head)':'var(--line)'}" stroke-width="${on?3:1.5}" marker-end="url(#ev${on?'on':''})"/>`;});
+  Object.keys(EVN).forEach(k=>{const b=box(k),on=path.includes(k),cc=col(k);s+=`<g opacity="${on?1:.4}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="9" fill="${on?cc:'var(--surface)'}" fill-opacity="${on?.16:1}" stroke="${on?cc:'var(--line)'}" stroke-width="${on?2.5:1.2}"/>${b.l.map((t,i)=>txt(b.x+b.w/2,b.y+8+(i+.5)*16,t,{anchor:'middle',fs:12,fw:i?400:700,base:'middle'})).join('')}</g>`;});
+  const mk=cc=>`<path d="M0,0 L8,4 L0,8z" fill="${cc}"/>`;
+  $('#ev-svg').innerHTML=`<svg viewBox="0 0 ${L.W} ${L.H}"><defs><marker id="ev" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">${mk('var(--line)')}</marker><marker id="evon" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">${mk('var(--head)')}</marker></defs>${e}${s}</svg>`;
+  P.meters('#ev-meters',[['Belief update',m.U/100,Math.round(m.U)+'','var(--teal)'],['Risk of cognitive immunisation',m.I/100,Math.round(m.I)+'','var(--rose)']]);
+  const who={greg:'Greg',meg:'Meg',susan:'Susan'}[ev.c],hi=ev.p>=67;let r;
+  if(ev.out==='match')r=`${who} got what ${who==='Greg'?'he':'she'} expected. Reality matches the internal model, so the expectation is confirmed and reinforced. Nothing to update.`;
+  else if(m.exit==='update')r=`The expectation was violated, and it could not be explained away. ${hi?'Even a high-precision prior can shift when the client predicts out loud, does it themselves and owns the result.':'A low-precision prior: the brain questions its stored experience and takes in the new information.'} The model updates and a new neurotag starts to form.`;
+  else r=`The expectation was violated, but the belief survived. ${hi?'With a high-precision prior, the brain recalls its stored experience instead of taking in the new information.':''} ${ev.w==='lucky'?'“Lucky” gave it an easy exit: an exception to the rule.':ev.w==='fixed'?'“I fixed it” gave the credit to you, so nothing about the back was learned.':'The result was too easy to explain away.'} This is cognitive immunisation.`;
+  if(ev.out==='violate'&&ev.w==='fixed')r+=' It also builds reliance on you.';
+  $('#ev-read').textContent=r;$('#ev-p-out').textContent=hi?'High':ev.p>=34?'Medium':'Low';
+  $('#ev-p-say').textContent=hi?'“Four specialists told me and I’ve seen the MRI.”':ev.p>=34?'“It hurt last time I tried.”':'“It usually hurts, I think.”';
+  $('#ev-pred').innerHTML=`<span class="muted">If I do this:</span> ${esc(c[0])} <span class="muted">then I will experience this:</span> ${esc(c[1])}`;
+  $('#ev-tg').innerHTML=SETUPS.map(t=>`<button type="button" class="tg simx" data-k="${t[0]}" aria-pressed="${ev.set.has(t[0])}"><span class="box" aria-hidden="true">✓</span><span>${esc(t[1])}</span><span></span></button>`).join('');
+  $('#ev-words').innerHTML=WORDS.map(w=>`<button type="button" class="opt" data-w="${w[0]}" aria-pressed="${ev.w===w[0]}">${esc(w[1])}</button>`).join('');
+  evGoals.check();}
+const evGoals=goals('#ev-goals',[{t:'Get a big belief update (60 or more) with a high-precision prior. What did it take?',shows:'All four set-up moves and the right words afterwards. The violation has to be owned by the client and hard to explain away.',test:()=>{const m=evModel();return ev.p>=67&&ev.out==='violate'&&m.U>=60;}},
+  {t:'Produce a violation that changes nothing.',shows:'Violated, and immunised. The result was explained away.',test:()=>ev.out==='violate'&&evModel().exit==='immune'},
+  {t:'Find the words afterwards that waste a good result.',shows:'Same intervention, same result. What you say afterwards decides what the client learns.',test:()=>ev.out==='violate'&&ev.set.size>=3&&ev.w!=='ask'}]);
+seg('#ev-client','data-v',v=>{ev.c=v;drawEv();},'greg');seg('#ev-out','data-v',v=>{ev.out=v;drawEv();},'violate');
+$('#ev-p').addEventListener('input',e=>{ev.p=+e.target.value;drawEv();});
+$('#ev-tg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(ev.set.has(k))ev.set.delete(k);else ev.set.add(k);drawEv();});
+$('#ev-words').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;ev.w=b.dataset.w;drawEv();});
+drawEv();
+
+/* ================= LAB: test, intervene, retest (casework game) ================= */
+P.predict('#lab-pred',{q:'Is it better to make the intervention more challenging or less challenging than the baseline test?',opts:['Always easier','Always harder','It depends on the person’s level of protection and what they expect'],answer:2,why:'High alert usually needs safety first. A relaxed system with a strong prediction often needs a challenge. Test it in the cases below.'});
+
+const CH=['Proprioception','Touch and pressure','Vision','Attention','Load','Prediction','Breath and arousal','Meaning'];
+const CAT={assist:{n:'Assisted movement',t:'e',ch:[0,4,5]},support:{n:'Support or pressure elsewhere',t:'e',ch:[1,0,5]},task:{n:'External or functional task',t:'e',ch:[3,2,7]},lever:{n:'Shorter lever',t:'e',ch:[4,0]},
+  gravity:{n:'Change position or gravity',t:'e',ch:[4,0,2]},rhythm:{n:'Change speed or rhythm',t:'e',ch:[0,3,6]},settle:{n:'Settle first: breathe, then imagine it',t:'e',ch:[6,5]},challenge:{n:'Make it harder (DIM SIM)',t:'h',ch:[4,3,5]}};
+const SCREEN_OK=['No recent trauma or accident','No new numbness, tingling or weakness','No bladder or bowel changes','No unexplained weight loss, night pain or feeling unwell'];
+const CASES={
+ greg:{who:'Greg, 45',joint:'Low back',ini:'G',obs:'Holds his breath and braces before he bends. Asks, “Is this safe?”',prot:'high',prior:'high',priorTxt:'“My spine is crumbling. Bending will make it worse.”',
+  moves:{flex:{n:'Forward bend',view:'side',full:95,L:50,p:6,reg:'back',d:'Fingertips towards the floor.'},ext:{n:'Backward bend',view:'side',full:30,L:28,p:1,reg:'back',d:'Hands on hips, lean back.',neg:1}},main:'flex',
+  fit:{assist:1,support:2,task:2,lever:1,gravity:1,rhythm:1,settle:1,challenge:1},
+  mods:{assist:'Bend holding a dowel planted in front of him',support:'Hands sliding down the front of his thighs',task:'Reach to pick a basketball up off a chair',lever:'Hands on hips, small hip hinge',gravity:'Lying on his back, rocking knees to chest',rhythm:'Slow rhythmic bends, breathing out on the way down',settle:'Three slow breaths, then picture the bend first',challenge:'Hip hinge holding a light kettlebell'},
+  ladder:['Pick a basketball up off a chair','Pick it up off the floor','Pick it up and shoot hoops with the kids'],goal:'shooting hoops with his kids'},
+ meg:{who:'Meg, 55',joint:'Shoulder',ini:'M',obs:'Chatting, a little guarded, watching her arm closely but keen to try.',prot:'edge',prior:'high',priorTxt:'“If I lift my arm up high it will flare for days.”',
+  moves:{abd:{n:'Abduction',view:'front',full:170,L:100,p:5,reg:'shoulder',d:'Arm out to the side and up.'},flex:{n:'Flexion',view:'side',full:170,L:155,p:2,reg:'shoulder',d:'Arm forwards and up.'}},main:'abd',
+  fit:{assist:2,support:1,task:1,lever:1,gravity:2,rhythm:2,settle:1,challenge:1},
+  mods:{assist:'Cable-assisted abduction, slow on the way down',support:'Her other hand pressing lightly over the top of the shoulder',task:'Catch and throw a soft ball out to the side',lever:'Abduction with the elbow bent',gravity:'Abduction lying on her back',rhythm:'Arm swings out to the side, to music',settle:'Breathe out slowly, then picture the movement',challenge:'Abduction holding a light band'},
+  ladder:['Arm out to the side to music, no help','Reach to hang a scarf on a hook','Her old dance class arm sequence'],goal:'dancing again'},
+ jared:{who:'Jared, 43',joint:'Knee',ini:'J',obs:'Laughing, keen, asks “What’s next?” before you finish.',prot:'relaxed',prior:'high',priorTxt:'“The scans show arthritis. Stairs will always hurt.”',
+  moves:{step:{n:'Step down',view:'side',full:75,L:40,p:5,reg:'knee',d:'Step down off a box, slowly.',leg:'step'},squat:{n:'Squat',view:'side',full:120,L:110,p:2,reg:'knee',d:'Squat as low as is comfortable.',leg:'squat'}},main:'step',
+  fit:{assist:0,support:0,task:1,lever:0,gravity:0,rhythm:1,settle:0,challenge:2},
+  mods:{assist:'Step down holding a rail',support:'Hand pressing just above the knee',task:'Step down to tap a target on the floor with the heel',lever:'Smaller step from a lower box',gravity:'Lying, sliding the heel along the floor',rhythm:'Step-downs to a beat',settle:'Picture the step first',challenge:'Step-downs holding a 10 kg kettlebell, like his amp'},
+  ladder:['Down three stairs','Down a full flight at normal pace','Down the stairs carrying his amp to a gig'],goal:'playing gigs and running again'},
+ mary:{who:'Mary, 73',joint:'Hip',ini:'M',obs:'Grips the bench, eyes fixed on her foot, asks you to stay close.',prot:'high',prior:'low',priorTxt:'“I’m not sure what it will do.”',
+  moves:{lift:{n:'Knee lift',view:'side',full:100,L:55,p:5,reg:'hip',d:'Standing, lift the knee towards the chest.',leg:'lift'},squat:{n:'Squat to a chair',view:'side',full:90,L:85,p:3,reg:'hip',d:'Sit down towards a chair and stand back up.',leg:'squat'}},main:'lift',
+  fit:{assist:1,support:2,task:1,lever:1,gravity:2,rhythm:2,settle:1,challenge:0},
+  mods:{assist:'A strap under the foot to help the knee up',support:'Holding the bench with both hands',task:'Tap the top of a low cone with her foot',lever:'Knee lift with the knee fully bent',gravity:'Seated knee lifts',rhythm:'Marching to a salsa beat',settle:'Slow breaths, warm heat pack on the hip first',challenge:'Knee lift with an ankle weight'},
+  ladder:['March on the spot holding the bench','Step up onto a low step','Kneel to the garden bed and stand up again'],goal:'gardening and salsa'},
+ kath:{who:'Kath, 50',joint:'Neck',ini:'K',obs:'Shoulders up, jaw tight, talking quickly but willing.',prot:'edge',prior:'high',priorTxt:'“My physio said my traps are tight and overactive.”',
+  moves:{rot:{n:'Rotation to the right',view:'front',full:80,L:45,p:6,reg:'neck',d:'Turn the head to look over the right shoulder.',neck:'rot'},lat:{n:'Side bend to the right',view:'front',full:45,L:40,p:2,reg:'neck',d:'Ear towards the right shoulder.',neck:'lat'}},main:'rot',
+  fit:{assist:1,support:1,task:2,lever:0,gravity:1,rhythm:1,settle:2,challenge:1},
+  mods:{assist:'Her hands gently guide her head',support:'A folded towel around the neck, held forwards',task:'Eyes lead: follow a moving target and let the head follow',lever:'Small, easy turns first',gravity:'Lying down, rolling the head on a pillow',rhythm:'Slow turns, breathing out with each one',settle:'Shoulders down, three slow breaths first',challenge:'Turning to look while walking and talking'},
+  ladder:['Look over her shoulder while walking','Turn to talk to students at the back of the room','Shoulder check reversing the car'],goal:'driving and climbing again'},
+ sam:{who:'Sam, 38',joint:'Neck',ini:'S',obs:'New referral. Holding his left arm close.',prot:'high',prior:'low',flag:true,
+  screen:['Car accident two days ago','New tingling and weakness in the left hand','Dropped a cup this morning'],moves:{rot:{n:'Rotation',view:'front',full:80,L:30,p:7,reg:'neck',neck:'rot'}},main:'rot',fit:{},mods:{},ladder:[]}};
+const CORDER=['greg','meg','jared','mary','kath','sam'];
+const STEPS=['Joint','Screen','Movement','Baseline','Decide','Intervene','Retest','Build it back','Debrief'];
+let stars=store.get('lab-stars',{}),L=null;
+function newCase(id){L={id,step:1,move:null,base:null,mods:[],tried:[],frame:'neutral',active:true,predict:false,res:null,attempts:0,firstGood:0,called:null,rung:0,cap:0,reds:0,dbf:{},dbfMiss:false,log:[],protGuess:null,anim:0,cur:null};}
+const C=()=>CASES[L.id],M=()=>C().moves[L.move];
+
+/* ---- figure drawing ---- */
+const rad=d=>d*Math.PI/180,pt=(p,len,a)=>[p[0]+len*Math.sin(rad(a)),p[1]+len*Math.cos(rad(a))];
+function figure(mv,ang,o){o=o||{};const view=mv.view,cat=o.cat;let s='',J={};const ln=(a,b,w)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="var(--fg)" stroke-width="${w||7}" stroke-linecap="round"/>`;
+  const lever=cat==='lever';
+  if(view==='side'){let A=[150,240],K,Pv,tr=0,swing=null,box='';
+    const leg=mv.leg||'stand';
+    if(leg==='squat'||leg==='step'){if(leg==='step'){A=[150,196];box=`<rect x="108" y="196" width="80" height="44" rx="4" fill="var(--surface-2)" stroke="var(--muted)"/>`;}
+      const k=leg==='squat'||leg==='step'?ang:0,ts=k*.45;K=[A[0]+55*Math.sin(rad(ts)),A[1]-55*Math.cos(rad(ts))];const ph=ts-k;Pv=[K[0]+55*Math.sin(rad(ph)),K[1]-55*Math.cos(rad(ph))];tr=k*.35;
+      if(leg==='step')swing=[Pv,[Pv[0]+20,Pv[1]+50],[Pv[0]+26,Math.min(240,Pv[1]+104)]];}
+    else{K=[150,185];Pv=[150,130];if(leg==='lift'){const K2=pt(Pv,55,ang),A2=[K2[0]-(lever?-10:0),K2[1]+55];swing=[Pv,K2,lever?[K2[0]-30,K2[1]+44]:A2];}}
+    if(mv.reg==='back')tr=mv.neg?-ang:ang;
+    const T=[Pv[0]+66*Math.sin(rad(tr)),Pv[1]-66*Math.cos(rad(tr))],H=[Pv[0]+88*Math.sin(rad(tr)),Pv[1]-88*Math.cos(rad(tr))];
+    let armA=mv.reg==='shoulder'?ang:0,el=lever&&mv.reg==='shoulder'?90:8;if(mv.reg==='back')armA=mv.neg?0:-tr*0+0;
+    const Sh=[Pv[0]+60*Math.sin(rad(tr)),Pv[1]-60*Math.cos(rad(tr))],E=pt(Sh,36,armA),Hd=pt(E,34,armA+el);
+    s+=box+`<line x1="20" y1="240" x2="280" y2="240" stroke="var(--line)" stroke-width="3"/>`;
+    if(swing)s+=ln(swing[0],swing[1])+ln(swing[1],swing[2]);
+    s+=ln(A,K)+ln(K,Pv)+ln(Pv,T,8)+ln(Sh,E,6)+ln(E,Hd,6)+`<circle cx="${H[0].toFixed(1)}" cy="${H[1].toFixed(1)}" r="14" fill="var(--surface)" stroke="var(--fg)" stroke-width="4"/>`;
+    J={hand:Hd,foot:swing?swing[2]:A,head:H,reg:mv.reg==='back'?[Pv[0]-14*Math.cos(rad(tr))+20*Math.sin(rad(tr)),Pv[1]-20*Math.cos(rad(tr))-14*Math.sin(rad(tr))]:mv.reg==='shoulder'?Sh:mv.reg==='knee'?K:Pv,thigh:[(Pv[0]+K[0])/2,(Pv[1]+K[1])/2],top:T};}
+  else{const Pv=[150,138],T=[150,72],SL=[126,80],SR=[174,80];s+=`<line x1="20" y1="240" x2="280" y2="240" stroke="var(--line)" stroke-width="3"/>`;
+    s+=ln([140,138],[137,188])+ln([137,188],[136,238])+ln([160,138],[163,188])+ln([163,188],[164,238])+ln(Pv,T,10)+ln(SL,SR,7);
+    s+=ln(SL,[118,124],6)+ln([118,124],[116,166],6);
+    const a=mv.reg==='shoulder'?ang:4,el=lever&&mv.reg==='shoulder'?-80:-4,dir=-1;
+    const E=[SR[0]+36*Math.sin(rad(a)),SR[1]+36*Math.cos(rad(a))],Hd=[E[0]+34*Math.sin(rad(a+el*dir*-1)),E[1]+34*Math.cos(rad(a+el*dir*-1))];
+    s+=ln(SR,E,6)+ln(E,Hd,6);
+    const Nb=[150,66],tilt=mv.neck==='lat'?ang:0,Hc=[Nb[0]+22*Math.sin(rad(tilt)),Nb[1]-22*Math.cos(rad(tilt))],rot=mv.neck==='rot'?ang:0,sx=Math.sin(rad(rot));
+    s+=ln([150,72],Nb,7)+`<g transform="rotate(${tilt} ${Hc[0].toFixed(1)} ${Hc[1].toFixed(1)})"><ellipse cx="${Hc[0].toFixed(1)}" cy="${Hc[1].toFixed(1)}" rx="${(15-3*Math.abs(sx)).toFixed(1)}" ry="16" fill="var(--surface)" stroke="var(--fg)" stroke-width="4"/>`+
+      [-6,6].map(dx=>`<circle cx="${(Hc[0]+dx*Math.cos(rad(rot))+9*sx).toFixed(1)}" cy="${(Hc[1]-3).toFixed(1)}" r="${(2.4*(1-.5*Math.abs(sx)*(dx*sx>0?0:1))).toFixed(1)}" fill="var(--fg)"/>`).join('')+
+      `<path d="M${(Hc[0]+12*sx).toFixed(1)},${(Hc[1]+1).toFixed(1)} l${(4*sx).toFixed(1)},5" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round"/></g>`;
+    if(mv.neck==='rot'){const ix=86,iy=44,na=rad(rot);s+=`<g><circle cx="${ix}" cy="${iy}" r="17" fill="var(--surface)" stroke="var(--fg)" stroke-width="2.5"/><path d="M${(ix+17*Math.sin(na)-6*Math.cos(na)).toFixed(1)},${(iy+17*Math.cos(na)+6*Math.sin(na)).toFixed(1)} L${(ix+27*Math.sin(na)).toFixed(1)},${(iy+27*Math.cos(na)).toFixed(1)} L${(ix+17*Math.sin(na)+6*Math.cos(na)).toFixed(1)},${(iy+17*Math.cos(na)-6*Math.sin(na)).toFixed(1)}Z" fill="var(--fg)"/></g>`+txt(ix,iy-24,'from above',{anchor:'middle',fs:11,fill:'var(--muted)'});}
+    J={hand:Hd,foot:[164,238],head:Hc,reg:mv.reg==='shoulder'?SR:[150,64],top:T,shoulderTop:[SR[0],SR[1]-10]};}
+  // props
+  let pr='';const hd=J.hand,ft=J.foot;
+  if(cat==='assist'){if(mv.reg==='shoulder')pr=`<circle cx="${(hd[0]+30).toFixed(1)}" cy="22" r="9" fill="none" stroke="var(--teal)" stroke-width="3"/><line x1="${(hd[0]+30).toFixed(1)}" y1="31" x2="${hd[0].toFixed(1)}" y2="${hd[1].toFixed(1)}" stroke="var(--teal)" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="${(hd[0]+39).toFixed(1)}" y1="22" x2="${(hd[0]+39).toFixed(1)}" y2="120" stroke="var(--teal)" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+    else if(mv.reg==='neck')pr=`<path d="M${J.head[0]-20},${J.head[1]+4} q-6,-18 8,-26 M${J.head[0]+20},${J.head[1]+4} q6,-18 -8,-26" stroke="var(--teal)" stroke-width="3" fill="none"/>`;
+    else pr=`<line x1="${(hd[0]+14).toFixed(1)}" y1="${(hd[1]-6).toFixed(1)}" x2="${(hd[0]+14).toFixed(1)}" y2="240" stroke="var(--teal)" stroke-width="5" stroke-linecap="round"/>`;}
+  if(cat==='support'){const sp=mv.reg==='back'?J.thigh:mv.reg==='shoulder'&&view==='front'?J.shoulderTop:mv.reg==='neck'?[J.head[0],J.head[1]+22]:mv.reg==='hip'?[hd[0]+14,hd[1]]:J.reg;
+    pr=mv.reg==='hip'?`<rect x="${(hd[0]+6).toFixed(1)}" y="${(hd[1]-4).toFixed(1)}" width="60" height="10" rx="4" fill="var(--teal)" opacity=".7"/><line x1="${(hd[0]+16).toFixed(1)}" y1="${(hd[1]+6).toFixed(1)}" x2="${(hd[0]+16).toFixed(1)}" y2="240" stroke="var(--teal)" stroke-width="4"/>`:`<circle cx="${sp[0].toFixed(1)}" cy="${sp[1].toFixed(1)}" r="13" fill="var(--teal)" fill-opacity=".3" stroke="var(--teal)" stroke-width="2.5"/>`;}
+  if(cat==='task'){const tp=mv.reg==='knee'||mv.reg==='hip'?[ft[0]+10,ft[1]-(mv.reg==='hip'?60:0)]:mv.reg==='neck'?[J.head[0]+80,J.head[1]-6]:[hd[0]+(mv.reg==='back'?16:22),hd[1]+(mv.reg==='back'?4:-14)];
+    pr=`<circle cx="${tp[0].toFixed(1)}" cy="${tp[1].toFixed(1)}" r="10" fill="var(--orange)" stroke="var(--orange-ink)" stroke-width="2"/>`+(mv.reg==='neck'?`<path d="M${tp[0]+14},${tp[1]} l10,0 m-4,-4 l4,4 l-4,4" stroke="var(--orange-ink)" stroke-width="2" fill="none"/>`:'');}
+  if(cat==='rhythm')pr=txt(J.head[0]+24,J.head[1]-14,'♪ ♫',{fs:16,fw:700,fill:'var(--teal-ink)'});
+  if(cat==='settle')pr=`<path d="M${J.head[0]+20},${J.head[1]+4} q8,-4 0,-8 M${J.head[0]+28},${J.head[1]+8} q12,-8 0,-16" stroke="var(--teal)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  if(cat==='challenge'){if(mv.reg==='knee'||mv.reg==='back')pr=`<path d="M${hd[0]-9},${hd[1]+4} h18 l3,18 h-24z" fill="var(--rose)" stroke="var(--fg)" stroke-width="1.5"/><path d="M${hd[0]-5},${hd[1]+4} q5,-9 10,0" stroke="var(--fg)" stroke-width="2.5" fill="none"/>`;
+    else if(mv.reg==='hip')pr=`<rect x="${(ft[0]-10).toFixed(1)}" y="${(ft[1]-16).toFixed(1)}" width="20" height="10" rx="3" fill="var(--rose)"/>`;
+    else if(mv.reg==='neck')pr=txt(J.head[0]+26,J.head[1]-18,'“…and then”',{fs:12,fw:700,fill:'var(--rose)'});
+    else pr=`<line x1="${hd[0].toFixed(1)}" y1="${hd[1].toFixed(1)}" x2="${(150+(hd[0]>150?30:-30))}" y2="236" stroke="var(--rose)" stroke-width="3"/>`;}
+  // pain mark
+  const pm=o.pain||0;if(pm>.02){const r=J.reg;s+=`<g opacity="${clamp(pm,0,1).toFixed(2)}"><circle cx="${r[0].toFixed(1)}" cy="${r[1].toFixed(1)}" r="${(10+12*pm).toFixed(1)}" fill="var(--rose)" fill-opacity=".25"/><path d="M${(r[0]-20).toFixed(1)},${(r[1]-10).toFixed(1)} l8,5 l-6,5 l9,6" stroke="var(--rose)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;}
+  let out=s+pr;if(cat==='gravity')out=`<rect x="40" y="226" width="220" height="10" rx="5" fill="var(--surface-2)" stroke="var(--line)"/><g transform="translate(50 18) rotate(-90 150 150) scale(.8)">${s.replace(/<line x1="20" y1="240"[^>]*>/,'')}${pr}</g>`;
+  return out;}
+function dial(mv,ang,base,onset){const full=mv.full,cx=110,cy=96,R=74,toA=v=>Math.PI-Math.PI*clamp(v/full,0,1),P2=v=>[cx+R*Math.cos(toA(v)),cy-R*Math.sin(toA(v))];
+  const arc=(a,b,col,w,dash)=>{const p1=P2(a),p2=P2(b),large=0;return `<path d="M${p1[0].toFixed(1)},${p1[1].toFixed(1)} A${R},${R} 0 ${large} 1 ${p2[0].toFixed(1)},${p2[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="4 5"':''} stroke-linecap="round"/>`;};
+  let s=arc(0,full,'var(--line)',10,false);const on=Math.min(ang,onset);s+=arc(0,on,'var(--teal)',10);if(ang>onset)s+=arc(onset,ang,'var(--rose)',10);
+  if(base!=null){const b=P2(base);s+=`<line x1="${cx}" y1="${cy}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="var(--head)" stroke-width="2" stroke-dasharray="3 3"/>`+txt(b[0],b[1]-10,'baseline',{anchor:'middle',fs:11,fill:'var(--head)',halo:'var(--surface-2)'});}
+  s+=txt(cx,cy-8,Math.round(ang)+'°',{anchor:'middle',fs:22,fw:700,fill:'var(--head)',halo:'var(--surface-2)'})+txt(cx,cy+12,'of '+full+'° available',{anchor:'middle',fs:11,fill:'var(--muted)'});
+  return `<svg viewBox="0 0 220 112" style="max-width:240px;margin:0 auto">${s}</svg>`;}
+
+/* ---- model ---- */
+function retestModel(){const c=C(),cats=L.mods,best=cats[0],sec=cats[1],f=k=>c.fit[k]||0,dim=k=>CAT[k].t==='h';const why=[];
+  let s=f(best)+(sec?.5*f(sec):0);
+  const pr=c.prot;if(pr==='high'){if(dim(best)){s-=2.5;why.push('Too much threat for today. A harder version raised protection.');}else{s+=.5;why.push('On a high-alert day, an easier, safer version brought protection down.');}}
+  else if(pr==='relaxed'){if(dim(best)){s+=1;why.push('A relaxed system with a strong prediction: the challenge clearly violated what he expected.');if(c.prior==='high'&&L.frame==='anti')s+=1;}else{s=Math.min(s-1,1);why.push('Nothing much to calm. The easier version barely changed anything. Try a challenge.');}}
+  else why.push(dim(best)?'A manageable challenge for someone on edge but OK.':'A safer-feeling version for someone on edge but OK.');
+  if(f(best)>=2)why.push(`It fits ${c.who.split(',')[0]}: ${CAT[best].n.toLowerCase()} speaks to what worries ${['meg','mary','kath'].includes(L.id)?'her':'him'}.`);
+  if(L.frame==='fragile'){s-=1.5;why.push('Your words were a DIM.');}else if(L.frame==='anti'){s+=.5;why.push('Anti-fragile framing added safety.');}
+  if(L.active)s+=.5;else{s-=.5;why.push('Done to them, not by them: less ownership, and it builds reliance on you.');}
+  if(L.predict){s+=c.prior==='high'?.6:.3;why.push('They predicted out loud first, so the result was a clear expectation violation.');}
+  if(sec)why.push('Combining two context changes added a little more.');
+  if(pr==='relaxed'&&!dim(best))s=clamp(s,.2,1.1);
+  const o=s<0?-1:s<1.2?0:s<2.6?1:2;return{o,why};}
+function retestNumbers(o){const m=M(),b=L.base,full=m.full;const Lr=o<0?b.L*.82:o===0?b.L+2:o===1?b.L+.4*(full-b.L):b.L+.75*(full-b.L);
+  const p=clamp(o<0?b.p+2:o===0?b.p:o===1?b.p-2:b.p-4,0,10),on=o<0?b.on*.8:o===0?b.on:Math.max(b.on,Lr*(o===2?.9:.75));return{L:Math.round(Lr),p,on};}
+
+/* ---- animation ---- */
+function animate(target,onset,pain,cat,done){const m=M(),t0=performance.now(),tok=++L.anim;
+  const frame=a=>{const pm=a>onset?pain/10*clamp((a-onset)/Math.max(1,target-onset),0,1):0;$('#st-fig').innerHTML=`<svg viewBox="35 0 230 250">${figure(m,a,{cat,pain:pm})}</svg>`;$('#st-dial').innerHTML=dial(m,a,L.base&&L.step>=6?L.base.L:null,onset);};
+  if(reduced){frame(target);done&&done();return;}
+  (function step(now){if(tok!==L.anim)return;const k=clamp((now-t0)/1400,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;frame(target*e);if(k<1)requestAnimationFrame(step);else{done&&done();}})(t0);}
+function stillPose(cat){const m=M();if(!m){$('#st-fig').innerHTML=`<svg viewBox="35 0 230 250">${figure({view:C().joint==='Neck'||C().joint==='Shoulder'?'front':'side',reg:'none'},0,{})}</svg>`;$('#st-dial').innerHTML='';return;}
+  $('#st-fig').innerHTML=`<svg viewBox="35 0 230 250">${figure(m,0,{cat})}</svg>`;$('#st-dial').innerHTML=dial(m,0,null,m.L*.55);}
+
+/* ---- UI ---- */
+function starHtml(n){return `<span class="stars" aria-label="${n} of 3 stars">${[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('')}</span>`;}
+function drawBoard(){$('#cb').innerHTML=CORDER.map(id=>{const c=CASES[id],n=stars[id]||0;return `<button type="button" class="case" data-c="${id}" aria-pressed="${L&&L.id===id}"><b>${esc(c.who)}</b><small>${c.flag?'New referral: neck':esc(c.joint)}</small>${starHtml(n)}</button>`;}).join('');
+  const tot=CORDER.reduce((a,id)=>a+(stars[id]||0),0),solved=CORDER.filter(id=>stars[id]).length;$('#cb-total').textContent=`${solved} of 6 solved · ${tot} of 18 stars`;}
+function drawSteps(){$('#steps').innerHTML=STEPS.map((t,i)=>{const n=i+1,done=L&&L.step>n,cur=L&&L.step===n;return `<li><button type="button" data-s="${n}" class="${done?'done':''}" ${cur?'aria-current="step"':''} ${!L||n>L.step||(n===1)?(n===1&&L?'':'disabled'):''}><span class="n">${done?'✓':n}</span>${t}</button></li>`;}).join('');}
+function drawHead(){if(!L){$('#st-head').innerHTML='<p class="muted">Pick a case from the board to begin.</p>';return;}const c=C();
+  $('#st-head').innerHTML=`<div class="avatar" aria-hidden="true">${c.ini}</div><div class="who"><strong>${esc(c.who)} · ${esc(c.flag?'Neck (new referral)':c.joint)}</strong><span class="obs">${esc(c.obs)}</span>${c.priorTxt&&L.step>=4?`<span class="obs">Prediction: ${esc(c.priorTxt)}</span>`:''}</div>`;}
+function drawNt(){const cat=L&&L.mods.length?L.mods:[];const on=new Set();cat.forEach(k=>CAT[k].ch.forEach(i=>on.add(i)));
+  $('#st-nt').innerHTML=`<span class="tiny" style="margin-right:4px">Neurotag inputs changed:</span>`+CH.map((c,i)=>`<span class="nt${on.has(i)?' on':''}">${c}</span>`).join('');}
+function drawRead(){const m=L&&L.move?M():null;if(!m||!L.base){$('#st-read').innerHTML='';return;}const b=L.base,r=L.res&&L.res.n;
+  $('#st-read').innerHTML=`<div class="tile"><b>${b.L}°</b><span>Baseline range</span></div><div class="tile"><b>${b.p}/10</b><span>Baseline pain</span></div>`+(r?`<div class="tile"><b>${r.L}°</b><span>Retest range (${r.L-b.L>=0?'+':''}${r.L-b.L}°)</span></div><div class="tile"><b>${r.p}/10</b><span>Retest pain</span></div>`:'');}
+function logRow(t,d){L.log.push({t,d});$('#st-log').innerHTML=L.log.slice().reverse().map((l,i)=>`<div><span class="n">${L.log.length-i}</span><span class="d ${l.d==='g'?'dn':l.d==='r'?'up':''}">${l.d==='g'?'better':l.d==='r'?'worse':l.d==='a'?'same':'·'}</span><span>${l.t}</span></div>`).join('');}
+function say(h){$('#st-say').innerHTML=h;}
+function render(){drawBoard();drawSteps();drawHead();drawNt();drawRead();const e=$('#st-ctl');if(!L){e.innerHTML='<h3>Start here</h3><p>Choose a case from the board. Each one is a person from this module with a painful joint. Work through the nine steps of the procedure.</p><p class="tiny">Your stars are kept on this device.</p>';say('The procedure: screen, test, decide, change the context, retest, then build it back to the real task.');$('#st-fig').innerHTML='';$('#st-dial').innerHTML='';$('#st-log').innerHTML='<p class="tiny">No runs yet.</p>';return;}
+  const c=C(),st=L.step;let h='';
+  if(st===2){const facts=c.screen||SCREEN_OK;h=`<h3>2. Screen for red flags</h3><p>Before any test: is this ours to treat?</p><ul>${facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div class="two"><button type="button" class="opt" data-a="clear">Clear to test</button><button type="button" class="opt" data-a="refer">Stop and refer</button></div><div class="fbk" id="ctl-fb" hidden></div>`;}
+  if(st===3){h=`<h3>3. Choose a movement</h3><p>Pick a movement this joint performs. Which one is the problem?</p><div class="opts">${Object.entries(c.moves).map(([k,m])=>`<button type="button" class="opt" data-m="${k}">${esc(m.n)}<br><span class="tiny">${esc(m.d||'')}</span></button>`).join('')}</div>`;}
+  if(st===4){h=`<h3>4. Baseline test</h3><p>${esc(M().n)}. ${esc(M().d||'')} Ask them to go until they would normally stop.</p><button type="button" class="btn primary" data-a="base">Run the baseline test</button><div id="ctl-after" hidden><p class="tiny" style="margin-top:8px">Rate it: range, pain, where pain starts, and how they move.</p><button type="button" class="btn" data-a="to5">Next: decide →</button></div>`;}
+  if(st===5){h=`<h3>5. Read it and decide</h3><p class="lab">How protected is ${esc(c.who.split(',')[0])} today?</p><div class="pick">${[['high','High alert'],['edge','On edge but OK'],['relaxed','Relaxed']].map(p=>`<button type="button" class="opt" data-p="${p[0]}">${p[1]}</button>`).join('')}</div><div class="fbk" id="ctl-pfb" hidden></div>
+    <p class="lab" style="margin-top:10px">What next?</p><div class="opts"><button type="button" class="opt" data-d="go">Proceed to intervention: painful or limited</button><button type="button" class="opt" data-d="no">No intervention needed: comfortable, full range</button></div><div class="fbk" id="ctl-fb" hidden></div>`;}
+  if(st===6){const sec=L.res&&L.res.o>=0&&L.mods.length===1;h=`<h3>6. ${sec?'Combine a second change (optional)':'Change the context'}</h3><p class="tiny">Same movement, different neurotag. ${sec?'Add one more change to the one that worked.':'Pick one change.'}</p>
+    <div class="mods">${Object.keys(CAT).map(k=>`<button type="button" class="mod${L.tried.includes(k)?' tried':''}" data-k="${k}" aria-pressed="${L.cur===k}"><span class="tg2 ${CAT[k].t}">${CAT[k].t==='h'?'Harder · DIM SIM':'Easier · SIM SIM'}</span><b>${esc(CAT[k].n)}</b><span>${esc(c.mods[k])}</span></button>`).join('')}</div>
+    <div class="toggles" style="margin-top:8px"><button type="button" class="tg simx" data-t="predict" aria-pressed="${L.predict}"><span class="box" aria-hidden="true">✓</span><span>Ask them to predict out loud first</span><span></span></button><button type="button" class="tg simx" data-t="active" aria-pressed="${L.active}"><span class="box" aria-hidden="true">✓</span><span>They do it themselves (not done to them)</span><span></span></button></div>
+    <p class="lab" style="margin-top:8px">How you frame it</p><div class="seg" id="ctl-frame" role="group" aria-label="Framing"><button type="button" data-v="fragile">Fragile</button><button type="button" data-v="neutral">Neutral</button><button type="button" data-v="anti">Anti-fragile</button></div>
+    <p class="tiny" id="ctl-frame-say"></p><button type="button" class="btn primary" data-a="run" ${L.cur?'':'disabled'}>Run the intervention</button>`;}
+  if(st===7){h=`<h3>7. Retest</h3><p>Same baseline movement, same instructions.</p><button type="button" class="btn primary" data-a="retest" ${L.res&&L.res.n?'hidden':''}>Retest the baseline</button><div id="ctl-call" ${L.res&&L.res.n?'':'hidden'}><p class="lab" style="margin-top:8px">Compared with baseline, it is…</p><div class="lights">${[['r','Worse','var(--rose)'],['a','Same','var(--orange)'],['g','Better','var(--teal)']].map(x=>`<button type="button" class="opt" data-l="${x[0]}"><i style="background:${x[2]}"></i>${x[1]}</button>`).join('')}</div><div class="fbk" id="ctl-fb" hidden></div><div class="row" id="ctl-next" style="margin-top:8px"></div></div>`;}
+  if(st===8){const R=[c.mods[L.mods[0]]].concat(c.ladder);h=`<h3>8. Build it back</h3><p class="tiny">SAID: the body adapts specifically to the demands imposed on it. Fade the modification back towards ${esc(c.goal)}. Practise the real thing, in real places.</p>
+    <div class="rungs">${R.map((r,i)=>`<div class="rg${i===L.rung?' at':''}${i<L.rung?' done':''}"><span class="n">${i<L.rung?'✓':i+1}</span><span>${esc(r)}${i===0?' <span class="tiny">(your modification)</span>':''}</span><span class="lt" style="background:${i<=L.rung?'var(--teal)':'var(--line)'}"></span></div>`).join('')}</div>
+    <div id="ctl-cap"></div>${L.rung<3?`<div class="opts" style="margin-top:8px"><button type="button" class="opt" data-b="rep">Repeat with variety: change speed, direction or place</button><button type="button" class="opt" data-b="next">Next rung</button>${L.rung<2?'<button type="button" class="opt" data-b="skip">Skip a rung</button>':''}</div>`:`<button type="button" class="btn primary" data-a="to9" style="margin-top:8px">Next: debrief →</button>`}<div class="fbk" id="ctl-fb" hidden></div>`;}
+  if(st===9){h=`<h3>9. Debrief and plan</h3>`+DBF.map((q,i)=>`<div class="stack" style="gap:6px;margin-bottom:10px"><p class="lab">${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button type="button" class="opt${L.dbf[i]===j?(o[1]?' good':' bad'):''}" data-q="${i}" data-j="${j}">${esc(o[0])}</button>`).join('')}</div>${L.dbf[i]!=null?`<div class="fbk ${q.o[L.dbf[i]][1]?'good':'bad'}">${esc(q.o[L.dbf[i]][2])}</div>`:''}</div>`).join('')+`<div id="ctl-solved"></div>`;}
+  if(st===10){h=solvedHtml();}
+  e.innerHTML=h;
+  if(st===6){seg('#ctl-frame','data-v',v=>{L.frame=v;$('#ctl-frame-say').textContent=FR[v];},L.frame);$('#ctl-frame-say').textContent=FR[L.frame];}
+  if(st===8)P.meters('#ctl-cap',[['Capacity banked',L.cap/4,['None','A little','Some','Plenty','Lots'][clamp(L.cap,0,4)],'var(--teal)']]);
+  if(st===9)maybeSolve();}
+const FR={fragile:'“Careful, we don’t want to aggravate it.”',neutral:'“Let’s try this and see.”',anti:'“This is living tissue that adapts. Let’s see what it does.”'};
+const DBF=[{q:'What do you say after a good retest?',o:[['“See, I fixed it.”',false,'The credit goes to you, and so does the control. It builds reliance.'],['“What do you make of that?”',true,'They own the result and update their own prediction.'],['“Your joint was just stuck.”',false,'A structural story that is not true, and it makes the body sound fragile.']]},
+  {q:'What is the home plan?',o:[['Avoid the movement until next session',false,'Avoidance leaves the old prediction untested.'],['Come back weekly so I can do it for you',false,'Reliance on you, and no practice in real life.'],['A version they can do themselves, varied, most days, building towards the real task',true,'Independence, variety and specificity.']]},
+  {q:'How will you know it is working?',o:[['Pain right after the session',false,'Within-session change is a doorway. It does not tell you about the weeks ahead.'],['Range on the day',false,'Useful, but it can swing from day to day.'],['Track the real task across sessions, for example a goal they named',true,'Judge it across sessions, by what they can do.']]}];
+function solvedHtml(){const n=stars[L.id]||0,c=C();return `<div class="solved"><p class="eyebrow">Case solved</p>${starHtml(L.earned||n)}<p>${c.flag?'Good catch. Red flags come first.':esc(`${c.who.split(',')[0]} is on the way to ${c.goal}.`)}</p><ul style="text-align:left">${(L.why||[]).map(w=>`<li>${w}</li>`).join('')}</ul><div class="row" style="justify-content:center"><button type="button" class="btn primary" data-a="nextcase">Next case →</button><button type="button" class="btn" data-a="again">Replay this case</button></div></div>`;}
+function finish(earned,why){L.earned=earned;L.why=why;stars[L.id]=Math.max(stars[L.id]||0,earned);store.set('lab-stars',stars);L.step=10;render();say(`<strong>Case solved: ${earned} of 3 stars.</strong> ${CORDER.every(id=>stars[id])?'Every case on the board is solved.':'Pick another case from the board.'}`);}
+function maybeSolve(){if(Object.keys(L.dbf).length<3||DBF.some((q,i)=>!q.o[L.dbf[i]][1]))return;
+  const s1=L.firstGood>0&&L.firstGood<=2,s2=L.reds===0,s3=!L.dbfMiss;finish(Math.max(1,[s1,s2,s3].filter(Boolean).length),
+    [`${s1?'★':'☆'} A better retest within two interventions${s1?'':` (it took ${L.firstGood||L.attempts})`}`,`${s2?'★':'☆'} Built back to the real task without a flare`,`${s3?'★':'☆'} Debrief right first time`]);}
+const ctl=$('#st-ctl');
+ctl.addEventListener('click',e=>{if(!L)return;const c=C(),b=e.target.closest('button');if(!b||b.disabled)return;const fb=$('#ctl-fb');
+  const a=b.dataset.a;
+  if(a==='nextcase'){const nx=CORDER.find(id=>!stars[id])||CORDER[(CORDER.indexOf(L.id)+1)%CORDER.length];newCase(nx);startCase();return;}
+  if(a==='again'){newCase(L.id);startCase();return;}
+  if(L.step===2&&a){const ok=(a==='refer')===!!c.flag;fb.hidden=false;fb.className='fbk '+(ok?'good':'bad');
+    if(c.flag){if(ok)finish(L.missFlag?2:3,['★ Spotted trauma plus new neurological signs','★ Stopped before any testing','★ Referred for medical assessment']);else{L.missFlag=true;fb.innerHTML='<strong>Look again.</strong> A recent car accident with new tingling and weakness in the hand. This needs medical assessment before any testing.';logRow('Cleared a referral with red flags','r');}return;}
+    if(ok){fb.innerHTML='<strong>Clear.</strong> No red flags. Carry on.';logRow('Screened: no red flags','');L.step=3;setTimeout(render,500);}else fb.innerHTML='<strong>No red flags here.</strong> None of these is a concern. It is ours to treat.';return;}
+  if(L.step===3&&b.dataset.m){L.move=b.dataset.m;L.base=null;stillPose();L.step=4;render();say(`${esc(M().n)}. Run the baseline test.`);return;}
+  if(a==='base'){b.disabled=true;const m=M();L.base={L:m.L,p:m.p,on:Math.round(m.L*.55)};animate(m.L,L.base.on,m.p,null,()=>{$('#ctl-after').hidden=false;drawRead();
+      say(`<strong>Baseline:</strong> ${m.L}° of ${m.full}°, ${m.p}/10. Pain starts at about ${L.base.on}°. ${c.obs}`);logRow(`Baseline: ${esc(m.n)} ${m.L}°, ${m.p}/10`,'');});return;}
+  if(a==='to5'){L.step=5;render();return;}
+  if(L.step===5&&b.dataset.p){const ok=b.dataset.p===c.prot;$$('[data-p]',ctl).forEach(x=>{x.classList.remove('good','bad');if(x.dataset.p===c.prot)x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('#ctl-pfb');f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?'Yes.':'Look again.'}</strong> ${esc(c.obs)} ${c.prot==='high'?'That is high alert: lead with safety.':c.prot==='edge'?'On edge but OK: either way can work, framing matters.':'Relaxed: easier versions may do little. A challenge may be needed.'}`;return;}
+  if(L.step===5&&b.dataset.d){const m=M(),needs=m.p>=4||m.L<.8*m.full,ok=(b.dataset.d==='go')===needs;fb.hidden=false;fb.className='fbk '+(ok?'good':'bad');
+    if(!needs){fb.innerHTML=ok?`<strong>Right.</strong> ${m.L}° and ${m.p}/10 is comfortable. Choose the movement that is the problem.`:`<strong>Not needed.</strong> ${m.L}° and ${m.p}/10 is comfortable. Pick the movement ${c.who.split(',')[0]} came in about.`;setTimeout(()=>{L.step=3;L.move=null;L.base=null;render();stillPose();},1600);return;}
+    if(ok){fb.innerHTML='<strong>Yes.</strong> Painful and limited: proceed to an intervention.';setTimeout(()=>{L.step=6;render();say('Reproduce the same movement while changing the neurotag and the context.');},600);}else fb.innerHTML=`<strong>Have another look.</strong> ${m.L}° of ${m.full}° at ${m.p}/10 is limited and painful.`;return;}
+  if(L.step===6){if(b.dataset.k){L.cur=b.dataset.k;render();stillPose(L.cur);drawNtPreview();return;}
+    if(b.dataset.t){L[b.dataset.t]=!L[b.dataset.t];b.setAttribute('aria-pressed',L[b.dataset.t]);return;}
+    if(a==='run'&&L.cur){const k=L.cur;if(L.res&&L.res.o>=0&&L.mods.length===1)L.mods=[L.mods[0],k];else L.mods=[k];if(!L.tried.includes(k))L.tried.push(k);L.cur=null;L.res=null;drawNt();
+      const m=M(),easier=CAT[k].t==='e',tgt=easier?Math.min(m.full,m.L+.35*(m.full-m.L)):Math.min(m.full,m.L+.15*(m.full-m.L));
+      say(`<strong>${esc(c.mods[k])}.</strong> ${L.predict?'They predict out loud first. ':''}${FR[L.frame]}`);
+      animate(tgt,tgt*.8,easier?Math.max(0,m.p-3):m.p,k,()=>{L.step=7;render();});ctl.querySelectorAll('button').forEach(x=>x.disabled=true);return;}}
+  if(a==='retest'){L.attempts++;const R=retestModel(),n=retestNumbers(R.o);L.res={o:R.o,why:R.why,n:null};b.hidden=true;
+    animate(n.L,n.on,n.p,null,()=>{L.res.n=n;drawRead();$('#ctl-call').hidden=false;say(`<strong>Retest:</strong> ${n.L}° (baseline ${L.base.L}°), ${n.p}/10 (baseline ${L.base.p}/10).`);});return;}
+  if(L.step===7&&b.dataset.l){const want=L.res.o<0?'r':L.res.o===0?'a':'g',ok=b.dataset.l===want;$$('[data-l]',ctl).forEach(x=>{x.disabled=true;if(x.dataset.l===want)x.classList.add('good');});if(!ok)b.classList.add('bad');
+    fb.hidden=false;fb.className='fbk '+(ok?'good':'bad');fb.innerHTML=`<strong>${ok?'Yes':'It was '+{r:'worse',a:'the same',g:'better'}[want]}.</strong> `+L.res.why.map(esc).join(' ');
+    logRow(`${esc(L.mods.map(k=>CAT[k].n).join(' + '))}${L.frame!=='neutral'?' · '+L.frame:''}`,want);
+    if(want==='g'&&!L.firstGood)L.firstGood=L.attempts;
+    const nx=$('#ctl-next');nx.innerHTML=want==='g'?`<button type="button" class="btn primary" data-a="to8">Build it back →</button>${L.mods.length===1&&L.res.o<2?'<button type="button" class="btn" data-a="combine">Combine a second change</button>':''}`
+      :`<button type="button" class="btn primary" data-a="again6">${want==='r'?'Regress: try an easier change':'Try a different change'}</button>${want==='a'&&L.mods.length===1?'<button type="button" class="btn" data-a="combine">Combine a second change</button>':''}`;return;}
+  if(a==='again6'){L.mods=[];L.res=null;L.step=6;render();stillPose();return;}
+  if(a==='combine'){L.step=6;render();stillPose();return;}
+  if(a==='to8'){L.step=8;L.rung=0;L.cap=L.res.o>=2?2:1;render();say(`Rung 1 is the modification that worked. Now fade it back towards ${esc(c.goal)}.`);return;}
+  if(L.step===8&&b.dataset.b){const t=b.dataset.b,R=[c.mods[L.mods[0]]].concat(c.ladder);let col,msg;
+    if(t==='rep'){L.cap=Math.min(4,L.cap+1);col='g';msg=`Repeated “${R[L.rung]}” with variety. More capacity banked, and the new learning spreads beyond one exact movement.`;}
+    else{const jump=t==='next'?1:2,need=L.rung+jump;if(L.cap>=need){L.rung+=jump;col='g';msg=`Up to “${R[L.rung]}”. It felt fine.`;}
+      else if(L.cap===need-1){L.rung+=jump;col='a';msg=`Up to “${R[L.rung]}”. A little uncomfortable, and it settled within the session. That is exploring the yellow.`;L.cap=Math.max(L.cap,L.rung);}
+      else{col='r';L.reds++;L.rung=Math.max(0,L.rung-1);L.cap=Math.max(1,L.cap-1);msg='Too big a jump. It flared. Drop back a rung, then build again. A flare is one trial, not the end.';}
+      if(col==='g')L.cap=Math.max(L.cap,L.rung);}
+    logRow(esc(msg.split('.')[0]),col);render();const f=$('#ctl-fb');f.hidden=false;f.className='fbk '+(col==='g'?'good':col==='a'?'ok':'bad');f.innerHTML=esc(msg);
+    animate(M().full*(.6+.1*L.rung),M().full*.9,col==='r'?7:col==='a'?3:1,null,null);return;}
+  if(a==='to9'){L.step=9;render();say('Last step: what you say, what they do at home, and how you will judge it.');return;}
+  if(L.step===9&&b.dataset.q){const i=+b.dataset.q,j=+b.dataset.j;if(L.dbf[i]!=null&&DBF[i].o[L.dbf[i]][1])return;if(!DBF[i].o[j][1])L.dbfMiss=true;L.dbf[i]=j;render();return;}});
+function drawNtPreview(){const on=new Set(CAT[L.cur].ch);$('#st-nt').innerHTML=`<span class="tiny" style="margin-right:4px">Neurotag inputs this changes:</span>`+CH.map((c,i)=>`<span class="nt${on.has(i)?' on':''}">${c}</span>`).join('');}
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled||!L)return;const n=+b.dataset.s;if(n===1){L=null;render();return;}if(n<L.step&&n>=3){L.step=n;if(n<=3){L.move=null;L.base=null;}if(n<=6){L.res=null;L.mods=[];}render();stillPose();}});
+$('#cb').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;newCase(b.dataset.c);startCase();});
+function startCase(){L.step=2;$('#st-log').innerHTML='';render();stillPose();say(`<strong>${esc(C().who)}.</strong> ${esc(C().flag?'A new referral has arrived.':'Painful '+C().joint.toLowerCase()+'.')} Start with the screen.`);
+  if(innerWidth<900)$('#st-head').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}
+L=null;render();
+P.acc('#evid',[
+  ['Symptom change is real, and it is a doorway','<p>Clinicians can rate symptom responses reliably (the Shoulder Symptom Modification Procedure: test, apply a procedure, retest, combine procedures that partly help). There is no evidence that the change alone improves long-term outcomes. Use it inside education and graded exercise, not as a stand-alone fix.</p><p class="tiny">Lewis JS et al. BMJ Open Sport Exerc Med 2016.</p>'],
+  ['It is not about structures','<p>Changes within minutes are best explained by the nervous system, expectation, context and the relationship, not by realigning or releasing tissue. Contextual factors such as your words, your touch, the setting and the client’s beliefs can enhance or blunt the result.</p><p class="tiny">Testa M, Rossettini G. Man Ther 2016.</p>'],
+  ['Neurotags, DIMs and SIMs','<p>Pain is one output of a protective neurotag. Change enough of the inputs (proprioception, touch, vision, attention, load, prediction, meaning) and a different output can win. Each intervention here lights up the inputs it changes.</p><p class="tiny">Moseley GL, Butler DS. Explain Pain Supercharged 2017.</p>'],
+  ['The imprecision hypothesis: make it precise and varied','<p>In persistent pain, protection can spread to movements that only resemble the original one, because the learning is “blurred”. New, precise and varied experiences of the movement help. That is why “repeat with variety” builds capacity.</p><p class="tiny">Moseley GL, Vlaeyen JWS. Pain 2015.</p>'],
+  ['Expectation violation and inhibitory learning','<p>Learning is strongest when the outcome clearly differs from the prediction. Ask for the prediction first, vary the practice, and practise in several contexts, because new learning can stay tied to the place it was learned.</p><p class="tiny">Craske MG et al. Behav Res Ther 2014.</p>'],
+  ['Bodily relearning','<p>Protection responses can be retaught through insight and movement exploration, with progressions and regressions, physical stress management and mindfulness. Exploration, not correction.</p><p class="tiny">Boyd BS. Bodily Relearning. Noigroup 2023.</p>'],
+  ['SAID: specific adaptation to imposed demands','<p>Tissues and the nervous system adapt to the specific demands placed on them. A modified movement that feels safe is a starting point. Build it back towards the real task (the stairs, the dance class, the car) so the new learning transfers.</p>']]);
+
+P.sorter('#frame-sort',{title:'Fragile or anti-fragile?',buckets:[{id:'f',label:'Fragile'},{id:'a',label:'Anti-fragile'}],doneText:'Anti-fragile words describe a body that adapts. Fragile words describe one that breaks.',cards:[
+  {t:'“Your disc is worn.”',b:'f',why:'A dead part wearing out.'},{t:'“Backs are built to bend.”',b:'a',why:'Normal function, stated plainly.'},
+  {t:'“Don’t let your knees go past your toes.”',b:'f',why:'A rule that implies danger.'},{t:'“Let’s see how much your shoulder is happy with today.”',b:'a',why:'Curious, and it changes day to day.'},
+  {t:'“You have a weak core.”',b:'f',why:'A deficit to blame.'},{t:'“This gets stronger the more you use it.”',b:'a',why:'Adaptation.'},
+  {t:'“Protect your back when you lift.”',b:'f',why:'Implies the back is at risk.'},{t:'“Your body adapts to what you ask of it.”',b:'a',why:'Living, plastic tissue.'}]});
+const ORD=['Self-movement at home','Self-movement with a prop','Clinician-guided movement','Clinician-applied technique'];let ordPick=[],ordShow=[2,0,3,1];
+function drawOrd(){$('#order').innerHTML=ordShow.map(i=>{const k=ordPick.indexOf(i);return `<button type="button" class="opt${k>=0?' ok':''}" data-o="${i}" ${k>=0?'disabled':''}><span class="n">${k>=0?k+1:''}</span>${esc(ORD[i])}</button>`;}).join('');}
+$('#order').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;ordPick.push(+b.dataset.o);drawOrd();if(ordPick.length===4){const ok=ordPick.every((v,i)=>v===i),f=$('#order-fb');f.hidden=false;f.className='fbk '+(ok?'good':'bad');
+  f.innerHTML=ok?'<strong>Yes.</strong> Start with what the client can do on their own. Use yourself and equipment only when you need to.':`<strong>Not quite.</strong> Most independent first: ${ORD.join(' → ')}.`;}});
+$('#order-reset').addEventListener('click',()=>{ordPick=[];$('#order-fb').hidden=true;drawOrd();});drawOrd();
+note('#note-ext',{id:'ext',q:'Benefits of external cues?',btn:'Compare',ex:['External cues focus on the task or the environment: “push the floor away”, “reach for the shelf”. They tend to produce more automatic, fluid movement and take attention off the sore area.']});
+note('#note-int',{id:'int',q:'Benefits of internal cues?',btn:'Compare',ex:['Internal cues focus on the body: “squeeze your glutes”. They can help someone find or feel a movement, but can increase guarding and self-monitoring.']});
+P.sorter('#cue-sort',{title:'Internal or external cue?',buckets:[{id:'i',label:'Internal'},{id:'e',label:'External'}],doneText:'Lean on external cues when someone is guarding. Use internal cues briefly, to help them find a movement.',cards:[
+  {t:'“Push the floor away.”',b:'e',why:'Focus on the floor.'},{t:'“Squeeze your glutes.”',b:'i',why:'Focus on a muscle.'},{t:'“Reach for the shelf.”',b:'e',why:'Focus on a target.'},
+  {t:'“Brace your core.”',b:'i',why:'Focus on the trunk muscles. It can also increase guarding.'},{t:'“Tap the target on the wall.”',b:'e',why:'Focus on a target.'},{t:'“Keep your knees pushed out.”',b:'i',why:'Focus on a body part.'}]});
+
+/* ================= CLINIC + CHECK ================= */
+P.commit('#commit',{actions:['Before a symptom modification, ask the client to predict out loud what will happen.','Use test, intervene, retest once, and ask “What do you make of that?” instead of explaining.','Swap one fragile phrase for an anti-fragile one.','Teach one client a version they can do without you.','Run the red-flag list in your head at one initial consult.'],
+  mentorQ:'Show your mentor one SIM SIM and one DIM SIM for the same baseline movement. Ask them to play a client with a high-precision prior.'});
+$('#clinic-links').innerHTML='<div id="cl1"></div><div id="cl2"></div>';
+P.painLink('#cl1',{hash:'my-plan',label:'My DIMs and SIMs.',why:'Let a client build their own list after a symptom modification.'});
+P.painLink('#cl2',{hash:'explore',label:'Add DIMs and SIMs and watch protection change.',why:'Useful when a client asks why a movement felt different.'});
+P.quiz('#quiz',[
+  ['Symptom modification mainly works by…',['realigning joints','lengthening fascia','changing the nervous system’s prediction and level of protection','strengthening weak muscles'],2,'Protection can change in minutes. Structures cannot.'],
+  ['Which is a red flag?',['Morning stiffness','Loss of bladder control with back pain','Pain after sitting','A disc bulge on MRI'],1,'Possible cauda equina syndrome. Urgent medical review.'],
+  ['After an intervention the pain is a little less but now runs further down the leg. You should…',['keep going','modify','stop','add load'],2,'Peripheralisation wins over a small drop in intensity.'],
+  ['Centralisation means symptoms are…',['spreading away from the spine','becoming more isolated towards the centre','getting stronger','appearing on both sides'],1,'A positive change.'],
+  ['A client reinterprets a pain-free movement as “just lucky”. This is…',['a SIM','deep conceptual change','cognitive immunisation','centralisation'],2,'The belief survives by treating the result as an exception.'],
+  ['A prior with high precision is…',['easy to update','resistant to update; the brain recalls its stored experience','always correct','only seen in acute pain'],1,'It takes a well set-up, client-owned violation to shift it.'],
+  ['A DIM SIM is an intervention that is…',['easier than the baseline test','harder than the baseline test','passive','painful by design'],1,'Contrast: the baseline then feels easier than predicted.'],
+  ['The best thing to say after a successful modification is…',['“I fixed it.”','“Lucky day.”','“What does that tell you about your back?”','“Come back weekly for that.”'],2,'The client owns the result and updates their own prediction.']],{pass:7/8});
+
+let lastNarrow=narrow();
+window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{const n=narrow();if(n!==lastNarrow){lastNarrow=n;drawFlow();drawEv();}},150);});
+P.app({id:'m1-s3',views:[['start','Start'],['basics','Is and is not'],['flags','Red flags'],['reading','Reading the response'],['brain','Neurotags'],['violate','Expectation violation'],['lab','The lab'],['clinic','Take it to clinic'],['check','Check yourself']]});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body style="margin:0">
+<title>PACE M1 Building Capacity</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Lato:wght@400;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+
+/* PACE workshop console: sticky navy header with tab nav; each view is a bench (stage + controls) that stacks on phones. Shared by every PACE workshop: do not change tokens. */
+:root{
+  --bg:#F5F6FB; --surface:#FFFFFF; --surface-2:#EDEFF8; --line:#D8DBEA;
+  --fg:#23264A; --muted:#5C607D; --head:#1F1B4F;
+  --navy:#1F1B4F; --on-navy:#FFFFFF;
+  --teal:#1A9C86; --teal-ink:#0F7D6B; --teal-soft:#E3F3EF; --orange:#D9841F; --orange-ink:#9A5A0B; --orange-soft:#FCEFD9;
+  --rose:#C2413A; --rose-soft:#FAE3E3; --lav-soft:#ECEFFA; --on-accent:#FFFFFF;
+  --f-display:"Noto Serif", Georgia, "Times New Roman", serif;
+  --f-body:"Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
+h1,h2,h3{font-family:var(--f-display);color:var(--head);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:clamp(24px,3vw,32px)} h3{font-size:18px}
+p{margin:0} ul,ol{margin:0;padding-left:1.2em} li+li{margin-top:5px}
+a{color:var(--teal-ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .tiny{font-size:13px;color:var(--muted)}
+.wrap{max-width:1260px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stack{display:grid;gap:14px;align-content:start;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.mode-client .team-only{display:none!important} body.mode-team .client-only{display:none!important}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:var(--on-navy)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-block:10px}
+.brand{display:grid;line-height:1.15}
+.brand .eyebrow{color:rgba(255,255,255,.72)}
+.brand strong{font-family:var(--f-display);font-size:20px}
+.nav{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 480px}
+.nav a{color:var(--on-navy);text-decoration:none;font-weight:700;font-size:14.5px;padding:7px 11px;border-radius:999px;opacity:.84}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+.nav a[aria-current="page"]{opacity:1;background:var(--teal);color:var(--on-accent)}
+.modebox{display:flex;align-items:center;gap:8px;font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:22px;background:var(--surface-2);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:7px 13px;min-height:36px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
+.seg.teal button[aria-pressed="true"]{background:var(--teal);color:var(--on-accent)}
+.top .seg{background:transparent;border-color:rgba(255,255,255,.35)}
+.top .seg button{color:var(--on-navy);min-height:30px;padding:4px 12px}
+.top .seg button[aria-pressed="true"]{background:var(--on-navy);color:var(--navy)}
+
+main{padding-block:22px 60px}
+.view-head{display:grid;gap:8px;margin-bottom:18px;max-width:78ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel.soft{background:var(--surface-2);border-color:transparent}
+.bench{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);align-items:start}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.callout{border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:0 var(--r) var(--r) 0;padding:11px 14px}
+.callout.warn{border-color:var(--orange);background:var(--orange-soft)} .callout.stop{border-color:var(--rose);background:var(--rose-soft)}
+.callout.navy{border-color:var(--navy);background:var(--lav-soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--lav-soft)}
+.tag.g{background:var(--teal-soft);color:var(--teal-ink)} .tag.a{background:var(--orange-soft);color:var(--orange-ink)} .tag.r{background:var(--rose-soft);color:var(--rose)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--teal)} .btn.primary{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;min-height:38px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.chip[aria-pressed="true"].dim{background:var(--rose-soft);border-color:var(--rose)} .chip[aria-pressed="true"].sim{background:var(--teal-soft);border-color:var(--teal)}
+.chip[aria-pressed="true"].ctx{background:var(--orange-soft);border-color:var(--orange)}
+.svg-host svg{display:block;width:100%;height:auto}
+.svg-host{background:var(--surface-2);border-radius:8px;overflow:hidden}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:700;font-size:14.5px}
+.ctl-top output{font-family:var(--f-mono);font-weight:600;font-size:13.5px;color:var(--teal-ink)}
+input[type=range]{width:100%;min-height:34px;accent-color:var(--teal-ink)}
+.lab{font-weight:700;font-size:14.5px}
+.meters{display:grid;gap:8px}
+.meter{display:grid;grid-template-columns:minmax(110px,150px) 1fr minmax(64px,auto);gap:10px;align-items:center;font-size:14px}
+.meter .track{height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.meter .track i{display:block;height:100%;border-radius:999px;background:var(--teal);transition:width .25s}
+.meter b{font-family:var(--f-mono);font-weight:600;font-size:12.5px;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.tile{background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font-family:var(--f-mono);font-size:20px;font-weight:600;color:var(--head)}
+.tile span{font-size:12.5px;color:var(--muted)}
+details.acc{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+details.acc>summary{cursor:pointer;list-style:none;padding:13px 15px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:center}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"+";font-family:var(--f-mono);color:var(--teal-ink);width:1ch}
+details.acc[open]>summary::before{content:"\2212"}
+details.acc .body{padding:0 15px 15px;display:grid;gap:10px}
+.ladder{display:grid;gap:6px}
+.rung{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;min-height:46px;cursor:pointer;font-weight:700}
+.rung .n{font-family:var(--f-mono);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2)}
+.rung[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.rung.off{opacity:.5}
+.rung small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.light{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border-radius:var(--r);padding:12px 14px;border:2px solid var(--line)}
+.light .dot{width:34px;height:34px;border-radius:50%}
+.light.g{border-color:var(--teal);background:var(--teal-soft)} .light.g .dot{background:var(--teal)}
+.light.a{border-color:var(--orange);background:var(--orange-soft)} .light.a .dot{background:var(--orange)}
+.light.r{border-color:var(--rose);background:var(--rose-soft)} .light.r .dot{background:var(--rose)}
+select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 8px;width:100%;min-width:0}
+.quiz fieldset{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px;margin:0;min-width:0}
+.quiz legend{font-weight:700;padding:0 6px}
+.quiz label{display:flex;gap:10px;align-items:flex-start;min-height:42px;padding:7px 6px;border-radius:8px;cursor:pointer}
+.quiz label:hover{background:var(--surface-2)}
+.quiz input{margin-top:4px;width:18px;height:18px;accent-color:var(--teal-ink)}
+.quiz .fb{margin-top:6px;font-size:15px} .right{color:var(--teal-ink);font-weight:700} .wrong{color:var(--rose);font-weight:700}
+.sources{font-size:14px} .sources li{overflow-wrap:anywhere}
+svg text{font-family:var(--f-body)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* ---- PACE Module 1 kit components (keep with the kit JS) ---- */
+.nav a .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;background:rgba(255,255,255,.35);vertical-align:middle}
+.nav a.seen .dot{background:var(--teal)} .nav a[aria-current="page"] .dot{background:var(--on-accent)}
+.next-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.kit-q{font-family:var(--f-display);font-size:clamp(18px,2.1vw,22px);line-height:1.35;color:var(--head)}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:11px 14px;min-height:46px;cursor:pointer;font-weight:700}
+.opt:hover{border-color:var(--teal)}
+.opt[disabled]{cursor:default;opacity:.75}
+.opt.good{border-color:var(--teal);background:var(--teal-soft);opacity:1} .opt.bad{border-color:var(--rose);background:var(--rose-soft);opacity:1} .opt.ok{border-color:var(--orange);background:var(--orange-soft);opacity:1}
+.fbk{border-radius:var(--r);padding:10px 13px;background:var(--surface-2)}
+.fbk.good{background:var(--teal-soft)} .fbk.bad{background:var(--rose-soft)} .fbk.ok{background:var(--orange-soft)}
+.sort-card{border:2px dashed var(--line);border-radius:var(--r);padding:16px;background:var(--surface);font-family:var(--f-display);font-size:19px;color:var(--head);min-height:84px;display:grid;align-items:center}
+.sort-buckets{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.sort-log{display:grid;gap:6px;font-size:14px}
+.sort-log div{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.pips{display:flex;gap:4px;flex-wrap:wrap}
+.pips i{width:14px;height:6px;border-radius:3px;background:var(--surface-2)} .pips i.good{background:var(--teal)} .pips i.bad{background:var(--rose)} .pips i.ok{background:var(--orange)}
+.chat{display:grid;gap:10px}
+.bub{max-width:min(92%,620px);border-radius:14px;padding:10px 14px;background:var(--surface-2)}
+.bub.you{justify-self:end;background:var(--lav-soft);border:1px solid var(--line)}
+.bub .who{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.bub.note{justify-self:center;background:transparent;border:1px dashed var(--line);font-size:14px;max-width:100%}
+.scn-meters{display:grid;gap:8px}
+.scale{display:flex;gap:4px;flex-wrap:wrap}
+.scale button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-family:var(--f-mono);font-weight:600;cursor:pointer}
+.scale button[aria-pressed="true"]{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.plink{border:1px solid var(--line);border-left:4px solid var(--navy);background:var(--lav-soft);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;display:grid;gap:8px}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;resize:vertical}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal-ink)}
+@media (max-width:760px){.nav{flex-wrap:nowrap;overflow-x:auto;flex:1 1 100%;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex:none}}
+[hidden]{display:none!important}
+/* ---- shared with Session 1 ---- */
+h4{margin:0;font-size:13px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.maptile{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:grid;gap:4px;border:2px solid transparent;font-size:14.5px}
+.maptile.now{border-color:var(--teal);background:var(--teal-soft)}
+.maptile b{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.goals{list-style:none;padding:0;display:grid;gap:10px}
+.goals li{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:0}
+.goals .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:transparent}
+.goals li.done .tick{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.goals small{display:block;color:var(--teal-ink);font-weight:700;font-size:14px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--navy);color:var(--on-navy);display:grid;place-items:center;font-family:var(--f-display);font-size:20px;font-weight:700;flex:none}
+.sit{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)} .sit:last-child{border:0;padding-bottom:0}
+.two{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pick{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.keypts li{margin-top:4px}
+input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 10px;width:100%;min-width:0}
+.mt{margin-top:16px}
+.grid2{align-items:start}
+.chart-host{background:var(--surface-2);border-radius:8px;overflow:hidden;touch-action:pan-y}
+.chart-host svg{display:block;width:100%;height:auto}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .chip{font-size:13.5px}
+.thought{position:relative;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 16px;font-family:var(--f-display);font-size:17px;color:var(--head);line-height:1.35}
+.thought.hi{border-color:var(--rose)} .thought.mid{border-color:var(--orange)} .thought.lo{border-color:var(--teal)}
+.switch{display:inline-flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px 6px 6px;min-height:42px}
+.switch i{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:left .2s}
+.switch[aria-pressed="true"] i{background:var(--teal-ink)} .switch[aria-pressed="true"] i::after{left:19px}
+.story-card{border-radius:var(--r);padding:14px;display:grid;gap:6px;border-top:4px solid var(--rose);background:var(--surface)}
+.story-card.sim{border-top-color:var(--teal)}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:38px;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--teal-ink)}
+.story-card .tag{justify-self:start}
+.toggles{display:grid;gap:6px}
+.tg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;min-height:44px;cursor:pointer;text-align:left;font-weight:700;font-size:14px}
+.tg .box{width:20px;height:20px;border-radius:5px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent}
+.tg[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.tg[aria-pressed="true"] .box{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.tg[disabled]{cursor:default;opacity:.85}
+.tg .fx{font-family:var(--f-mono);font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tg.dimx{border-left:4px solid var(--rose)} .tg.simx{border-left:4px solid var(--teal)} .tg.mixx{border-left:4px solid var(--orange)}
+.menu{display:grid;gap:6px}
+.menu .opt{font-size:14.5px}
+.menu .opt[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.order-picks{display:grid;gap:6px}
+.order-picks .opt .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-family:var(--f-mono);margin-right:8px;font-size:12.5px}
+.lights{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lights .opt{text-align:center;padding:10px 6px}
+.lights .opt i{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto 4px}
+.readout{display:flex;flex-wrap:wrap;gap:8px}
+.readout .tile{flex:1 1 120px}
+.tlog{display:grid;gap:4px;font-size:13.5px;max-height:240px;overflow:auto}
+textarea{font:inherit}
+/* ---- Session 5 only ---- */
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--r);padding:10px 14px;margin-bottom:16px}
+.cb-who{display:grid;flex:1 1 220px;min-width:0}
+.avatar.big{width:54px;height:54px;font-size:23px}
+.cpick{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.ccard{display:grid;grid-template-columns:auto 1fr;gap:12px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px;cursor:pointer;align-items:start}
+.ccard:hover{border-color:var(--teal)} .ccard.on{border:2px solid var(--teal);background:var(--teal-soft)}
+.ccard>span{display:grid;gap:4px;min-width:0}
+.ccard b{font-family:var(--f-display);font-size:17px;color:var(--head)} .ccard em{font-style:normal;font-weight:700}
+.ccard small{color:var(--muted);font-size:13px;line-height:1.4}
+.postcard{border-top:5px solid var(--teal)}
+.vivid{display:grid;gap:6px}
+.vivid div{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:10px;padding:6px 8px;border-radius:8px;background:var(--surface-2);font-size:14.5px}
+.vivid div.on{background:var(--teal-soft)} .vivid b{font-size:12.5px;font-family:var(--f-mono);letter-spacing:.04em;color:var(--muted);font-weight:600} .vivid em{color:var(--muted)}
+@media (max-width:520px){.vivid div{grid-template-columns:1fr}}
+.meter5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px} .meter5 i{height:8px;border-radius:4px;background:var(--surface-2)} .meter5 i.on{background:var(--teal)}
+.dem-row{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)} .dem-row:last-of-type{border:0}
+.ct-kinds{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.kv{display:grid;grid-template-columns:minmax(96px,130px) 1fr;gap:6px 12px;margin:0;font-size:14.5px}
+.kv dt{font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--muted);padding-top:2px} .kv dd{margin:0;min-width:0}
+@media (max-width:520px){.kv{grid-template-columns:1fr}.kv dt{padding-top:6px}}
+.tlog{display:grid;gap:4px;font-size:13.5px}
+.tlog div{display:grid;grid-template-columns:minmax(80px,auto) 56px 1fr;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+.tlog .n{font-weight:700} .tlog .d{font-family:var(--f-mono);font-size:12px;color:var(--orange-ink)} .tlog .d.dn{color:var(--teal-ink)} .tlog .d.up{color:var(--rose)}
+.quote2{font-family:var(--f-display);font-size:17px;line-height:1.4;color:var(--head)}
+.breath{display:grid;place-items:center;height:150px;position:relative}
+.breath-c{width:60px;height:60px;border-radius:50%;background:var(--teal);opacity:.35}
+.breath-c.go{animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%{transform:scale(1)}40%{transform:scale(2.2)}100%{transform:scale(1)}}
+.breath span{position:absolute;font-family:var(--f-mono);font-weight:600;color:var(--head)}
+.emp4{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.emp4 .opt{text-align:center}
+.emph{list-style:none;padding:0;display:grid;gap:8px} .emph li{margin:0}
+.table-wrap{overflow-x:auto}
+.wtab{border-collapse:collapse;width:100%;font-size:14px} .wtab th,.wtab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top} .wtab th{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:600}
+.qa{display:grid;gap:2px;padding:8px 10px;border-left:3px solid var(--orange);background:var(--orange-soft);border-radius:0 8px 8px 0}
+.zones{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.zone{display:grid;gap:4px;padding:10px 12px;border-radius:8px;border-top:4px solid var(--line);background:var(--surface-2);font-size:14px}
+.zone.g{border-color:var(--teal)} .zone.a{border-color:var(--orange)} .zone.r{border-color:var(--rose)} .zone.f{border-color:var(--head)}
+.zone em{font-style:normal;font-weight:700}
+.ladr{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ladr li{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;margin:0}
+.ladr li small{display:block;color:var(--teal-ink);font-weight:700;font-size:12.5px}
+.ladr li.fin{grid-template-columns:30px 1fr;border:2px solid var(--orange);background:var(--orange-soft)} .ladr li.fin small{color:var(--orange-ink)}
+.ladr li.start{border:2px solid var(--teal);background:var(--teal-soft)} .ladr li.pre{border-style:dashed}
+.ladr .lv{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:12.5px;background:var(--surface-2)}
+.pcard{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.pcard+.pcard{margin-top:8px}
+.jobs{display:flex;flex-wrap:wrap;gap:6px} .jobs .chip{font-size:13px;padding:5px 10px;min-height:34px}
+.chip.ch-good{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)} .chip.ch-ok{border-color:var(--orange)} .chip.ch-bad{border-color:var(--rose);background:var(--rose-soft)}
+.icon{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;min-width:32px;min-height:32px;border-radius:6px} .icon:hover{color:var(--rose);background:var(--surface-2)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.week button{min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;cursor:pointer;padding:0}
+.week button[aria-pressed="true"]{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.rcheck{list-style:none;padding:0;display:grid;gap:8px} .rcheck li{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:0}
+.rcheck .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px}
+.rcheck li.ok .tick{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.stars{font-size:16px;letter-spacing:2px;color:var(--orange)} .stars .off{color:var(--line)} .stars.big{font-size:26px}
+.bets{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))} .bets .opt{text-align:center}
+.gm-head{display:flex;gap:12px;align-items:flex-start}
+.plan-pre{white-space:pre-wrap;font-family:var(--f-mono);font-size:12.5px;line-height:1.55;background:var(--surface-2);border-radius:8px;padding:12px;margin:0;max-height:520px;overflow:auto;overflow-wrap:anywhere}
+@media (prefers-reduced-motion: reduce){.breath-c.go{animation:none}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="eyebrow">PACE Health · Module 1 · Session 5</span><strong>Building capacity and confidence for what matters</strong></div>
+    <nav class="nav" id="nav" aria-label="Workshop sections"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ================= START ================= -->
+<section class="view" id="view-start">
+  <div class="view-head"><p class="eyebrow">The question for today</p>
+    <h2>Your client wants to get back to tennis. How do you decide what they practise today, and what would make you change the plan?</h2>
+    <p class="muted">Take a position on four dilemmas and say how sure you are. You will come back to them at the end. Then pick a client: everything you do in this session builds their plan.</p></div>
+  <div class="grid2">
+    <div class="stack" id="dilemmas"></div>
+    <div class="stack">
+      <div class="panel stack"><h3>By the end you can</h3>
+        <ol><li>Turn a broad wish into a detailed participation goal, and analyse what it demands.</li>
+          <li>Find an accessible entry point using the bubble of safe, free movement.</li>
+          <li>Use attention and awareness flexibly, and read the level of bodily protection.</li>
+          <li>Read activity and symptom patterns: overload, underloading, or something else.</li>
+          <li>Work backwards from the goal to a starting task, without unnecessary prerequisites.</li>
+          <li>Build a program where every exercise has a job, a dose and review criteria.</li>
+          <li>Adapt the plan when the client comes back.</li></ol></div>
+      <div class="panel" id="checkin"></div>
+      <div class="panel stack"><h3>Module 1</h3><div class="grid3" id="modmap"></div></div>
+    </div>
+  </div>
+  <div class="view-head mt" style="margin-top:28px"><h3>Pick your client</h3><p class="muted">Start with Lena, the guided tennis example. Each client keeps their own plan, so you can come back and build another.</p></div>
+  <div class="cpick" id="cpick"></div>
+</section>
+
+<!-- ================= FINISH LINE ================= -->
+<section class="view" id="view-finish" hidden>
+  <div class="cbar"></div>
+  <div class="view-head"><p class="eyebrow">1 · The finish line</p><h2>From a broad wish to a goal you can picture</h2>
+    <p class="muted">Ask the client up to four questions. Each useful answer adds a detail to their finish line. Then separate what the activity demands from what this person needs to work on.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="fl-chat"></div></div>
+    <div class="stack"><div class="panel stack postcard" id="fl-card"></div></div>
+  </div>
+  <div class="bench mt">
+    <div class="stack"><div class="panel stack" id="dem"></div></div>
+    <div class="stack"><div class="panel stack"><h3>Demand or need?</h3>
+      <p><strong>Task demands</strong> belong to the activity: what tennis asks of anyone who plays it.</p>
+      <p><strong>Client needs</strong> belong to the person: which of those demands they cannot yet meet, and which you do not know yet.</p>
+      <p class="callout">“Unknown” is an honest answer. It tells you what to test early, rather than what to train for weeks.</p>
+      <p class="tiny">A gym target can support the finish line. Passing a deadlift or a balance test does not, on its own, show someone is ready for the whole activity.</p></div></div>
+  </div>
+</section>
+
+<!-- ================= BUBBLE ================= -->
+<section class="view" id="view-bubble" hidden>
+  <div class="cbar"></div>
+  <div class="view-head"><p class="eyebrow">2 · The bubble of safe, free movement</p><h2>Where is the edge, and how do you explore it?</h2>
+    <p class="muted">The bubble is the client’s current experience of movement: what feels safe, free and familiar. Outside can mean unfamiliar, avoided, demanding, or simply not yet tried. It is not a boundary between safe and dangerous tissue loading.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3 id="bb-title">The bubble</h3><span class="tag">Illustrative</span></div>
+      <div class="svg-host" id="bb-svg" role="img" aria-label="The client’s bubble of safe movement"></div>
+      <div id="bb-meters"></div>
+      <div class="callout" id="bb-say" role="status" aria-live="polite"></div>
+      <div class="tlog" id="bb-log"></div></div>
+      <div class="panel"><h3 style="margin-bottom:10px">Challenges</h3><ul class="goals" id="bb-goals"></ul></div></div>
+    <div class="stack">
+      <div class="panel stack"><p class="lab">Choose an activity</p><div class="chips" id="bb-acts"></div><div id="bb-info"></div></div>
+      <div class="panel stack"><h3>Shape the task</h3><div id="bb-vars"></div>
+        <button type="button" class="btn primary" id="bb-try">Try it</button>
+        <div id="bb-next"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NOTICE ================= -->
+<section class="view" id="view-notice" hidden>
+  <div class="view-head"><p class="eyebrow">3 · Notice and choose</p><h2>Notice what is happening. Notice the meaning you add. Then choose.</h2>
+    <p class="muted">A short experience for you first, then the same skill with clients. Nothing here is scored by how relaxed you get.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="nt-try"></div></div>
+    <div class="stack"><div class="panel stack"><h3>Afterwards</h3><div id="nt-ref1"></div><div id="nt-ref2"></div><div id="nt-ref3"></div></div></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Observation, interpretation, choice</h3><p class="muted">Six things clients say. First: is it an observation or an interpretation? Then choose a response.</p><div id="oic"></div></div>
+    <div class="panel stack"><h3>Awareness is not the same as worry</h3>
+      <p>Interoceptive awareness has several parts: <strong>noticing</strong> sensations, <strong>not worrying</strong> about them, and being able to <strong>move attention</strong> where you choose. Turning attention inward is not automatically helpful; for some people it feeds worry.</p>
+      <p>So offer options: an inward focus (breath), an outward focus (a sound or something you can see), or attention on an easy movement. Let the client choose, and let them stop.</p>
+      <p class="tiny">Structured mindfulness programs (around eight weeks) have evidence in chronic low back pain. A one-minute breathing exercise is a different thing, and will not reliably reduce everyone’s pain.</p></div>
+  </div>
+  <div class="view-head mt" style="margin-top:28px"><h3>Read the level of bodily protection</h3><p class="muted">Five windows into what is happening inside. Read the client, set today’s emphasis, and see what gave it away. Several emphases can be reasonable; the point is that today’s choice follows what you see.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="dial"></div></div>
+    <div class="stack"><details class="acc" id="win-acc"><summary>The five windows</summary><div class="body" id="windows"></div></details>
+      <div class="panel stack"><h3>Four emphases</h3><ul class="emph">
+        <li><span class="tag r">Calm</span> Breathing, a body scan, warmth, a choice to stop. For when protection is very high.</li>
+        <li><span class="tag a">Simple and safe</span> Easy, familiar movement: sliders, single-joint movement, symptom modification.</li>
+        <li><span class="tag">Explore</span> Play, variety, tensioners, the meaningful activity in a modified form.</li>
+        <li><span class="tag g">Build</span> Functional movement, strength, the goal activity with more demand.</li></ul>
+        <p class="tiny">The emphasis can change within a session. Keep reading it.</p></div></div>
+  </div>
+</section>
+
+<!-- ================= PATTERN ================= -->
+<section class="view" id="view-pattern" hidden>
+  <div class="view-head"><p class="eyebrow">4 · Read the pattern</p><h2>Two weeks of a client’s life. What is going on?</h2>
+    <p class="muted">Activity, symptoms, sleep and what they managed to do. Some context is hidden: you can ask up to three questions before you decide. A flare does not automatically mean overload, and a quiet fortnight does not automatically mean underloading.</p></div>
+  <div class="panel stack" style="margin-bottom:16px"><div class="seg teal" id="pt-pick" role="group" aria-label="Case"></div></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3 id="pt-title"></h3><span class="tag">Illustrative</span></div>
+      <p class="tiny" id="pt-brief"></p>
+      <div class="chart-host" id="pt-chart" role="img" aria-label="Two-week timeline"></div>
+      <div class="legend"><span><i style="background:var(--orange)"></i>Activity</span><span><i style="background:var(--rose)"></i>Symptoms</span><span><i style="background:var(--teal)"></i>Participation</span><span><i style="background:var(--head);opacity:.4"></i>Sleep</span></div></div></div>
+    <div class="stack"><div class="panel stack" id="pt-ask"></div><div class="panel stack" id="pt-dec"></div></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>A shared language for responses</h3><p class="muted">Many PACE clients find these zones useful for describing how a session went. They are a way to talk together, not universal training rules, and symptoms during exercise are not the only thing that matters.</p><div id="zones"></div></div>
+    <div class="panel stack"><h3>Two traps</h3>
+      <p><strong>Overload:</strong> total demand jumps (a good day, a big work week, extra gardening) and the system protects. Look at the whole week, not just the program.</p>
+      <p><strong>Underloading:</strong> the program stays easy for weeks. Nothing flares, and nothing changes. Ask what has held progression back: the plan, the client’s worries, or yours.</p>
+      <p class="callout">Quality of life can improve while pain stays the same. Participation is an outcome in its own right.</p></div>
+  </div>
+</section>
+
+<!-- ================= BACKWARDS ================= -->
+<section class="view" id="view-backwards" hidden>
+  <div class="cbar"></div>
+  <div class="view-head"><p class="eyebrow">5 · Work backwards</p><h2>From the finish line down to a starting task</h2>
+    <p class="muted">Build a ladder from the goal activity down to a version they can do this week. Tap a card to add it as the next rung down. Some cards are prerequisites that do not need to be there: leave them out.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack"><div id="lad"></div><div class="row"><button type="button" class="btn" id="lad-undo">Undo</button><button type="button" class="btn" id="lad-reset">Start again</button><button type="button" class="btn primary" id="lad-check">Check my ladder</button></div><div id="lad-fb" role="status" aria-live="polite"></div></div></div>
+    <div class="stack"><div class="panel stack"><h3>Cards</h3><div class="opts" id="lad-cards"></div></div>
+      <div class="panel stack"><h3>Specificity</h3><p>Specificity means training the <strong>demands</strong> of the goal so they transfer: speed, direction, load, duration, predictability. It does not mean every exercise must look like the activity.</p><p>It also does not mean every exercise must come first. A supporting exercise earns its place when you can say what it develops and how you will check it helped.</p></div></div>
+  </div>
+</section>
+
+<!-- ================= CLINIC (PROGRAM) ================= -->
+<section class="view" id="view-program" hidden>
+  <div class="cbar"></div>
+  <div class="view-head"><p class="eyebrow">6 · The programming clinic</p><h2>Build the plan. Give every part a job.</h2>
+    <p class="muted">Your goal, demands, bubble and ladder are carried in. Design the task practice, add supporting work if it earns its place, set the week, and agree how you will progress and review.</p></div>
+  <div class="grid2">
+    <div class="panel stack" id="pg-carry"></div>
+    <div class="panel stack" id="pg-task"></div>
+  </div>
+  <div class="bench mt">
+    <div class="stack"><div class="panel stack"><h3>The plan</h3><div id="pg-list"></div><div id="pg-week"></div></div></div>
+    <div class="stack"><div class="panel stack"><h3>Exercise cards</h3><p class="tiny">Tap to add. Each card asks what job it is doing.</p><div class="opts" id="pg-lib"></div>
+      <label class="ctl" for="pg-own"><span class="lab">Or add your own</span><input type="text" id="pg-own" placeholder="Name an exercise or activity"></label><button type="button" class="btn sm" id="pg-own-add">Add it</button></div></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack" id="pg-crit"></div>
+    <div class="panel stack" id="pg-expl"></div>
+  </div>
+  <div class="panel stack mt" id="pg-check"></div>
+</section>
+
+<!-- ================= FOLLOW-UP ================= -->
+<section class="view" id="view-followup" hidden>
+  <div class="cbar"></div>
+  <div class="view-head"><p class="eyebrow">7 · The next appointment</p><h2>Two weeks later, they come back</h2>
+    <p class="muted">One possible outcome of your plan. The app cannot calculate pain or recovery from a prescription; this is a story to reason with. Several responses can be reasonable: the feedback explains the trade-offs.</p></div>
+  <div class="panel stack" style="margin-bottom:16px"><div class="seg teal" id="fu-pick" role="group" aria-label="Follow-up"></div></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="fu-main"></div></div>
+    <div class="stack"><div class="panel stack" id="fu-side"></div></div>
+  </div>
+</section>
+
+<!-- ================= CLINIC ================= -->
+<section class="view" id="view-clinic" hidden>
+  <div class="view-head"><p class="eyebrow">Take it to clinic</p><h2>Your plan, in two languages</h2>
+    <p class="muted">The clinical version for your mentor, and the version your client would understand.</p></div>
+  <div class="grid2">
+    <div class="panel stack" id="sum"></div>
+    <div class="stack"><div class="panel" id="commit"></div><div id="clinic-links"></div></div>
+  </div>
+</section>
+
+<!-- ================= CHECK ================= -->
+<section class="view" id="view-check" hidden>
+  <div class="view-head"><p class="eyebrow">Check yourself</p><h2>Answer, reason, confidence. Then a new client.</h2>
+    <p class="muted">Pick the answer, then the reason, then bet one to three points. Finish with a client you have not met.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack" id="tt"></div><div class="panel stack" id="tx"></div></div>
+    <div class="stack"><div class="panel stack"><h3>Your opening positions</h3><div id="revisit"></div></div>
+      <div class="panel stack"><h3>Take-aways</h3><ul>
+        <li>Start from the finish line: the real activity, in detail.</li>
+        <li>Separate what the activity demands from what this person needs.</li>
+        <li>Find the edge of the bubble and explore it with variety.</li>
+        <li>Read the whole week before blaming one exercise.</li>
+        <li>Work backwards to a starting task; skip prerequisites that do not earn their place.</li>
+        <li>Every exercise has a job, a dose and a way to check it.</li>
+        <li>Adapt at the next appointment. The plan is a hypothesis.</li></ul></div>
+      <div class="panel stack"><h3>Sources</h3><ol class="sources">
+        <li>Moseley GL, Butler DS. Explain Pain Supercharged. Noigroup; 2017.</li>
+        <li>Mehling WE et al. The Multidimensional Assessment of Interoceptive Awareness (MAIA). PLoS One. 2012.</li>
+        <li>Cherkin DC et al. Effect of mindfulness-based stress reduction vs cognitive behavioral therapy or usual care on back pain. JAMA. 2016.</li>
+        <li>NICE. Chronic pain (primary and secondary) in over 16s: assessment of all chronic pain and management of chronic primary pain (NG193). 2021.</li>
+        <li>Vlaeyen JWS, Linton SJ. Fear-avoidance and its consequences in chronic musculoskeletal pain. Pain. 2000.</li>
+        <li>Booth J et al. Exercise for chronic musculoskeletal pain: a biopsychosocial approach. Musculoskeletal Care. 2017.</li>
+        <li>PACE Health Mentorship Handbook, Session 5, and the PACE Exercise Action Planner.</li></ol>
+        <p class="tiny">The bubble, timelines and follow-ups are illustrative teaching models, not measurements or predictions.</p></div></div>
+  </div>
+</section>
+</main>
+
+<script>window.PACE_WORKSHOP={id:"m1-s5-exercise",prefix:"pace-m1-s5-",rule:"tt",min:2,title:"Session 5"};</script><script>/* PACE Learning bridge (GitHub trial build only). Records that this workshop was opened and,
+   when its end-of-session check is passed, that the app is complete. Progress lives in this
+   browser only (localStorage key pace-learning-progress-v1), where the hub reads it. */
+(function(){
+  var W = window.PACE_WORKSHOP, K = 'pace-learning-progress-v1', ls;
+  try { ls = window.localStorage; } catch (e) { return; }
+  var orig = Storage.prototype.setItem, lastTouch = 0;
+  function rd(){ try { return JSON.parse(ls.getItem(K) || '{}') || {}; } catch (e) { return {}; } }
+  function mark(field){
+    var p = rd(), r = p[W.id] = p[W.id] || {}, now = new Date().toISOString(), first = field && !r[field];
+    if (first) r[field] = now; r.last = now;
+    try { orig.call(ls, K, JSON.stringify(p)); } catch (e) {}
+    if (first && field === 'app') done();
+  }
+  function check(k, raw){
+    var v; try { v = JSON.parse(raw); } catch (e) { return; }
+    if (W.rule === 'quiz' && k === 'quiz') { var t = document.querySelectorAll('#quiz fieldset[data-q]').length; if (t && v / t >= 0.8) return mark('app'); }
+    if (W.rule === 'tt' && k === 'tt' && v >= W.min) return mark('app');
+    if (W.rule === 'c6' && k === 'c6' && v && v.task >= 0) return mark('app');
+    if (Date.now() - lastTouch > 15000) { lastTouch = Date.now(); mark(null); }
+  }
+  Storage.prototype.setItem = function(k, v){
+    orig.apply(this, arguments);
+    try { if (this === ls && String(k).indexOf(W.prefix) === 0) check(String(k).slice(W.prefix.length), v); } catch (e) {}
+  };
+  function done(){
+    var t = document.createElement('div');
+    t.className = 'pl-done'; t.setAttribute('role', 'status');
+    t.innerHTML = '<b>' + W.title + ' is complete.</b> It is saved on your journey. <a href="../#journey">Back to my journey</a> <button type="button" aria-label="Close">×</button>';
+    t.querySelector('button').onclick = function(){ t.remove(); };
+    document.body.appendChild(t);
+  }
+  function addBack(){
+    var w = document.querySelector('.top .wrap'); if (!w || document.querySelector('.pl-back')) return;
+    var a = document.createElement('a'); a.className = 'pl-back'; a.href = '../#journey';
+    a.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> My journey';
+    w.insertBefore(a, w.firstChild);
+  }
+  var css = document.createElement('style');
+  css.textContent = '.pl-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;color:var(--on-navy,#fff);text-decoration:none;font-size:14px;white-space:nowrap}.pl-back:hover{background:rgba(255,255,255,.1)}'
+    + '.pl-done{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--navy,#1F1B4F);color:var(--on-navy,#fff);padding:14px 44px 14px 18px;border-radius:12px;max-width:calc(100% - 32px);width:max-content;font-size:15px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.25)}'
+    + '.pl-done a{color:inherit;font-weight:700}.pl-done button{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer;border-radius:8px}';
+  document.head.appendChild(css);
+  mark('open');
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBack); else addBack();
+})();
+</script><script>
+/* ================= PACE Module 1 kit =================
+   Shared helpers for every Module 1 workshop. Copy unchanged; build the workshop below it.
+   P.setId(id)           call FIRST (e.g. 'm1-s2'): sets the storage prefix before any component reads saved values
+   P.app(cfg)            call LAST: header nav, hash routing, visited dots, Next buttons
+   P.seg(el,attr,fn,val) segmented control
+   P.predict(el,cfg)     one predict-then-reveal question
+   P.sorter(el,cfg)      one card at a time into buckets, with reasons
+   P.scenario(el,cfg)    branching conversation or decision game with meters
+   P.quiz(el,items,cfg)  check yourself
+   P.checkIn(el)         "How are you going?" five sliders, kept on this device
+   P.scale(el,cfg)       0-10 scaling question
+   P.acc(el,rows)        reveal list
+   P.painLink(el,cfg)    link card into the Understanding Pain app
+   P.commit(el,cfg)      "Take it to clinic" action + mentor question, kept on this device
+   P.meters(el,rows)     labelled bars  [[label, 0..1, word, colour?]]
+   ====================================================== */
+const P=(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const el=q=>typeof q==='string'?$(q):q;
+let PREFIX='pace-m1-';
+const store={get(k,d){try{const v=localStorage.getItem(PREFIX+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}};
+const PAIN='https://banananadia13.github.io/pace-pain-sandbox/';
+
+function seg(q,attr,fn,val){const e=el(q);const set=v=>$$('button',e).forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute(attr)===String(v))));
+  e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;set(b.getAttribute(attr));fn(b.getAttribute(attr));});set(val);return set;}
+
+/* cfg: {id:'m1-s2', views:[['start','Start'],...], onShow(viewId)} — sections are <section class="view" id="view-<id>"> */
+function setId(id){PREFIX='pace-'+id+'-';}
+function app(cfg){setId(cfg.id);const seen=new Set(store.get('seen',[]));const nav=$('#nav');
+  function draw(cur){nav.innerHTML=cfg.views.map(v=>`<a href="#${v[0]}" class="${seen.has(v[0])?'seen':''}"${v[0]===cur?' aria-current="page"':''}>${esc(v[1])}<span class="dot" aria-hidden="true"></span></a>`).join('');}
+  function route(){let v=(location.hash||'').slice(1);if(!cfg.views.some(x=>x[0]===v))v=cfg.views[0][0];
+    $$('.view').forEach(s=>s.hidden=s.id!=='view-'+v);seen.add(v);store.set('seen',[...seen]);draw(v);window.scrollTo(0,0);const cu=$('[aria-current]',nav);if(cu)nav.scrollLeft=cu.offsetLeft-nav.clientWidth/2+cu.offsetWidth/2;topH();
+    const i=cfg.views.findIndex(x=>x[0]===v),sec=$('#view-'+v);let row=$('.next-row',sec);if(!row){row=document.createElement('div');row.className='next-row';sec.appendChild(row);}
+    const pv=cfg.views[i-1],nx=cfg.views[i+1];row.innerHTML=(pv?`<a class="btn" href="#${pv[0]}">← ${esc(pv[1])}</a>`:'<span></span>')+(nx?`<a class="btn primary" href="#${nx[0]}">Next: ${esc(nx[1])} →</a>`:'<span></span>');
+    if(cfg.onShow)cfg.onShow(v);}
+  const topH=()=>{const t=$('.top');if(t)document.documentElement.style.setProperty('--top-h',t.offsetHeight+'px');};window.addEventListener('resize',topH);
+  window.addEventListener('hashchange',route);route();return{route,seen};}
+
+/* cfg: {q, opts:[..], answer:index | [indexes], why, onAnswer(correct)} */
+function predict(q,cfg){const e=el(q);const right=i=>Array.isArray(cfg.answer)?cfg.answer.includes(i):cfg.answer===i;
+  e.innerHTML=`<div class="stack"><p class="eyebrow">${esc(cfg.label||'Predict first')}</p><p class="kit-q">${esc(cfg.q)}</p><div class="opts">${cfg.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`;
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;const i=+b.dataset.i,ok=right(i);
+    $$('.opt',e).forEach((x,k)=>{x.disabled=true;if(right(k))x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('.fbk',e);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?(cfg.yes||'Yes.'):(cfg.no||'Not quite.')}</strong> ${esc(cfg.why)}`;if(cfg.onAnswer)cfg.onAnswer(ok);});}
+
+/* cfg: {buckets:[{id,label}], cards:[{t, b:'id' | ['id','id'], why}], shuffle:true, title, onDone(score,total)} */
+function sorter(q,cfg){const e=el(q);let order,i,log;
+  const start=()=>{order=cfg.cards.map((_,k)=>k);if(cfg.shuffle!==false)for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]];}i=0;log=[];draw();};
+  const fits=(c,b)=>Array.isArray(c.b)?c.b.includes(b):c.b===b, name=b=>(cfg.buckets.find(x=>x.id===b)||{}).label;
+  function draw(){const done=i>=order.length,c=done?null:cfg.cards[order[i]],n=log.filter(x=>x.ok).length;
+    e.innerHTML=`<div class="stack"><div class="row" style="justify-content:space-between"><p class="eyebrow">${esc(cfg.title||'Sort it')}</p><span class="mono tiny">${Math.min(i+1,order.length)} / ${order.length}</span></div>
+      <div class="pips" aria-hidden="true">${order.map((_,k)=>`<i class="${log[k]?(log[k].ok?'good':'bad'):''}"></i>`).join('')}</div>
+      ${done?`<div class="fbk good"><strong>${n} of ${order.length} first time.</strong> ${esc(cfg.doneText||'')}</div><button type="button" class="btn" data-again>Shuffle and go again</button>`
+        :`<div class="sort-card">${esc(c.t)}</div><div class="sort-buckets">${cfg.buckets.map(b=>`<button type="button" class="opt" data-b="${esc(b.id)}">${esc(b.label)}</button>`).join('')}</div>`}
+      <div class="fbk" role="status" aria-live="polite" ${log.length&&!done?'':'hidden'}>${log.length?`<strong>${log[log.length-1].ok?'Yes.':'Not quite: '+esc(name(log[log.length-1].want))+'.'}</strong> ${esc(log[log.length-1].why||'')}`:''}</div>
+      ${done?`<div class="sort-log">${log.map(l=>`<div><span class="tag ${l.ok?'g':'r'}">${esc(name(l.want))}</span><span>${esc(l.t)}</span></div>`).join('')}</div>`:''}</div>`;
+    if(log.length&&!done){const f=$('.fbk',e);f.className='fbk '+(log[log.length-1].ok?'good':'bad');}
+    if(done&&cfg.onDone)cfg.onDone(n,order.length);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return start();const b=ev.target.closest('[data-b]');if(!b)return;const c=cfg.cards[order[i]],ok=fits(c,b.dataset.b);
+    log.push({ok,t:c.t,why:c.why,want:Array.isArray(c.b)?c.b[0]:c.b});i++;draw();});
+  start();return{restart:start};}
+
+/* cfg: {start:'n1', meters:[{id,label,max,start,good:true}], you:'You', them:'Greg',
+         nodes:{id:{say, note, opts:[{t, tag, fb, tone:'good'|'ok'|'bad', d:{meterId:+1}, to:'id'}], end:true, endText}},
+         onEnd(state)}  — tag is a short label shown after choosing (e.g. "Open question", "Righting reflex") */
+function scenario(q,cfg){const e=el(q);let st;
+  const begin=()=>{st={node:cfg.start,m:Object.fromEntries((cfg.meters||[]).map(m=>[m.id,m.start||0])),log:[],tags:[]};draw();};
+  function draw(){const n=cfg.nodes[st.node],ms=cfg.meters||[];
+    e.innerHTML=`<div class="stack">${ms.length?`<div class="scn-meters">${ms.map(m=>`<div class="meter"><span>${esc(m.label)}</span><div class="track"><i style="width:${clamp(st.m[m.id]/m.max,0,1)*100}%;background:${m.good===false?'var(--rose)':'var(--teal)'}"></i></div><b>${st.m[m.id]} / ${m.max}</b></div>`).join('')}</div>`:''}
+      <div class="chat" role="log" aria-live="polite">${st.log.map(l=>`<div class="bub ${l.c}">${l.who?`<span class="who">${esc(l.who)}</span>`:''}${l.h}</div>`).join('')}
+        ${n.note?`<div class="bub note">${esc(n.note)}</div>`:''}${n.say?`<div class="bub"><span class="who">${esc(cfg.them||'Client')}</span>${esc(n.say)}</div>`:''}</div>
+      ${n.end?`<div class="fbk good"><strong>${esc(n.endTitle||'End of conversation.')}</strong> ${esc(n.endText||'')}</div>${st.tags.length?`<p class="tiny">You used: ${esc([...new Set(st.tags)].join(', '))}.</p>`:''}<button type="button" class="btn" data-again>Replay and try other choices</button>`
+        :`<div class="opts">${n.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`}</div>`;
+    const lg=$('.chat',e);if(lg&&lg.lastElementChild&&st.log.length)lg.lastElementChild.scrollIntoView({block:'nearest'});
+    if(n.end&&cfg.onEnd)cfg.onEnd(st);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return begin();const b=ev.target.closest('[data-k]');if(!b)return;const n=cfg.nodes[st.node],o=n.opts[+b.dataset.k];
+    if(n.say)st.log.push({c:'',who:cfg.them||'Client',h:esc(n.say)});
+    st.log.push({c:'you',who:cfg.you||'You',h:esc(o.t)});
+    if(o.fb||o.tag)st.log.push({c:'note',h:`${o.tag?`<span class="tag ${o.tone==='good'?'g':o.tone==='bad'?'r':'a'}">${esc(o.tag)}</span> `:''}${esc(o.fb||'')}`});
+    if(o.tag)st.tags.push(o.tag);Object.entries(o.d||{}).forEach(([k,v])=>{const m=(cfg.meters||[]).find(x=>x.id===k);st.m[k]=clamp((st.m[k]||0)+v,0,m?m.max:99);});
+    st.node=o.to;draw();});
+  begin();return{restart:begin};}
+
+/* items: [[question, [4 options], answerIndex, explanation]]  cfg:{pass:.8, onPass()} */
+function quiz(q,items,cfg){cfg=cfg||{};const e=el(q),id=e.id||'quiz';e.classList.add('quiz','stack');
+  e.innerHTML=items.map((it,i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${esc(it[0])}</legend>${it[1].map((o,j)=>`<label><input type="radio" name="${id}q${i}" id="${id}q${i}o${j}" value="${j}"><span>${esc(o)}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')+
+    `<div class="panel" role="status" aria-live="polite"><p class="kit-q" data-res>Answer every question, then check.</p></div><div class="row"><button class="btn primary" type="button" data-check>Check my answers</button><button class="btn" type="button" data-clear>Clear</button></div>`;
+  e.addEventListener('click',ev=>{const res=$('[data-res]',e);
+    if(ev.target.closest('[data-clear]')){$$('input',e).forEach(x=>x.checked=false);$$('.fb',e).forEach(f=>f.hidden=true);res.textContent='Answer every question, then check.';return;}
+    if(!ev.target.closest('[data-check]'))return;let n=0;const miss=items.findIndex((_,i)=>!$(`input[name=${id}q${i}]:checked`,e));
+    if(miss>=0){res.textContent=`Question ${miss+1} still needs an answer.`;$(`#${id}q${miss}o0`).focus();return;}
+    items.forEach((it,i)=>{const ok=+$(`input[name=${id}q${i}]:checked`,e).value===it[2];if(ok)n++;const fb=$(`[data-q="${i}"] .fb`,e);fb.hidden=false;fb.innerHTML=`<span class="${ok?'right':'wrong'}">${ok?'Correct.':'Not quite.'}</span> ${esc(it[3])}`;});
+    const pass=n/items.length>=(cfg.pass||.8);res.textContent=`${n} of ${items.length}. ${pass?'Well done.':'Read the explanations and try again.'}`;if(pass){store.set('quiz',n);if(cfg.onPass)cfg.onPass(n);}});}
+
+const CHECKIN=['Workload','Stress management','Sleep quality','Diet and hydration','Social life'];
+function checkIn(q){const e=el(q);let v=store.get('checkin',null);try{const g=localStorage.getItem('pace-m1-checkin');if(!v&&g)v=JSON.parse(g);}catch(x){}v=v||[5,5,5,5,5];
+  const msg=()=>{const lo=CHECKIN.filter((_,i)=>v[i]<=3);return lo.length?`Low right now: ${lo.join(', ').toLowerCase()}. Worth raising with your mentor. Your own DIMs and SIMs shape how you show up for clients.`:'Thanks for checking in. This stays on your device.';};
+  e.innerHTML=`<div class="stack"><h3>How are you going?</h3><p class="tiny">1 = struggling, 10 = going really well. Only you can see this.</p>${CHECKIN.map((c,i)=>`<label class="ctl" for="ci${i}"><span class="ctl-top"><span>${c}</span><output id="ci${i}o">${v[i]}</output></span><input id="ci${i}" type="range" min="1" max="10" value="${v[i]}" data-i="${i}"></label>`).join('')}<p class="tiny" data-msg role="status">${esc(msg())}</p></div>`;
+  e.addEventListener('input',ev=>{const i=+ev.target.dataset.i;v[i]=+ev.target.value;$('#ci'+i+'o').textContent=v[i];store.set('checkin',v);try{localStorage.setItem('pace-m1-checkin',JSON.stringify(v));}catch(x){}$('[data-msg]',e).textContent=msg();});}
+
+/* cfg: {id, q, lo:'Least', hi:'Most', value, onChange(v)} */
+function scale(q,cfg){const e=el(q);let v=cfg.value==null?null:cfg.value;
+  const draw=()=>{e.innerHTML=`<div class="stack"><p class="lab">${esc(cfg.q)}</p><div class="scale" role="group" aria-label="${esc(cfg.q)}">${Array.from({length:11},(_,i)=>`<button type="button" data-v="${i}" aria-pressed="${v===i}">${i}</button>`).join('')}</div><p class="tiny">0 = ${esc(cfg.lo||'least')} · 10 = ${esc(cfg.hi||'most')}</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;v=+b.dataset.v;draw();if(cfg.onChange)cfg.onChange(v);});draw();return{get:()=>v};}
+
+function acc(q,rows){el(q).innerHTML=rows.map(r=>`<details class="acc"><summary>${esc(r[0])}</summary><div class="body">${r[1]}</div></details>`).join('');}
+function meters(q,rows){el(q).innerHTML=`<div class="meters">${rows.map(m=>`<div class="meter"><span>${esc(m[0])}</span><div class="track"><i style="width:${Math.round(clamp(m[1],0,1)*100)}%${m[3]?';background:'+m[3]:''}"></i></div><b>${esc(m[2]||'')}</b></div>`).join('')}</div>`;}
+
+/* cfg: {hash:'healing', label:'Twin Peaks: protection over time', why:'See the two lines move as tissue heals.'} */
+function painLink(q,cfg){el(q).innerHTML=`<div class="plink"><p class="eyebrow">Understanding Pain</p><p><strong>${esc(cfg.label)}</strong> ${esc(cfg.why||'')}</p><div class="row"><a class="btn sm" href="${PAIN}#${esc(cfg.hash||'start')}" target="_blank" rel="noopener">Open in Understanding Pain ↗</a></div></div>`;}
+
+/* cfg: {actions:[..], mentorQ:'Question to take to your mentor'} */
+function commit(q,cfg){const e=el(q);let s=store.get('commit',{a:-1,own:'',q:''});
+  const draw=()=>{e.innerHTML=`<div class="stack"><h3>Take it to clinic</h3><p class="muted">Pick one thing to try before the next session.</p><div class="opts">${cfg.actions.map((a,i)=>`<button type="button" class="opt${s.a===i?' good':''}" data-a="${i}">${esc(a)}</button>`).join('')}</div>
+    <label class="ctl" for="cm-own"><span class="lab">Or write your own</span><textarea id="cm-own" placeholder="No client names or details.">${esc(s.own)}</textarea></label>
+    <div class="callout navy"><strong>Bring to your mentor:</strong> ${esc(cfg.mentorQ)}</div>
+    <label class="ctl" for="cm-q"><span class="lab">A question of your own for your mentor</span><textarea id="cm-q">${esc(s.q)}</textarea></label><p class="tiny">Kept on this device only.</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;s.a=+b.dataset.a;store.set('commit',s);draw();});
+  e.addEventListener('input',ev=>{if(ev.target.id==='cm-own')s.own=ev.target.value;if(ev.target.id==='cm-q')s.q=ev.target.value;store.set('commit',s);});draw();}
+
+return{$,$$,esc,clamp,store,setId,seg,app,predict,sorter,scenario,quiz,checkIn,scale,acc,meters,painLink,commit,PAIN};
+})();
+
+/* ================= Workshop code starts here: Session 5 ================= */
+(function(){
+const {$,$$,esc,clamp,store,seg}=P;
+P.setId('m1-s5');
+const narrow=()=>window.innerWidth<620;
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- small helpers (same as Session 1) ---------- */
+function note(q,cfg){const e=$(q),k='note-'+cfg.id;
+  e.innerHTML=`<div class="stack"><label class="ctl" for="nt-${cfg.id}"><span class="lab">${esc(cfg.q)}</span><textarea id="nt-${cfg.id}" placeholder="Your own words. No client names or details.">${esc(store.get(k,''))}</textarea></label>
+    <div class="row"><button type="button" class="btn sm" data-cmp>${esc(cfg.btn||'Compare with some examples')}</button><span class="tiny">Kept on this device only.</span></div>
+    <div class="callout" hidden>${cfg.ex.length>1?`<ul>${cfg.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(cfg.ex[0])}</p>`}</div></div>`;
+  $('textarea',e).addEventListener('input',ev=>store.set(k,ev.target.value));
+  $('[data-cmp]',e).addEventListener('click',()=>{const c=$('.callout',e);c.hidden=!c.hidden;});}
+function goals(q,list){const e=$(q);const done=list.map(()=>false);
+  const draw=()=>{e.innerHTML=list.map((g,i)=>`<li class="${done[i]?'done':''}"><span class="tick" aria-hidden="true">✓</span><span>${esc(g.t)}${done[i]?`<small>${esc(g.shows)}</small>`:''}</span></li>`).join('');};
+  draw();return{check(){let ch=false;list.forEach((g,i)=>{if(!done[i]&&g.test()){done[i]=true;ch=true;}});if(ch)draw();},reset(){done.fill(false);draw();}};}
+/* one question, a reason for every option, retry until right */
+function choice(q,cfg){const e=$(q);
+  e.innerHTML=`<div class="stack"><p class="eyebrow">${esc(cfg.label||'What would you say?')}</p><p class="kit-q">${esc(cfg.q)}</p><div class="opts">${cfg.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${esc(o[0])}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`;
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;const o=cfg.opts[+b.dataset.i];b.classList.add(o[1]?'good':'bad');
+    if(o[1])$$('.opt',e).forEach(x=>x.disabled=true);const f=$('.fbk',e);f.hidden=false;f.className='fbk '+(o[1]?'good':'bad');f.innerHTML=`<strong>${o[1]?'Yes.':'Not this one.'}</strong> ${esc(o[2])}`;});}
+/* two-button situations with a reason (Session 1 pattern) */
+function sits(q,cfg){const e=$(q);let n=0;
+  e.innerHTML=cfg.items.map((s,i)=>`<div class="sit" data-i="${i}"><p><strong>${i+1}.</strong> ${esc(s.t)}</p><div class="two">${cfg.choices.map(c=>`<button type="button" class="opt" data-a="${c[0]}">${esc(c[1])}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`).join('');
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;const box=b.closest('.sit'),s=cfg.items[+box.dataset.i],ok=s.a===b.dataset.a;
+    if(!box.dataset.done){box.dataset.done=1;n++;}
+    $$('.opt',box).forEach(x=>{x.classList.remove('good','bad');if(x.dataset.a===s.a)x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('.fbk',box);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?'Yes.':'Have another look.'}</strong> ${esc(s.why)}`;
+    if(n===cfg.items.length&&cfg.onDone)cfg.onDone();});}
+function chips(q,list,set,cls,fn){const e=$(q);
+  const draw=()=>{e.innerHTML=list.map(c=>`<button type="button" class="chip ${cls}" data-c="${esc(c)}" aria-pressed="${set.has(c)}">${esc(c)}</button>`).join('');};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(set.has(c))set.delete(c);else set.add(c);draw();fn(c,set.has(c));});draw();return draw;}
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const pathOf=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+const txt=(x,y,s,o)=>{o=o||{};return `<text x="${x}" y="${y}" ${o.halo?`stroke="${o.halo}" stroke-width="4" paint-order="stroke" stroke-linejoin="round"`:''} font-size="${o.fs||12}" ${o.anchor?`text-anchor="${o.anchor}"`:''} ${o.fw?`font-weight="${o.fw}"`:''} fill="${o.fill||'var(--fg)'}" ${o.base?`dominant-baseline="${o.base}"`:''}>${s}</text>`;};
+const visible=id=>!$('#view-'+id).hidden;
+
+
+function fig(x,y,bend,o){o=o||{};const a=bend*Math.PI/180*72,hx=x+Math.sin(a)*44,hy=y-Math.cos(a)*44;let s=`<g stroke="var(--fg)" stroke-width="4" stroke-linecap="round" fill="none"><path d="M${x},${y} l-9,40 M${x},${y} l9,40"/><path d="M${x},${y} L${hx.toFixed(1)},${hy.toFixed(1)}"/>`;
+  const sx=x+Math.sin(a)*34,sy=y-Math.cos(a)*34;s+=`<path d="M${sx.toFixed(1)},${sy.toFixed(1)} l${(Math.sin(a+.5)*26).toFixed(1)},${(Math.cos(a+.5)*22).toFixed(1)}"/></g><circle cx="${(hx+Math.sin(a)*11).toFixed(1)}" cy="${(hy-Math.cos(a)*11).toFixed(1)}" r="11" fill="var(--surface)" stroke="var(--fg)" stroke-width="3"/>`;
+  const bx=x-Math.cos(a)*9+Math.sin(a)*12,by=y-Math.sin(a)*9-Math.cos(a)*12;
+  if(o.pain)s+=`<path d="M${(bx-18).toFixed(1)},${(by-8).toFixed(1)} l8,6 l-6,4 l10,8" stroke="var(--rose)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o.pain}"/>`;
+  if(o.injury)s+=`<path d="M${(bx+4).toFixed(1)},${(by-6).toFixed(1)} l3,7 l7,1 l-5,5 l2,7 l-7,-4 l-7,4 l2,-7 l-5,-5 l7,-1z" fill="var(--rose)"/>`;
+  if(o.ok)s+=`<circle cx="${(bx+4).toFixed(1)}" cy="${by.toFixed(1)}" r="10" fill="var(--teal)"/><path d="M${(bx-1).toFixed(1)},${by.toFixed(1)} l4,4 l7,-8" stroke="var(--on-accent)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;return s;}
+
+/* ================= CLIENTS: one thread through the session ================= */
+/* interview: [question, answer, good(1/0), chip key or '', chip text]
+   demands: [label, demanded by the activity (1/0), for this client 'need'|'ok'|'unknown', why]
+   bubble: [activity, starting edge 0..1, does now, expects, avoided, known capacity, still unknown]
+   ladder: [text, level] (level -1 = an unnecessary prerequisite)
+   task: practice designer. iv = intensity variables, vv = volume variables; three levels each
+   lib: [name, kind task|cap|gen|calm, suggested jobs] */
+const JOBS=[['goal','Practise the goal activity'],['cap','Develop a relevant capacity'],['exp','Explore an expectation'],['conf','Build confidence'],['gen','Enjoyable general activity'],['calm','Calm and recover']];
+const CL={
+ lena:{name:'Lena',age:41,ini:'L',guided:true,line:'Right knee pain for two years after twisting it on court. A small meniscal tear on MRI, managed without surgery. Stopped social tennis 18 months ago. Walks 25 minutes to work and rides the gym bike.',
+  wish:'I’d like to get back to tennis.',
+  interview:[['What does “back to tennis” look like for you?','Social doubles on Saturday mornings at my club, with my friend Jo.',1,'what','social doubles at her club with Jo'],
+   ['How much tennis would feel like you were back?','A full set. Two if I’m honest.',1,'amount','a full set'],
+   ['When would you like to be playing?','The autumn season starts in about three months.',1,'when','by the start of the autumn season (about 12 weeks)'],
+   ['Why does tennis matter to you?','It’s my social life. Since I stopped I hardly see that group.',1,'why','it is how she stays connected with her friends'],
+   ['What part of tennis worries you most?','Changing direction quickly, and stretching wide for a ball. I’m scared the knee will give way.',1,'fear','changing direction and stretching wide; fears the knee giving way'],
+   ['Don’t you think you should aim for something easier first?','Oh. I suppose… maybe?',0,'',''],
+   ['Is it the meniscus that hurts?','I think so. That’s what the scan said.',0,'','']],
+  goal:'Play a full set of social doubles at my club with Jo on Saturday mornings by the start of the autumn season, because tennis is how I stay connected with my friends.',
+  demands:[['Short sprints and quick stops',1,'need','She has not run or stopped quickly in 18 months.'],['Side-steps and changes of direction',1,'need','Avoided since the injury, and the movement she fears most.'],['Reaching and lunging wide for a ball',1,'unknown','Not tried yet. Worth testing early rather than assuming.'],['Overhead serve',1,'ok','No shoulder problems; she can practise this now.'],['On court for 60 to 90 minutes, on and off',1,'unknown','She walks 25 minutes daily and bikes, but has not done stop-start work.'],['Reacting to an unpredictable ball',1,'need','Reactive movement is the least practised part, and the part tennis needs most.'],['Lifting heavy loads from the floor',0,'ok','Not a demand of social tennis.'],['Running continuously for 30 minutes',0,'ok','Tennis is stop-start. Continuous running is not the demand.']],
+  bubble:[['Walking',.9,'Walks 25 min to work every day.','“No problem.”','Nothing.','Daily walking without symptoms.','Little.'],
+   ['Jogging straight',.5,'Has not jogged in 18 months.','“Probably OK.”','Running of any kind.','Bikes 30 min at the gym without trouble.','How the knee responds the next day.'],
+   ['Side-stepping',.35,'Avoided since the injury.','“It’ll twinge.”','Side-stepping at speed.','Unknown.','Whether the twinge settles, and how fast.'],
+   ['Changing direction',.2,'Avoided.','“My knee will give way.”','Pivoting and turning.','No giving way in 18 months of daily life.','Reactive turns and stopping quickly.'],
+   ['Hitting a ball',.6,'Has not held a racquet since stopping.','“Fine if I stay still.”','Moving to the ball.','Shoulder and arm are fine.','Hitting while moving.']],
+  ladder:[['Walk between two markers 3 m apart, planned turns',0],['Jog between the markers, planned turns',1],['Side-step between markers, catching a tossed ball',2],['Jog and turn to a called direction',3],['Half-pace rally from the baseline with Jo',4],['Rally with Jo hitting to either side',5],['Play two or three games of doubles',6],['Perfect single-leg squat with no knee wobble before any court work',-1],['Be completely pain-free in all exercises before playing',-1]],
+  finish:'A full set of Saturday doubles with Jo',bubbleAct:3,
+  task:{name:'Marker-and-ball drill on court',iv:[['Movement',['Walk','Jog','Run']],['Direction changes',['Predictable','Called out','Reactive to the ball']],['Distance between markers',['2 m','3 m','5 m']],['Ball',['Tossed to the hand','Fed at a reach','Hit wide']]],vv:[['Work bout',['20 s','40 s','60 s']],['Rest',['90 s','60 s','30 s']],['Rounds',['3','5','8']]],court:true},
+  lib:[['Marker-and-ball drill on court','task',['goal','exp','conf']],['Wall rally: still, then moving','task',['goal','conf']],['Lateral step-downs','cap',['cap']],['Split squat','cap',['cap']],['Calf raises, building to small hops','cap',['cap','exp']],['Bike intervals, 20 min','gen',['gen','cap']],['Social hit with Jo, 20 min','task',['goal','gen','conf']],['Slow breathing and a short body scan after court work','calm',['calm']]],
+  existing:'Walks 25 min to work, five days a week; gym bike once a week.',barriers:'Long work weeks; worried about the knee giving way.',realistic:3},
+ jared:{name:'Jared',age:43,ini:'J',line:'Persistent pain in both knees and the right shoulder for 5 years. Scans show moderate osteoarthritis and a 3 mm supraspinatus tear. Used to run 10 to 20 km; stopped 3 years ago. Walks the dog 20 to 60 min, 3 to 5 days a week. Plays guitar in a band.',
+  wish:'I want to get back into running.',
+  interview:[['What would running look like if it was going well?','A 10 km fun run next year. Before that, a Saturday parkrun with my mates.',1,'what','parkrun with his mates, then a 10 km fun run'],['How far, how often?','Running 5 km without stopping would feel like a win.',1,'amount','5 km without stopping'],['By when?','The fun run is in September. Parkrun by winter.',1,'when','parkrun by winter, 10 km by September'],['Why does running matter now?','It was my headspace. I miss it.',1,'why','running was how he cleared his head'],['What do you notice when you run now?','My knees ache after about 15 minutes of standing, so I haven’t tried.',1,'fear','unsure how his knees will respond'],['Your scans look pretty rough. Are you sure running’s a good idea?','…I don’t know now.',0,'',''],['Do you stretch before you run?','I used to.',0,'','']],
+  goal:'Run a 5 km parkrun with my mates without stopping by winter, building to a 10 km fun run in September, because running is how I clear my head.',
+  demands:[['Continuous jogging for 25 to 35 minutes',1,'need','He has not run in 3 years.'],['Repeated single-leg landings',1,'need','Running is thousands of small hops.'],['Running downhill',1,'unknown','Going down stairs aggravates his knees; parkrun has hills.'],['Aerobic fitness',1,'unknown','Dog walks of up to an hour suggest a base to build on.'],['Overhead lifting',0,'ok','Not a running demand, although it matters for gigs.'],['Fast changes of direction',0,'ok','Not a demand of a parkrun.']],
+  bubble:[['Walking',.85,'Dog walks 20 to 60 min.','“Fine.”','Nothing.','Up to an hour.','Little.'],['Jogging on the flat',.3,'Stopped 3 years ago.','“My knees will be wrecked the next day.”','All running.','Long dog walks.','The next-day response.'],['Stairs down',.35,'Takes them one at a time.','“It’ll hurt.”','Going down quickly.','Manages daily.','How much is protection.'],['Hopping and landing',.2,'Avoided.','“Bone on bone, so no.”','Any jumping.','Unknown.','Everything.'],['Lifting the amp',.4,'Moves the 10 kg amp at gigs.','“My shoulder’s sore the next day.”','Lifting overhead.','Does it most weeks.','Shoulder response with practice.']],
+  ladder:[['Brisk walk 30 min with 4 × 1 min easy jogs',0],['Walk–jog: 2 min jog, 2 min walk × 6',1],['Walk–jog: 4 min jog, 1 min walk × 5',2],['Jog 15 min continuously on the flat',3],['Jog 20 min including a gentle hill',4],['Run 5 km at an easy pace',5],['Parkrun with his mates',6],['Get an MRI to check the cartilage before running',-1],['Strengthen the knees for 12 weeks before any jogging',-1]],
+  finish:'A 5 km parkrun with his mates',bubbleAct:1,
+  task:{name:'Walk–jog intervals',iv:[['Jog pace',['Easy','Steady','Brisk']],['Terrain',['Flat path','Grass','Gentle hills']],['Jog bout',['1 min','2 min','4 min']],['Walk recovery',['2 min','90 s','1 min']]],vv:[['Rounds',['4','6','8']],['Sessions a week',['2','3','4']],['Gap between sessions',['2 days','1 day','None']]]},
+  lib:[['Walk–jog intervals','task',['goal','exp','conf']],['Dog walk with two short jogs','task',['goal','gen']],['Step-downs from a low step','cap',['cap','exp']],['Split squat','cap',['cap']],['Calf raises, building to pogo hops','cap',['cap','exp']],['Shoulder external rotation with a band','cap',['cap']],['Carry the amp in two halves, then whole','task',['exp','conf']],['Body scan after gigs','calm',['calm']]],
+  existing:'Dog walks 20 to 60 min, 3 to 5 days a week; band rehearsal once a week.',barriers:'Gigs on weekends; shoulder after moving the amp.',realistic:4},
+ mary:{name:'Mary',age:73,ini:'M',line:'Broke her hip in a fall 3 years ago; hip replacement 2.5 years ago. Persistent hip pain since. Legs feel “like concrete boots”. Walks the dog 150 m to the park twice a week. Loved salsa and beach walks with her husband.',
+  wish:'I’d love to dance salsa again.',
+  interview:[['What would getting back to salsa look like?','Going to the Thursday class at the community hall with my friend Rosa.',1,'what','the Thursday salsa class with Rosa'],['How much of the class would you like to do?','The whole half hour, even if I sit out a song.',1,'amount','the 30-minute class, sitting out a song if needed'],['When would you like to go back?','The new term starts in about ten weeks.',1,'when','by the start of next term (about 10 weeks)'],['What did salsa give you?','Fun. Friends. Feeling like me.',1,'why','it is fun and she feels like herself'],['What worries you about it?','Turning, and getting tired. And falling again.',1,'fear','turning, fatigue and falling'],['At your age, isn’t a gentler class better?','Maybe you’re right.',0,'',''],['How’s your new hip?','The surgeon says it’s fine.',0,'','']],
+  goal:'Dance the 30-minute Thursday salsa class with Rosa by the start of next term, sitting out a song if I need to, because it’s fun and I feel like myself.',
+  demands:[['Stepping in rhythm for a whole song',1,'need','Standing more than 10 minutes aggravates her hip now.'],['Turning on the spot',1,'need','Turning worries her, and she has not done it since the fall.'],['Standing and moving for 30 minutes, with breaks',1,'need','Currently 10 minutes standing.'],['Weight shifts side to side',1,'unknown','Not tested.'],['Getting up from the floor',0,'ok','Not a salsa demand, but worth checking for falls.'],['Jumping',0,'ok','Not a demand of a social salsa class.']],
+  bubble:[['Walking',.4,'150 m to the park, twice a week.','“My legs feel like concrete.”','Longer walks.','150 m with a rest.','How far with rests.'],['Standing',.35,'About 10 minutes.','“It aches after a bit.”','Long queues.','10 min.','With movement breaks.'],['Stepping to music',.25,'Hasn’t danced since the fall.','“I’ll be too stiff.”','Dancing.','Unknown.','Everything.'],['Turning',.15,'Avoids it.','“I’ll fall.”','Turning quickly.','Turns in the kitchen slowly.','Supported turns.'],['Getting up from low seats',.3,'Uses her arms.','“Hard.”','Low chairs.','Manages with arms.','Without arms.']],
+  ladder:[['Step to one song holding the kitchen bench with both hands',0],['Basic step to one song, one hand on the bench',1],['Basic and side steps to two songs, light hand support',2],['Slow turns holding the bench',3],['Three songs with a seated rest between',4],['Practise with Rosa at home',5],['Half the class, sitting out songs as needed',6],['Walk 1 km before starting any dancing',-1],['Hip strength must be normal before dancing',-1]],
+  finish:'The 30-minute Thursday class with Rosa',bubbleAct:2,
+  task:{name:'Salsa steps to music',iv:[['Support',['Two hands on the bench','One hand','No hand']],['Steps',['Basic step','Side basic','Basic with a turn']],['Tempo',['Slow song','Medium','Class tempo']],['Rest between songs',['Seated 2 min','Standing 1 min','None']]],vv:[['Songs',['1','2','3']],['Sessions a week',['2','3','4']],['Rounds',['1','2','3']]]},
+  lib:[['Salsa steps to music at the bench','task',['goal','exp','conf']],['Sit-to-stand from a raised chair','cap',['cap']],['Side steps along the bench','cap',['cap','goal']],['Walk to the park and one lap of the oval','gen',['gen','cap']],['Supported slow turns','task',['exp','conf']],['Heat pack and slow breathing','calm',['calm']],['Balloon taps standing','gen',['gen','conf']],['Stair step-ups holding the rail','cap',['cap']]],
+  existing:'Walks the dog 150 m to the park twice a week.',barriers:'Cold mornings, fear of falling, getting tired.',realistic:3},
+ kath:{name:'Kath',age:50,ini:'K',line:'Low back and neck pain for 5 years; spondylolisthesis L3–4 on MRI. Back “locks up” every few months for 2 to 3 days. Clinical Pilates twice a week; walks the dog 20 to 40 min. Used to hike, climb and play social soccer.',
+  wish:'I want to go hiking again.',
+  interview:[['Where would you love to hike?','The Two Bays trail sections with my partner. Half-day walks.',1,'what','half-day sections of the Two Bays trail with her partner'],['How long is a half day?','Three hours, with hills and a light pack.',1,'amount','3 hours with hills and a light pack'],['When?','We’ve booked a weekend away at Easter.',1,'when','by the Easter weekend away (about 14 weeks)'],['What does hiking give you?','Time with my partner, no screens. It resets me.',1,'why','time with her partner, away from screens'],['What worries you?','The back locking up halfway, miles from the car.',1,'fear','the back locking up far from the car'],['Is the spondylolisthesis stable?','The doctor says so.',0,'',''],['Shouldn’t you stick to flat walks?','I guess.',0,'','']],
+  goal:'Hike a 3-hour section of the Two Bays trail with my partner, carrying a light pack, on our Easter weekend away, because hiking is our time together away from screens.',
+  demands:[['Walking uphill and downhill for 3 hours',1,'need','Walks 20 to 40 minutes on the flat now.'],['Carrying a light pack',1,'unknown','Not tried recently.'],['Uneven ground and steps',1,'unknown','Pilates gives control; trail ground is untested.'],['Managing a flare away from home',1,'need','Her main fear. A plan matters as much as fitness.'],['Overhead reaching',0,'ok','Not a hiking demand.'],['Sprinting',0,'ok','Not a demand.']],
+  bubble:[['Flat walking',.6,'20 to 40 min with the dog.','“Fine, unless the dog pulls.”','Longer walks.','40 min.','Beyond an hour.'],['Hills',.35,'Avoids the hilly loop.','“My back tightens.”','Steep sections.','Unknown.','Gentle hills.'],['Carrying a pack',.3,'Uses a tote.','“Weight on my back is risky.”','Backpacks.','Carries shopping.','A 3 kg pack.'],['Bending and lifting',.4,'Carefully.','“That’s how it locks.”','Quick bends.','Pilates control.','Lifting with speed.'],['Long car rides',.3,'Breaks every hour.','“Over 2 hours is bad.”','Long drives.','1 hour.','With stops.']],
+  ladder:[['Flat 45-min walk with a 2 kg day pack',0],['60-min walk including the hilly loop',1],['90-min walk with hills and a 3 kg pack',2],['Two-hour bush walk on gravel',3],['Two-and-a-half-hour walk with steps and a 4 kg pack',4],['A 3-hour practice hike with a flare plan',5],['Finish a Pilates course before any hills',-1],['Wear a back brace on every walk',-1]],
+  finish:'A 3-hour section of the Two Bays trail',bubbleAct:1,
+  task:{name:'Hill walk with a light pack',iv:[['Gradient',['Flat','Gentle hills','Steep track']],['Pack',['None','3 kg','6 kg']],['Ground',['Path','Gravel','Rocky steps']],['Pace',['Easy','Steady','Brisk']]],vv:[['Duration',['30 min','60 min','90 min']],['Sessions a week',['1','2','3']],['Stops',['Every 15 min','Every 30 min','As needed']]]},
+  lib:[['Hill walk with a light pack','task',['goal','exp','conf']],['Weekend bush walk with her partner','task',['goal','gen']],['Hip hinge to lift a backpack','cap',['cap','exp']],['Step-ups with a light pack','cap',['cap']],['Pilates (existing)','cap',['cap','gen']],['Flare plan practice: positions and breathing','calm',['calm','conf']],['Desk breaks every 30 min on marking days','calm',['calm']],['Trail running','task',['goal']]],
+  existing:'Clinical Pilates 45 min twice a week; dog walks 20 to 40 min, three days a week.',barriers:'Marking weeks; fear of a flare far from the car.',realistic:2},
+ greg:{name:'Greg',age:45,ini:'G',line:'Persistent low back pain for 5 years; MRI shows disc bulges at L3 and L4. Graphic designer, often working overtime. Three kids aged 7, 11 and 14. Weightlifting and basketball when younger; coached his daughter’s team until the pain started. Walks the dog 20 min, 4 to 5 days a week.',
+  wish:'I want to coach basketball again, and play with my kids.',
+  interview:[['What would coaching look like?','Saturday mornings with my daughter’s under-12s. Running drills, showing them how to shoot.',1,'what','coaching his daughter’s under-12s on Saturday mornings'],['How much of a session would you want to manage?','The whole hour, on my feet.',1,'amount','a full hour on his feet'],['When does the season start?','Winter season, about 12 weeks away.',1,'when','by the winter season (about 12 weeks)'],['Why does it matter?','I want my kids to see me active. Not the dad on the bench.',1,'why','to be an active role model for his kids'],['What part worries you?','Bending to pick up balls, and jogging with them. And the drive there.',1,'fear','bending for balls, jogging, the drive'],['Have you shown your coach the MRI?','Yes, he says it’s bad.',0,'',''],['Can someone else coach for now?','I suppose they could.',0,'','']],
+  goal:'Coach my daughter’s under-12 basketball team for the full hour on Saturday mornings by the winter season, because I want my kids to see me active.',
+  demands:[['Standing and moving for an hour',1,'need','Standing more than 10 minutes aggravates his back.'],['Bending to pick up balls, often',1,'need','Lifting anything is aggravating, and he expects it to hurt.'],['Jogging and demonstrating',1,'unknown','Has not jogged for years.'],['Driving 20 min to the stadium',1,'unknown','Driving more than 20 minutes aggravates.'],['Heavy deadlifts',0,'ok','Not a coaching demand, though strength may help later.'],['Playing full-court games',0,'ok','Not needed for coaching.']],
+  bubble:[['Walking',.6,'Dog walks 20 min.','“OK.”','Longer walks.','20 min.','40 min.'],['Bending to the floor',.25,'Avoids, squats awkwardly.','“My spine’s crumbling.”','Bending with a round back.','Picks up kids’ shoes.','Repeated bends.'],['Standing',.3,'10 min.','“It aches.”','Queues.','10 min.','With moving.'],['Shooting hoops',.4,'Not since the pain started.','“The jump will jar it.”','Jump shots.','Unknown.','Set shots.'],['Jogging',.3,'Not for years.','“Too jarring.”','All running.','Unknown.','Short jogs.']],
+  ladder:[['Shoot set shots in the driveway for 10 min, ball from a chair',0],['Shoot for 15 min, picking balls up from the ground',1],['Shooting plus slow dribbling with the kids for 20 min',2],['Run a 30-minute driveway session with drills',3],['Help at one training as assistant coach',4],['Coach 45 minutes with a seated break',5],['Clear MRI before coaching',-1],['Deadlift body weight before bending for balls',-1]],
+  finish:'Coaching the under-12s for an hour',bubbleAct:1,
+  task:{name:'Driveway shooting and drills with the kids',iv:[['Movement',['Stand and shoot','Walk to rebound','Jog and pivot']],['Ball pick-ups',['From a chair','From the ground, any way','From the ground, quickly']],['Pace',['Kids set it slow','Mixed','Game pace']],['Shots',['Set shots','Lay-ups walked','Jump shots']]],vv:[['Duration',['10 min','20 min','30 min']],['Breaks',['Every 3 min','Every 5 min','As needed']],['Days a week',['1','2','3']]]},
+  lib:[['Driveway shooting with the kids','task',['goal','gen','conf']],['Bending for balls: 10 in a row, any style','task',['exp','conf']],['Kettlebell deadlift from blocks','cap',['cap','exp']],['Goblet squat to a box','cap',['cap']],['Dog walk 30 min','gen',['gen','cap']],['Slow breathing on the drive','calm',['calm']],['Desk breaks every 30 min','calm',['calm']],['Back extension machine','cap',['cap']]],
+  existing:'Dog walks 20 min, 4 to 5 days a week.',barriers:'Overtime and deadlines; three kids’ schedules.',realistic:3}};
+const CIDS=['lena','jared','mary','kath','greg'];
+
+/* ================= SHARED STATE: one client thread ================= */
+let cur=CL[store.get('cur','lena')]?store.get('cur','lena'):'lena';
+const fresh=()=>({chips:{},asked:[],goal:'',dem:{},bb:null,lad:[],start:-1,plan:{cards:[],tv:[0,0,0,0],vv:[0,0,0],crit:[],own:'',expl:'',sessions:2},fu:{}});
+let ST=store.get('c-'+cur,null)||fresh();
+const save=()=>store.set('c-'+cur,ST);
+const C=()=>CL[cur];
+const REDRAW=[];
+function setClient(id){if(!CL[id])return;cur=id;store.set('cur',id);ST=store.get('c-'+id,null)||fresh();if(!ST.plan.sessions)ST.plan.sessions=2;drawBars();REDRAW.forEach(f=>f());}
+function drawBars(){const c=C();$$('.cbar').forEach(e=>{e.innerHTML=`<div class="avatar" aria-hidden="true">${c.ini}</div><div class="cb-who"><strong>Working with ${esc(c.name)}, ${c.age}</strong><span class="tiny">“${esc(c.wish)}”</span></div><div class="seg teal cb-seg" role="group" aria-label="Client">${CIDS.map(k=>`<button type="button" data-v="${k}" aria-pressed="${k===cur}">${esc(CL[k].name)}</button>`).join('')}</div>`;});}
+document.addEventListener('click',e=>{const b=e.target.closest('.cb-seg [data-v]');if(b)setClient(b.dataset.v);});
+const avatar=(c,big)=>`<div class="avatar${big?' big':''}" aria-hidden="true">${c.ini}</div>`;
+
+/* ================= START ================= */
+const DIL=[
+ {q:'A client with persistent knee pain wants to return to tennis. They should pass a strength test before any tennis practice.',o:['Agree','Disagree','It depends'],b:2,why:'Strength may well help, and a test can tell you something useful. It is not automatically a gate: a modified version of tennis can usually start now, alongside strength work if a capacity gap shows up.'},
+ {q:'If an exercise increases symptoms, it should be stopped.',o:['Agree','Disagree','It depends'],b:2,why:'It depends on how much, how familiar, how quickly it settles, and what else changed. Similar symptoms with more participation and confidence is often progress. New or changing symptoms are a reason to stop and reassess.'},
+ {q:'Progress the program on a fixed weekly schedule.',o:['Agree','Disagree','It depends'],b:1,why:'Progress on the response and on criteria you agreed together, not the calendar. A schedule can be a planning assumption, not a promise.'},
+ {q:'A flare the day after a session means the session was too hard.',o:['Agree','Disagree','It depends'],b:2,why:'Maybe. Look at the whole week first: sleep, work, extra activity, stress, and what “a flare” actually meant to them.'}];
+let dil=store.get('dil',{});
+function drawDil(){$('#dilemmas').innerHTML=DIL.map((d,i)=>{const v=dil[i]||{};return `<div class="panel stack" data-d="${i}"><p class="eyebrow">Dilemma ${i+1}</p><p class="kit-q">${esc(d.q)}</p>
+  <div class="two">${d.o.map((o,j)=>`<button type="button" class="opt${v.a===j?' ok':''}" data-a="${j}">${o}</button>`).join('')}</div>
+  <p class="lab">How sure are you?</p><div class="scale">${[1,2,3,4,5].map(n=>`<button type="button" data-c="${n}" aria-pressed="${v.c===n}" aria-label="${n} of 5">${n}</button>`).join('')}</div>
+  <p class="tiny">${v.a!=null&&v.c?'Locked in. You will see these again in Check yourself.':'1 = a guess, 5 = certain.'}</p></div>`;}).join('');}
+$('#dilemmas').addEventListener('click',e=>{const p=e.target.closest('[data-d]');if(!p)return;const i=+p.dataset.d,v=dil[i]||{};const a=e.target.closest('[data-a]'),c=e.target.closest('[data-c]');if(a)v.a=+a.dataset.a;if(c)v.c=+c.dataset.c;dil[i]=v;store.set('dil',dil);drawDil();});
+drawDil();P.checkIn('#checkin');
+$('#modmap').innerHTML=['How to be ethical and evidence based.','Understand pain and how to communicate it.','Deal with pain using symptom modification.','Elicit behaviour change and address misconceptions.','Build capacity and confidence for what matters.','Put it all together.']
+  .map((m,i)=>`<div class="maptile${i===4?' now':''}"><b>SESSION ${i+1}${i===4?' · TODAY':''}</b><span>${esc(m)}</span></div>`).join('');
+function drawPick(){$('#cpick').innerHTML=CIDS.map(k=>{const c=CL[k],s=store.get('c-'+k,null),n=s?[Object.keys(s.chips||{}).length>=3,s.bb&&s.bb.log&&s.bb.log.length,s.lad&&s.lad.length,s.plan&&s.plan.checked].filter(Boolean).length:0;
+  return `<button type="button" class="ccard${k===cur?' on':''}" data-c="${k}">${avatar(c,1)}<span><b>${esc(c.name)}, ${c.age}${c.guided?' <span class="tag g">Guided</span>':''}</b><em>“${esc(c.wish)}”</em><small>${esc(c.line)}</small><span class="pips">${[0,1,2,3].map(j=>`<i class="${j<n?'good':''}"></i>`).join('')}</span></span></button>`;}).join('');}
+$('#cpick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;setClient(b.dataset.c);location.hash='finish';});
+REDRAW.push(drawPick);drawPick();
+
+/* ================= FINISH LINE ================= */
+const FLK=[['what','The activity, where and with whom'],['amount','How much'],['when','By when'],['why','Why it matters'],['fear','What worries them']];
+function drawFinish(){const c=C(),n=ST.asked.length,left=4-n;
+  $('#fl-chat').innerHTML=`<div class="chat"><div class="bub"><span class="who">${esc(c.name)}</span>${esc(c.wish)}</div>${ST.asked.map(i=>{const q=c.interview[i];return `<div class="bub you"><span class="who">You</span>${esc(q[0])}</div><div class="bub"><span class="who">${esc(c.name)}</span>${esc(q[1])}</div><div class="bub note"><span class="tag ${q[2]?'g':'r'}">${q[2]?'Useful detail':'Leading or closed'}</span> ${q[2]?'Added to the finish line.':'It narrows the conversation and adds nothing to the goal.'}</div>`;}).join('')}</div>
+    <p class="lab">${left>0?`Ask a question (${left} left)`:'Four questions asked.'}</p>
+    ${left>0?`<div class="opts">${c.interview.map((q,i)=>ST.asked.includes(i)?'':`<button type="button" class="opt" data-q="${i}">${esc(q[0])}</button>`).join('')}</div>`:''}
+    <button type="button" class="btn sm" id="fl-reset">Start the interview again</button>`;
+  const got=FLK.filter(k=>ST.chips[k[0]]).length,core=['what','amount','when','why'].filter(k=>ST.chips[k]).length;
+  $('#fl-card').innerHTML=`<p class="eyebrow">${esc(c.name)}’s finish line</p><div class="vivid">${FLK.map(k=>`<div class="${ST.chips[k[0]]?'on':''}"><b>${k[1]}</b><span>${ST.chips[k[0]]?esc(ST.chips[k[0]]):'<em>Not yet</em>'}</span></div>`).join('')}</div>
+    <div class="meter5" aria-label="Detail">${[0,1,2,3,4].map(i=>`<i class="${i<got?'on':''}"></i>`).join('')}</div><p class="tiny">${core===4?'Vivid enough to picture. You could tell when they had got there.':`${4-core} core detail${4-core>1?'s':''} still missing.`}</p>
+    <label class="ctl" for="fl-goal"><span class="lab">The goal</span><textarea id="fl-goal" placeholder="Ask a few questions, then draft it.">${esc(ST.goal)}</textarea></label>
+    <div class="row"><button type="button" class="btn sm" id="fl-draft" ${core<3?'disabled':''}>Draft it from their answers</button><button type="button" class="btn sm" id="fl-cmp">Compare with an example</button></div><div class="callout" id="fl-ex" hidden>${esc(c.goal)}</div>`;
+  $('#fl-goal').oninput=e=>{ST.goal=e.target.value;save();};
+  $('#fl-draft').onclick=()=>{const h=ST.chips;ST.goal=[h.what?cap1(h.what):'',h.amount?`(${h.amount})`:'',h.when||''].filter(Boolean).join(' ')+(h.why?`, because ${h.why}.`:'.');save();drawFinish();};
+  $('#fl-cmp').onclick=()=>{$('#fl-ex').hidden=!$('#fl-ex').hidden;};
+  $('#fl-reset').onclick=()=>{ST.asked=[];ST.chips={};save();drawFinish();};
+  drawDem();}
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+$('#fl-chat').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||ST.asked.length>=4)return;const i=+b.dataset.q,q=C().interview[i];ST.asked.push(i);if(q[2]&&q[3])ST.chips[q[3]]=q[4];save();drawFinish();});
+const DS={need:'Needs work',ok:'Already OK',unknown:'Unknown: test early'};
+function drawDem(){const c=C();let done=0,right=0;
+  $('#dem').innerHTML=`<h3>What does it demand, and what does ${esc(c.name)} need?</h3><p class="tiny">First: is it a demand of the activity? Then, for the real demands: where is ${esc(c.name)} now?</p>`+c.demands.map((d,i)=>{const v=ST.dem[i]||{};const okA=v.a!=null&&(v.a==='y')===!!d[1];if(v.a!=null){done++;if(okA&&(!d[1]||v.c===d[2]))right++;}
+    return `<div class="dem-row" data-i="${i}"><p><strong>${esc(d[0])}</strong></p><div class="two"><button type="button" class="opt${v.a==='y'?(d[1]?' good':' bad'):''}${v.a==='n'&&d[1]?' good':''}" data-a="y" ${v.a!=null?'disabled':''}>Part of the activity</button><button type="button" class="opt${v.a==='n'?(d[1]?' bad':' good'):''}${v.a==='y'&&!d[1]?' good':''}" data-a="n" ${v.a!=null?'disabled':''}>Not really</button></div>
+      ${v.a!=null&&d[1]?`<div class="ct-kinds">${Object.entries(DS).map(([k,l])=>`<button type="button" class="opt${v.c===k?(k===d[2]?' good':' bad'):''}${v.c&&v.c!==d[2]&&k===d[2]?' good':''}" data-c="${k}" ${v.c?'disabled':''}>${l}</button>`).join('')}</div>`:''}
+      ${v.a!=null&&(!d[1]||v.c)?`<div class="fbk ${okA&&(!d[1]||v.c===d[2])?'good':'ok'}">${d[1]?'':'<strong>Not a demand of this activity.</strong> '}${esc(d[3])}</div>`:''}</div>`;}).join('')+
+    `<p class="tiny" role="status">${done}/${c.demands.length} · ${right} matched the case notes. Different reads are fine if you can justify them.</p>`;}
+$('#dem').addEventListener('click',e=>{const row=e.target.closest('[data-i]');if(!row)return;const i=+row.dataset.i,v=ST.dem[i]||{};const a=e.target.closest('[data-a]'),c=e.target.closest('[data-c]');if(a&&v.a==null)v.a=a.dataset.a;if(c&&!v.c)v.c=c.dataset.c;ST.dem[i]=v;save();drawDem();});
+REDRAW.push(drawFinish);
+
+/* ================= BUBBLE ================= */
+const BV=[['Speed',['Slow','Moderate','Fast']],['Amount',['A little','Some','A lot']],['Predictability',['Planned','Cued','Unexpected']],['Support and setting',['Supported','On their own','The real setting']]];
+let bbAct=0,bbVar=[0,0,0,0],bbLast=null;
+function bbState(){if(!ST.bb||!ST.bb.edges||ST.bb.edges.length!==C().bubble.length)ST.bb={edges:C().bubble.map(b=>b[1]),conf:4,sym:4,part:3,log:[],grew:{},over:{},edgeAfter:{}};return ST.bb;}
+function bbSvg(){const c=C(),B=bbState(),n=c.bubble.length,nw=narrow(),W=nw?340:460,H=nw?330:320,cx=W/2,cy=nw?168:162,R=nw?92:112,fs=nw?13:12;const ang=i=>-Math.PI/2+i*2*Math.PI/n,P2=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];let s='';
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--muted)" stroke-dasharray="4 5" opacity=".6"/>`+txt(cx,cy+R+(nw?34:16),'Dashed ring: full demand of the goal',{anchor:'middle',fs:nw?11.5:10.5,fill:'var(--muted)',halo:'var(--surface-2)'});
+  c.bubble.forEach((b,i)=>{const p=P2(i,R);s+=`<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="var(--line)"/>`;});
+  const pts=B.edges.map((e,i)=>P2(i,Math.max(.08,e)*R));const start=c.bubble.map((b,i)=>P2(i,b[1]*R));
+  s+=`<path d="${crPathC(start)}" fill="none" stroke="var(--muted)" stroke-dasharray="3 3" opacity=".7"/>`;
+  s+=`<path d="${crPathC(pts)}" fill="var(--teal)" fill-opacity=".2" stroke="var(--teal-ink)" stroke-width="2.5"/>`;
+  s+=`<circle cx="${cx}" cy="${cy-14}" r="7" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/><path d="M${cx},${cy-7} v18 M${cx},${cy+11} l-7,12 M${cx},${cy+11} l7,12 M${cx-9},${cy} h18" stroke="var(--fg)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  c.bubble.forEach((b,i)=>{const p=P2(i,R+(nw?14:22)),on=i===bbAct;const an=Math.abs(p[0]-cx)<20?'middle':p[0]<cx?'end':'start',wd=b[0].split(' '),ln=nw&&wd.length>1?[wd[0],wd.slice(1).join(' ')]:[b[0]],y0=p[1]+4-(ln.length-1)*(fs/2);s+=`<g data-a="${i}" style="cursor:pointer">${ln.map((l,k)=>txt(p[0].toFixed(1),(y0+k*(fs+1)).toFixed(1),esc(l),{anchor:an,fs,fw:on?700:400,fill:on?'var(--teal-ink)':'var(--fg)',halo:'var(--surface-2)'})).join('')}</g>`;
+    const q=P2(i,B.edges[i]*R);s+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${on?5:3.5}" fill="var(--teal-ink)"/>`;});
+  if(bbLast&&bbLast.a===bbAct){const z=bbLast.z,q=P2(bbAct,Math.min(1.05,bbLast.d)*R);s+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="9" fill="${z==='in'?'var(--teal)':z==='edge'?'var(--orange)':'var(--rose)'}" stroke="var(--surface)" stroke-width="2.5"/>`;}
+  $('#bb-svg').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="max-width:540px;margin:0 auto">${s}</svg>`;}
+function crPathC(pts){const n=pts.length,P3=i=>pts[(i+n)%n];let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<n;i++){const p0=P3(i-1),p1=P3(i),p2=P3(i+1),p3=P3(i+2);d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;}return d+'Z';}
+function bbDraw(){const c=C(),B=bbState(),b=c.bubble[bbAct];$('#bb-title').textContent=`${c.name}’s bubble`;bbSvg();
+  $('#bb-acts').innerHTML=c.bubble.map((x,i)=>`<button type="button" class="chip ctx" data-a="${i}" aria-pressed="${i===bbAct}">${esc(x[0])}</button>`).join('');
+  $('#bb-info').innerHTML=`<dl class="kv"><dt>Does now</dt><dd>${esc(b[2])}</dd><dt>Expects</dt><dd>${esc(b[3])}</dd><dt>Avoids</dt><dd>${esc(b[4])}</dd><dt>Known capacity</dt><dd>${esc(b[5])}</dd><dt>Still unknown</dt><dd>${esc(b[6])}</dd></dl>`;
+  $('#bb-vars').innerHTML=BV.map((v,i)=>`<div class="ctl"><span class="lab">${v[0]}</span><div class="seg" data-v="${i}" role="group" aria-label="${v[0]}">${v[1].map((o,j)=>`<button type="button" data-l="${j}" aria-pressed="${bbVar[i]===j}">${o}</button>`).join('')}</div></div>`).join('')+`<p class="tiny">Task demand: ${['very easy','easy','moderate','hard','very hard'][Math.min(4,Math.floor(bbD()*5))]}</p>`;
+  P.meters('#bb-meters',[['Confidence',B.conf/10,B.conf+'/10','var(--teal)'],['Symptoms',B.sym/10,B.sym+'/10','var(--rose)'],['Participation',B.part/10,B.part+'/10','var(--orange)']]);
+  $('#bb-log').innerHTML=B.log.slice(-6).reverse().map(l=>`<div><span class="n">${esc(l.t)}</span><span class="d ${l.z==='edge'?'':l.z==='in'?'dn':'up'}">${l.z==='in'?'inside':l.z==='edge'?'edge':'beyond'}</span><span>${esc(l.say)}</span></div>`).join('')||'<p class="tiny">No tries yet. Choose an activity, shape the task, and press Try it.</p>';
+  bbGoals.check();}
+const bbD=()=>bbVar.reduce((a,b)=>a+b,0)/8;
+const NEXT=[['repeat','Repeat it'],['vary','Vary one thing'],['progress','Progress one step'],['ask','Ask what they noticed'],['cap','Look for a capacity limit']];
+const NFB={in:{repeat:[0,'Repetition builds familiarity, but there is little new here. Consider progressing.'],vary:[1,'Variety inside the bubble is useful, and cheap.'],progress:[1,'It was easy. Agree a step up together.'],ask:[1,'Always worth it. “Easy” can still come with a worry.'],cap:[0,'No limit is showing yet.']},
+  edge:{repeat:[1,'Consolidating at the edge is reasonable: familiarity grows the bubble.'],vary:[1,'Changing one thing at the edge (direction, speed, setting) spreads the gain.'],progress:[2,'Possibly. They said they are unsure, so agree it with them rather than for them.'],ask:[1,'Their meaning matters: “manageable but unsure” guides the next step.'],cap:[2,'Reasonable if a physical limit is suspected. Say what finding you are following up.']},
+  out:{repeat:[0,'Repeating the same dose is likely to repeat the result.'],vary:[1,'Varying to reduce demand (support, predictability) is a good way back to the edge.'],progress:[0,'Not now. Step back to the edge first.'],ask:[1,'Ask what happened and what they made of it before deciding.'],cap:[1,'Fair question: was it capacity, protection, or both? Often both.']}};
+$('#bb-try').addEventListener('click',()=>{const c=C(),B=bbState(),b=c.bubble[bbAct],e=B.edges[bbAct],d=bbD(),z=d<e-.12?'in':d<=e+.12?'edge':'out',first=!B.log.some(l=>l.a===bbAct),exp=b[3].replace(/[“”]/g,'').replace(/\.$/,'');let say;
+  const key=bbAct+':'+bbVar.join('');const varied=bbLast&&bbLast.a===bbAct&&bbLast.key!==key;
+  if(z==='in'){say=first&&b[1]<.5?`“I thought: ${exp}. That felt fine, actually.”`:'“Easy. Felt like nothing.”';if(first&&b[1]<.5)B.conf=clamp(B.conf+1,0,10);}
+  else if(z==='edge'){say=`“I thought: ‘${exp}.’ It was manageable. I’m still unsure about doing more.”`;B.conf=clamp(B.conf+1,0,10);B.part=clamp(B.part+1,0,10);const g=.05+(varied?.03:0);B.edges[bbAct]=clamp(e+g,0,1);B.grew[bbAct]=1;if(B.over[bbAct])B.edgeAfter[bbAct]=1;}
+  else{say='“That was too much. I hesitated, and it ached afterwards.”';B.conf=clamp(B.conf-1,0,10);B.sym=clamp(B.sym+1,0,10);B.edges[bbAct]=clamp(e-.03,.05,1);B.over[bbAct]=1;}
+  bbLast={a:bbAct,d,z,key};B.log.push({a:bbAct,t:b[0],z,say});save();bbDraw();
+  $('#bb-say').innerHTML=`<strong>${z==='in'?'Inside the bubble.':z==='edge'?'At the edge.':'Beyond the edge.'}</strong> ${esc(say)}${z==='edge'?' Symptoms: similar. Confidence and participation: up.':''}`;
+  $('#bb-next').innerHTML=`<p class="lab">What next?</p><div class="opts">${NEXT.map(n=>`<button type="button" class="opt" data-n="${n[0]}">${n[1]}</button>`).join('')}</div><div class="fbk" hidden></div>`;});
+$('#bb-next').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||!bbLast)return;const f=NFB[bbLast.z][b.dataset.n],fb=$('.fbk',$('#bb-next'));$$('#bb-next .opt').forEach(x=>x.classList.remove('good','ok','bad'));b.classList.add(['bad','good','ok'][f[0]]);fb.hidden=false;fb.className='fbk '+['bad','good','ok'][f[0]];fb.textContent=f[1];});
+$('#bb-acts').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;bbAct=+b.dataset.a;bbDraw();});
+$('#bb-svg').addEventListener('click',e=>{const g=e.target.closest('[data-a]');if(!g)return;bbAct=+g.dataset.a;bbDraw();});
+$('#bb-vars').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;bbVar[+b.closest('[data-v]').dataset.v]=+b.dataset.l;bbDraw();});
+const bbGoals=goals('#bb-goals',[
+  {t:'Find the edge of something the client avoids.',shows:'The edge is often closer than the finish line and further than the client expects.',test:()=>{const B=ST.bb;return B&&B.log.some(l=>l.z==='edge'&&C().bubble[l.a][1]<.4);}},
+  {t:'Grow the bubble in two different activities.',shows:'Exploring the edge in more than one direction spreads the gain.',test:()=>ST.bb&&Object.keys(ST.bb.grew||{}).length>=2},
+  {t:'Overshoot once, then find your way back to the edge.',shows:'A step too far is information, not failure. Step back and keep exploring.',test:()=>ST.bb&&Object.keys(ST.bb.edgeAfter||{}).length>=1}]);
+REDRAW.push(()=>{bbAct=0;bbLast=null;$('#bb-say').textContent='Choose an activity and set the task. Aim for the edge: a little uncertain, still manageable.';$('#bb-next').innerHTML='';bbGoals.reset();bbDraw();});
+
+
+/* ================= NOTICE AND CHOOSE ================= */
+const NT={breath:['Your breath','Let your breathing be as it is. Notice where you feel it most: nose, chest or belly. When your attention wanders, notice where it went, then come back.'],
+  outside:['Something outside you','Pick one sound in the room, or one thing you can see. Notice its detail: pitch, rhythm, colour, edges. When your attention wanders, come back to it.'],
+  move:['An easy movement','Slowly turn your head left and right, or circle a shoulder, well within comfort. Notice what moves, what is easy, what is curious.']};
+let ntK='breath',ntT=0,ntOn=false,ntTimer=0;
+function ntDraw(){const t=NT[ntK];$('#nt-try').innerHTML=`<h3>Try it: 45 seconds</h3><div class="seg teal" id="nt-pick" role="group" aria-label="Focus">${Object.entries(NT).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${k===ntK}">${v[0]}</button>`).join('')}</div>
+  <p>${esc(t[1])}</p><div class="breath" aria-hidden="true"><div class="breath-c${ntOn&&!reduced&&ntK==='breath'?' go':''}"></div><span id="nt-left">${ntOn?ntT+' s':'45 s'}</span></div>
+  <p class="tiny" id="nt-cue" role="status" aria-live="polite">${ntOn?(reduced&&ntK==='breath'?'Breathe in… breathe out…':'Keep noticing.'):'You can stop at any time. Choosing a different focus is fine.'}</p>
+  <div class="row"><button type="button" class="btn primary" id="nt-go">${ntOn?'Stop':'Start'}</button></div>`;
+  $('#nt-go').onclick=()=>{if(ntOn){clearInterval(ntTimer);ntOn=false;ntDraw();return;}ntOn=true;ntT=45;ntDraw();ntTimer=setInterval(()=>{ntT--;const l=$('#nt-left');if(l)l.textContent=ntT+' s';if(reduced&&ntK==='breath'){const c=$('#nt-cue');if(c)c.textContent=(Math.floor((45-ntT)/5)%2)?'Breathe out…':'Breathe in…';}if(ntT<=0){clearInterval(ntTimer);ntOn=false;ntDraw();$('#nt-cue').textContent='Done. Answer the three questions beside this, in a word or two.';}},1000);};}
+$('#nt-try').addEventListener('click',e=>{const b=e.target.closest('#nt-pick [data-v]');if(!b)return;clearInterval(ntTimer);ntOn=false;ntK=b.dataset.v;ntDraw();});
+ntDraw();
+note('#nt-ref1',{id:'nr1',q:'What did you notice?',ex:['Warmth, the breath in the nose, a hum from the fridge, a tight spot in the shoulder. Plain description, no judgement.']});
+note('#nt-ref2',{id:'nr2',q:'What meaning did you attach to it?',ex:['“I’m doing it wrong.” “That tight spot is a problem.” “This is relaxing.” Meanings are normal. Notice them as meanings.']});
+note('#nt-ref3',{id:'nr3',q:'Did that meaning change what you felt able to do?',ex:['“I wanted to stop.” “I relaxed into the movement.” This is the link to clients: the meaning shapes the choice.']});
+const OIC=[['“My breathing is faster.”','o',[['“What do you make of that?”',1,'Clarifies the meaning before you respond. It could be effort, or worry, or both.'],['“Let’s stop until it settles.”',2,'Sometimes right. Stopping by reflex can teach that a faster breath is a danger sign.'],['“Ignore it.”',0,'Dismisses what they noticed. They will stop telling you.']]],
+ ['“This means something is wrong.”','i',[['“Nothing is wrong. Trust me.”',0,'Reassurance without exploring. It rarely shifts the meaning.'],['“What tells you that? What else could it mean?”',1,'Explores the interpretation and invites alternatives.'],['“Let’s stop for today.”',2,'Can be appropriate if something is new. If it is familiar, it confirms the threat.']]],
+ ['“My back feels tense.”','o',[['“You need to relax completely before we start.”',0,'Sets an impossible precondition.'],['“Would you like to try an easy movement and notice what changes?”',1,'A manageable option that keeps choice with them.'],['“Let’s do ten minutes of breathing first.”',2,'Reasonable if they want it. Not a rule for everyone.']]],
+ ['“I must relax completely before I move.”','i',[['“We can move with some tension. Shall we pick something small?”',1,'Questions the expectation and offers a way forward.'],['“Yes, relaxation always comes first.”',0,'Reinforces a rule that will keep them still.'],['“Let’s try both and see which helps.”',2,'Experimental and collaborative.']]],
+ ['“Focusing inward makes me uncomfortable.”','o',[['“Stick with it. It gets easier.”',0,'Inward focus is not helpful for everyone.'],['“Let’s try an outside focus: a sound you can hear.”',1,'Flexible attention. An external focus is just as legitimate.'],['“Would you rather stop and move instead?”',1,'Offering to stop is part of good practice.']]],
+ ['“I’m doing mindfulness badly.”','i',[['“There’s no wrong way. Noticing that thought is the practice.”',1,'Normalises a judgement without arguing with it.'],['“Try harder to clear your mind.”',0,'Adds striving and judgement.'],['“Shall we leave it for now?”',2,'Fine if they want to. Ask what put them off first.']]]];
+let oic=OIC.map(()=>({c:null,r:null}));
+function oicDraw(){$('#oic').innerHTML=OIC.map((o,i)=>{const s=oic[i];return `<div class="sit" data-i="${i}"><p class="quote2">${esc(o[0])}</p><div class="two">${[['o','Observation'],['i','Interpretation']].map(([k,l])=>`<button type="button" class="opt${s.c===k?(k===o[1]?' good':' bad'):''}${s.c&&s.c!==o[1]&&k===o[1]?' good':''}" data-c="${k}" ${s.c?'disabled':''}>${l}</button>`).join('')}</div>
+  ${s.c?`<p class="lab">Your response</p><div class="opts">${o[2].map((r,j)=>`<button type="button" class="opt${s.r===j?' '+['bad','good','ok'][r[1]]:''}" data-r="${j}">${esc(r[0])}</button>`).join('')}</div>${s.r!=null?`<div class="fbk ${['bad','good','ok'][o[2][s.r][1]]}">${esc(o[2][s.r][2])}</div>`:''}`:''}</div>`;}).join('');}
+$('#oic').addEventListener('click',e=>{const row=e.target.closest('[data-i]');if(!row)return;const s=oic[+row.dataset.i],c=e.target.closest('[data-c]'),r=e.target.closest('[data-r]');if(c&&!s.c)s.c=c.dataset.c;if(r)s.r=+r.dataset.r;oicDraw();});
+oicDraw();
+const WIN=[['Breathing','Slow, deep, steady, from the belly','Fast, shallow, ragged, high in the chest'],['Heart rate','Lower, more variable','Higher, stronger beat, less variable'],['Muscle tension','Relaxed, soft, supple','Tight, guarded, achy, heavy'],['Emotional state','Calm, at ease, content','Anxious, on edge, frustrated, worn out'],['Mental focus','Clear, present, able to learn','Foggy, ruminating, stuck on worries']];
+$('#windows').innerHTML=`<div class="table-wrap"><table class="wtab"><thead><tr><th>Window</th><th>Lower protection</th><th>Higher protection</th></tr></thead><tbody>${WIN.map(w=>`<tr><td><strong>${w[0]}</strong></td><td>${w[1]}</td><td>${w[2]}</td></tr>`).join('')}</tbody></table></div>`;
+const EMP=[['calm','Calm','r'],['simple','Simple and safe','a'],['explore','Explore',''],['build','Build','g']];
+const DV=[['Mary','Arrives after a bad night. Breathing high in her chest, hands gripping the chair: “I just can’t today.”','calm',['simple'],'Breathing, muscle tension and emotional state all point to high protection. Calm first; simple movement may follow.'],
+ ['Jared','Chatty, moving freely, asks if he can try a longer jog today.','build',['explore'],'Relaxed breathing, free movement, clear focus. Today can build: more of the goal activity, or load.'],
+ ['Kath','Neck tight after a week of marking, shoulders up, a bit flat: “I’m OK, just tired.”','simple',['explore','calm'],'Muscle tension and a flat mood. Keep it simple and safe; explore gently if she settles.'],
+ ['Lena','Watching every step, holds her breath on side-steps, but keen to try.','explore',['simple'],'On edge but willing. Explore with high predictability and her choice, and keep reading her breath.'],
+ ['Greg','Laughed through the warm-up; back “feels like nothing today”.','build',['explore'],'Low protection on every window. A good day to build, without doing everything at once.'],
+ ['Mary, mid-session','Was relaxed, then wobbled on the step. Goes quiet; says her stomach feels funny.','calm',['simple'],'The dial moved within the session. Step back to calming, then simple, and talk about what happened.']];
+let dvI=0,dvPick=null;
+function dvDraw(){const v=DV[dvI];$('#dial').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${esc(v[0])}</h3><span class="mono tiny">${dvI+1} of ${DV.length}</span></div><p class="quote2">${esc(v[1])}</p>
+  <p class="lab">Today’s emphasis</p><div class="emp4">${EMP.map(([k,l,t])=>`<button type="button" class="opt${dvPick===k?(k===v[2]?' good':v[3].includes(k)?' ok':' bad'):''}${dvPick&&k===v[2]&&dvPick!==k?' good':''}" data-k="${k}" ${dvPick?'disabled':''}><span class="tag ${t}">${l}</span></button>`).join('')}</div>
+  ${dvPick?`<div class="fbk ${dvPick===v[2]?'good':v[3].includes(dvPick)?'ok':'bad'}"><strong>${dvPick===v[2]?'A good read.':v[3].includes(dvPick)?'Defensible.':'Look again.'}</strong> ${esc(v[4])}</div><button type="button" class="btn primary" id="dv-next">${dvI<DV.length-1?'Next client →':'Start again'}</button>`:''}`;
+  const n=$('#dv-next');if(n)n.onclick=()=>{dvI=(dvI+1)%DV.length;dvPick=null;dvDraw();};}
+$('#dial').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||dvPick)return;dvPick=b.dataset.k;dvDraw();});
+dvDraw();
+
+/* ================= READ THE PATTERN ================= */
+const DEC=[['progress','Progress'],['maintain','Maintain'],['modify','Modify'],['info','Gather more information'],['review','Seek clinical review']];
+const PT=[
+ {n:'Mary',t:'Good days, then crashes',b:'Mary, salsa plan, weeks 3 and 4.',act:[20,20,25,20,75,10,5,10,20,20,80,10,5,15],sym:[4,4,4,4,4,7,7,6,5,4,4,7,7,6],sl:[6,6,6,6,6,4,4,5,6,6,6,4,4,5],pa:[4,4,4,4,8,2,1,2,4,4,8,2,1,3],
+  ask:[['Sleep?','Poor on the nights after the big days.'],['What happened on days 5 and 11?','“I felt good, so I gardened all morning and then did the shopping.”'],['What did the flare involve?','Her familiar hip ache and heavy legs, settling over three days.'],['When did she do the program?','Only on the quiet days.'],['What does she expect?','“If I feel good I should make the most of it.”']],
+  d:{progress:[0,'Progressing now would add to the peaks.'],maintain:[2,'Keeps the program, but leaves the boom and bust untouched.'],modify:[1,'Negotiate a repeatable dose for good days: a set amount of gardening plus her salsa steps, and a plan for the day after. This is a boom–bust pattern, not the program failing.'],info:[2,'Reasonable if you have not yet asked about days 5 and 11.'],review:[0,'The pattern and symptoms are familiar. Nothing suggests a new problem.']}},
+ {n:'Kath',t:'Quiet for weeks',b:'Kath, hiking plan, weeks 5 and 6.',act:[30,0,30,0,30,0,0,30,0,30,0,30,0,0],sym:[2,2,2,2,2,2,2,2,2,2,2,2,2,2],sl:[7,7,7,7,7,7,7,7,7,7,7,7,7,7],pa:[3,3,3,3,3,3,3,3,3,3,3,3,3,3],
+  ask:[['How hard do the walks feel?','“Honestly, nothing. I could do them in my sleep.”'],['Why hasn’t it been progressed?','“I was told not to push it, so I haven’t.”'],['What does she expect if she does a hill?','“I’m scared a hill will set it off.”'],['Anything else this fortnight?','Pilates twice a week, as usual.'],['Any flares?','None.']],
+  d:{progress:[1,'Agree one change (a gentle hill, or a 3 kg pack) and explore her expectation about it. The stimulus has stopped being a challenge.'],maintain:[0,'Nothing flares, and nothing changes. The plan may be too easy, or not relevant enough to hiking.'],modify:[2,'Swapping to a more relevant task (hills, a pack) is also reasonable.'],info:[2,'Fine, but you probably have enough to act.'],review:[0,'No change in symptoms or new features.']}},
+ {n:'Greg',t:'Pain the same, life bigger',b:'Greg, coaching plan, weeks 4 and 5.',act:[20,22,0,25,28,0,30,32,0,35,38,0,42,45],sym:[5,5,5,5,5,5,5,5,5,5,5,5,5,5],sl:[6,6,6,6,6,6,6,6,6,6,6,6,6,6],pa:[2,2,3,3,4,4,4,5,5,6,6,6,7,7],
+  ask:[['How does he feel about it?','“Pain’s still there, but I helped at training on Saturday!”'],['Any flares?','No. Usual stiffness the next morning.'],['Work?','Busy, but a normal fortnight.'],['What did he expect?','“I thought it would hurt less by now.”'],['Sleep?','About the same.']],
+  d:{progress:[1,'Participation is climbing with stable symptoms: meaningful progress. Name it with him, discuss his expectation that pain should drop first, and keep going.'],maintain:[2,'Also reasonable for a week, especially if he is unsure.'],modify:[0,'Changing the plan because pain has not dropped would discard real progress.'],info:[2,'Asking how he sees it is worthwhile.'],review:[0,'Stable, familiar symptoms.']}},
+ {n:'Jared',t:'A heavy week',b:'Jared, running plan, weeks 3 and 4.',act:[40,0,40,0,40,0,0,70,85,80,40,85,20,10],sym:[3,3,3,3,3,3,3,4,5,6,6,7,5,4],sl:[7,7,7,7,7,7,7,5,5,5,6,5,6,7],pa:[5,5,5,5,5,5,5,6,6,5,4,4,4,5],
+  ask:[['What else happened in week 2?','Three gigs and a warehouse shift: he lifted the amp and boxes all week.'],['Sleep?','Late nights after gigs: about five hours.'],['Did he do the program?','Both walk–jog sessions, as planned.'],['What did the flare involve?','His familiar knee and shoulder ache, settling by day 14.'],['What does he think caused it?','“The running, probably.”']],
+  d:{progress:[0,'Not into a week like this one.'],maintain:[1,'Keep the walk–jog plan: the spike came with total demand (gigs, lifting, short sleep). Plan lighter running weeks around gig weeks, and explain why.'],modify:[2,'Reducing running on gig weeks is a reasonable modification.'],info:[2,'Fair if you did not ask about week 2.'],review:[0,'Familiar symptoms that settled.']}},
+ {n:'Lena',t:'Something different',b:'Lena, tennis plan, weeks 3 and 4.',act:[30,0,35,0,35,0,0,40,0,10,0,0,5,0],sym:[3,3,3,3,3,3,3,3,7,7,6,6,6,6],sl:[7,7,7,7,7,7,7,7,4,5,5,5,5,5],pa:[5,5,5,5,6,5,5,6,2,2,2,2,2,2],
+  ask:[['What did the flare involve?','The knee swelled overnight, catches and locks, and gave way on the stairs twice. “I’ve never had that before.”'],['What happened on day 8?','Side-steps on court. Felt fine at the time.'],['Sleep?','Waking at night with it aching.'],['Work?','A normal week.'],['How is she feeling?','“Scared, honestly.”']],
+  d:{progress:[0,'Not with new locking, swelling and giving way.'],maintain:[0,'This is not her familiar pattern.'],modify:[2,'Pausing the court work is sensible, but on its own it misses the change.'],info:[2,'Good, if it leads to a reassessment.'],review:[1,'A substantial change in the pattern (swelling, locking, giving way) warrants reassessment and possibly medical review before routine progression.']}}];
+let ptI=0,ptAsk=[],ptDec=null;
+$('#pt-pick').innerHTML=PT.map((p,i)=>`<button type="button" data-v="${i}">${esc(p.n)}: ${esc(p.t)}</button>`).join('');
+function ptChart(){const p=PT[ptI],n=narrow(),W=n?360:640,H=n?240:250,L=28,R=10,T=14,B=30,bw=(W-L-R)/14,X=i=>L+bw*(i+.5),Y=v=>T+(H-T-B)*(1-v/10);let s='';
+  for(let v=0;v<=10;v+=5)s+=`<line x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}" stroke="var(--line)"/>`+txt(L-6,Y(v)+4,v,{anchor:'end',fs:10.5,fill:'var(--muted)'});
+  p.act.forEach((a,i)=>{s+=`<rect x="${(X(i)-bw*.32).toFixed(1)}" y="${Y(a/10).toFixed(1)}" width="${(bw*.64).toFixed(1)}" height="${(Y(0)-Y(a/10)).toFixed(1)}" rx="3" fill="var(--orange)" opacity=".55"/>`;});
+  const line=(arr,col,w,dash)=>`<path d="${arr.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="4 4"':''}/>`;
+  s+=line(p.sl,'var(--head)',1.6,1)+line(p.pa,'var(--teal)',3)+line(p.sym,'var(--rose)',3);
+  p.act.forEach((a,i)=>{if(i%(n?2:1)===0)s+=txt(X(i),H-12,'D'+(i+1),{anchor:'middle',fs:10,fill:'var(--muted)'});});
+  s+=txt(X(0)-bw*.4,T-2,'Week 1',{fs:10.5,fw:700,fill:'var(--muted)'})+txt(X(7)-bw*.4,T-2,'Week 2',{fs:10.5,fw:700,fill:'var(--muted)'})+`<line x1="${X(6)+bw/2}" y1="${T}" x2="${X(6)+bw/2}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+  $('#pt-chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;}
+function ptDraw(){const p=PT[ptI];$('#pt-title').textContent=`${p.n}: ${p.t}`;$('#pt-brief').textContent=p.b;ptChart();
+  $('#pt-ask').innerHTML=`<h3>Ask (${3-ptAsk.length} left)</h3>${ptAsk.map(i=>`<div class="qa"><p class="lab">${esc(p.ask[i][0])}</p><p>${esc(p.ask[i][1])}</p></div>`).join('')}<div class="opts">${ptAsk.length<3?p.ask.map((a,i)=>ptAsk.includes(i)?'':`<button type="button" class="opt" data-q="${i}">${esc(a[0])}</button>`).join(''):''}</div>`;
+  const r=ptDec?p.d[ptDec]:null;
+  $('#pt-dec').innerHTML=`<h3>Your decision</h3><div class="opts">${DEC.map(([k,l])=>`<button type="button" class="opt${ptDec===k?' '+['bad','good','ok'][p.d[k][0]]:''}" data-d="${k}">${l}</button>`).join('')}</div>
+    ${r?`<div class="fbk ${['bad','good','ok'][r[0]]}"><strong>${['Probably not.','A strong choice.','Defensible.'][r[0]]}</strong> ${esc(r[1])}${ptAsk.length===0?' (You decided without asking anything. Was that enough to go on?)':''}</div>`:'<p class="tiny">Ask first, or decide now. You can change your mind.</p>'}`;}
+$('#pt-ask').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||ptAsk.length>=3)return;ptAsk.push(+b.dataset.q);ptDraw();});
+$('#pt-dec').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;ptDec=b.dataset.d;ptDraw();});
+seg('#pt-pick','data-v',v=>{ptI=+v;ptAsk=[];ptDec=null;ptDraw();},'0');ptDraw();
+const ZN=[['g','Green','“All good, keep going.”','Light, free, easy; a gentle stretch at end of range; feels good afterwards; no delayed response.'],['a','Yellow','“Proceed with caution.”','Some fatigue or tightening; light, tolerable symptoms; back to baseline in a reasonable time.'],['r','Red','“Too much, stop for now.”','Sudden, intense, new or unfamiliar symptoms; numbness or weakness; significant loss of function afterwards.'],['f','Finish line','“Discard: it has served its purpose.”','Feels like nothing; bored; has the range and confidence needed. Progress it or drop it.']];
+$('#zones').innerHTML=`<div class="zones">${ZN.map(z=>`<div class="zone ${z[0]}"><b>${z[1]}</b><em>${z[2]}</em><span>${z[3]}</span></div>`).join('')}</div>`;
+
+/* ================= WORK BACKWARDS ================= */
+let ladShuf={};
+function ladOrder(){const c=C();if(!ladShuf[cur]){const a=c.ladder.map((_,i)=>i);const r=rng(cur.length*7+3);for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]];}ladShuf[cur]=a;}return ladShuf[cur];}
+function suggestedStart(){const c=C(),B=ST.bb,e=B?B.edges[c.bubbleAct]:c.bubble[c.bubbleAct][1];return e<.3?0:e<.45?1:2;}
+function ladDraw(fb){const c=C(),L=ST.lad;
+  $('#lad').innerHTML=`<ol class="ladr"><li class="fin"><span class="lv">★</span><span><strong>${esc(c.finish)}</strong><small>The finish line</small></span></li>${L.map((ci,k)=>{const d=c.ladder[ci];return `<li class="${ST.start===k?'start':''}${d[1]<0?' pre':''}"><span class="lv">${L.length-k}</span><span>${esc(d[0])}${ST.start===k?'<small>Starting here this week</small>':''}</span><button type="button" class="btn sm" data-s="${k}">${ST.start===k?'Start ✓':'Start here'}</button></li>`;}).join('')}</ol>${L.length?'':'<p class="tiny">Tap a card to add the rung just below the finish line, then keep going down.</p>'}`;
+  $('#lad-cards').innerHTML=ladOrder().filter(i=>!L.includes(i)).map(i=>`<button type="button" class="opt" data-c="${i}">${esc(c.ladder[i][0])}</button>`).join('')||'<p class="tiny">All cards used.</p>';
+  $('#lad-fb').innerHTML=fb||'';}
+$('#lad-cards').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;ST.lad.push(+b.dataset.c);save();ladDraw();});
+$('#lad').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;ST.start=+b.dataset.s;save();ladDraw();});
+$('#lad-undo').addEventListener('click',()=>{ST.lad.pop();if(ST.start>=ST.lad.length)ST.start=-1;save();ladDraw();});
+$('#lad-reset').addEventListener('click',()=>{ST.lad=[];ST.start=-1;save();ladDraw();});
+$('#lad-check').addEventListener('click',()=>{const c=C(),L=ST.lad,lv=L.map(i=>c.ladder[i][1]),steps=lv.filter(v=>v>=0);let inv=0;for(let i=1;i<steps.length;i++)if(steps[i]>steps[i-1])inv++;
+  const pre=L.filter(i=>c.ladder[i][1]<0),out=[];
+  if(!L.length)return ladDraw('<div class="fbk bad">Add some rungs first.</div>');
+  out.push(inv===0?'<strong>The rungs run downhill.</strong> Each one is a smaller version of the one above.':`<strong>${inv} rung${inv>1?'s are':' is'} higher than the one above it.</strong> Read the ladder from the bottom: does each step add one demand?`);
+  if(pre.length)out.push(`<strong>Prerequisite${pre.length>1?'s':''} on the ladder:</strong> ${pre.map(i=>'“'+esc(c.ladder[i][0])+'”').join(', ')}. ${pre.length>1?'These do':'This does'} not need to come before the activity. If a capacity gap shows up, train it alongside.`);
+  else out.push('No unnecessary prerequisites. Supporting exercises can still sit beside the ladder.');
+  const missing=c.ladder.filter(d=>d[1]>=0).length-steps.length;if(missing>1)out.push(`${missing} steps left out. Fine if the jumps feel manageable to the client; bigger gaps mean bigger steps.`);
+  if(ST.start<0)out.push('Choose a starting rung: tap “Start here”.');else{const s=lv[ST.start],sug=suggestedStart();out.push(s<0?'You chose a prerequisite as the start. Start with a version of the activity itself.':Math.abs(s-sug)<=1?`<strong>A sensible start.</strong> It sits near the edge of ${esc(c.name)}’s bubble for ${esc(c.bubble[c.bubbleAct][0].toLowerCase())}.`:s>sug?`That start sits well beyond the edge of the bubble for ${esc(c.bubble[c.bubbleAct][0].toLowerCase())}. Consider one rung lower.`:'That start is well inside the bubble. Easy to succeed at, but little to learn. Consider one rung higher.');}
+  out.push('<span class="tiny">Several ladders are defensible. What matters is that you can explain the route to the client.</span>');
+  ladDraw(`<div class="fbk ${inv===0&&!pre.length&&ST.start>=0?'good':'ok'}">${out.map(x=>`<p>${x}</p>`).join('')}</div>`);});
+REDRAW.push(()=>ladDraw());
+
+
+/* ================= PROGRAMMING CLINIC ================= */
+const KIND={task:['Task practice','g'],cap:['Capacity','a'],gen:['General activity',''],calm:['Calm and recover','r'],own:['Your own','']};
+const CRIT=[['p','Progress one variable when it has felt manageable for two sessions and the next-day response is familiar',1],['p','Progress when the client says they are ready',2],['p','Progress every week, on schedule',0],
+ ['m','If symptoms are higher the next day but settle within 24 to 48 hours: repeat, don’t progress',1],['m','If a flare lasts more than two days: drop back one rung, keep the task',1],['m','Any pain: stop the program',0],
+ ['r','Review in two weeks: participation, confidence and the goal activity',1],['r','New or changing symptoms: reassess before progressing',1],['r','Review pain scores only',0],
+ ['c','The client chooses the day, and which variable to change next',1],['c','The client keeps a simple log: what they did, how it went, what they noticed',1]];
+const CG={p:'Progression',m:'Modification',r:'Review',c:'Choice and independence'};
+function taskD(){return ST.plan.tv.reduce((a,b)=>a+b,0)/8;}
+function edgeNow(){const c=C(),B=ST.bb;return B&&B.edges?B.edges[c.bubbleAct]:c.bubble[c.bubbleAct][1];}
+function ensureTask(){const c=C();if(!ST.plan.cards.some(x=>x.T))ST.plan.cards.unshift({T:1,n:c.task.name,k:'task',jobs:['goal'],why:'',chk:''});}
+function drawCarry(){const c=C(),needs=c.demands.map((d,i)=>[d,ST.dem[i]]).filter(([d,v])=>d[1]&&(v&&v.c?v.c!=='ok':d[2]!=='ok')).map(([d,v])=>`${esc(d[0])}${v&&v.c==='unknown'||(!v&&d[2]==='unknown')?' <span class="tag">test early</span>':''}`),lad=ST.start>=0?c.ladder[ST.lad[ST.start]][0]:null,B=ST.bb;
+  $('#pg-carry').innerHTML=`<h3>Carried in</h3><dl class="kv"><dt>Goal</dt><dd>${ST.goal?esc(ST.goal):`<a href="#finish">Set it in the finish line</a> · <em>${esc(c.goal)}</em>`}</dd>
+    <dt>Needs and unknowns</dt><dd>${needs.join(' · ')||'<a href="#finish">Sort the demands</a>'}</dd>
+    <dt>Bubble</dt><dd>${c.bubble.map((b,i)=>`${esc(b[0])} ${Math.round((B?B.edges[i]:b[1])*100)}%`).join(' · ')}</dd>
+    <dt>Starting task</dt><dd>${lad?esc(lad):'<a href="#backwards">Choose one in Work backwards</a>'}</dd>
+    <dt>Already doing</dt><dd>${esc(c.existing)}</dd><dt>Barriers</dt><dd>${esc(c.barriers)}</dd></dl>
+    <label class="ctl" for="pg-ab"><span class="lab">Current abilities and suspected barriers: what is your evidence, and what is still a question?</span><textarea id="pg-ab">${esc(ST.plan.ab||'')}</textarea></label>`;
+  $('#pg-ab').oninput=e=>{ST.plan.ab=e.target.value;save();};}
+function courtSvg(){const t=ST.plan.tv,W=300,H=170,dist=[40,60,100][t[2]],cx=150,cy=96;let s=`<rect x="10" y="10" width="280" height="150" rx="6" fill="var(--teal)" opacity=".14"/><line x1="10" y1="85" x2="290" y2="85" stroke="var(--surface)" stroke-width="3"/><line x1="150" y1="10" x2="150" y2="160" stroke="var(--surface)" stroke-width="2"/>`;
+  const mk=[[cx-dist,cy+20],[cx+dist,cy+20],[cx,cy+50]];mk.forEach(m=>{s+=`<path d="M${m[0]-7},${m[1]+6} L${m[0]},${m[1]-8} L${m[0]+7},${m[1]+6}Z" fill="var(--orange)"/>`;});
+  const pathPts=t[1]===0?[mk[2],mk[0],mk[2],mk[1],mk[2]]:t[1]===1?[mk[2],mk[1],mk[0],mk[2],mk[0]]:[mk[2],mk[0],mk[1],mk[0],mk[2],mk[1]];
+  s+=`<path d="${pathPts.map((p,i)=>(i?'L':'M')+p[0]+','+(p[1]-4)).join('')}" fill="none" stroke="var(--head)" stroke-width="${[1.5,2.5,3.5][t[0]]}" stroke-dasharray="${t[0]===0?'3 4':'0'}"/>`;
+  const by=[40,30,24][t[3]],bx=[cx+30,cx+dist*.8,cx+dist+30][t[3]];s+=`<circle cx="${Math.min(282,bx)}" cy="${by}" r="6" fill="var(--orange-ink)"/>`+txt(16,24,['Walk','Jog','Run'][t[0]]+' · '+['planned','called','reactive'][t[1]],{fs:11,fw:700,fill:'var(--head)'});
+  return `<svg viewBox="0 0 ${W} ${H}" style="max-width:360px;margin:0 auto">${s}</svg>`;}
+function drawTask(){const c=C(),T=c.task,d=taskD(),e=edgeNow(),z=d<e-.12?'in':d<=e+.15?'edge':'out';
+  $('#pg-task').innerHTML=`<h3>Task practice: ${esc(T.name)}</h3><p class="tiny">This is the meaningful activity in a form ${esc(c.name)} can do now. It is compared with the edge of the bubble for ${esc(c.bubble[c.bubbleAct][0].toLowerCase())}.</p>
+    ${T.court?`<div class="svg-host">${courtSvg()}</div>`:''}
+    ${T.iv.map((v,i)=>`<div class="ctl"><span class="lab">${v[0]}</span><div class="seg" data-tv="${i}" role="group" aria-label="${v[0]}">${v[1].map((o,j)=>`<button type="button" data-l="${j}" aria-pressed="${ST.plan.tv[i]===j}">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    <p class="lab">Volume</p>${T.vv.map((v,i)=>`<div class="ctl"><span class="tiny">${v[0]}</span><div class="seg" data-vv="${i}" role="group" aria-label="${v[0]}">${v[1].map((o,j)=>`<button type="button" data-l="${j}" aria-pressed="${ST.plan.vv[i]===j}">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    <div id="pg-dm"></div><div class="fbk ${z==='edge'?'good':'ok'}">${z==='in'?'<strong>Inside the bubble.</strong> An easy, confident start. Say how and when you will add demand.':z==='edge'?'<strong>At the edge.</strong> A little uncertain, still manageable: a good place to start.':'<strong>Beyond the edge.</strong> A lot to ask in week 1. Which variable could you ease?'}</div>`;
+  P.meters('#pg-dm',[['Task demand',d,Math.round(d*100)+'%','var(--orange)'],['Edge of the bubble',e,Math.round(e*100)+'%','var(--teal)']]);}
+$('#pg-task').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const r=b.closest('[data-tv],[data-vv]');if(r.dataset.tv!=null)ST.plan.tv[+r.dataset.tv]=+b.dataset.l;else ST.plan.vv[+r.dataset.vv]=+b.dataset.l;save();drawTask();});
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function drawList(){ensureTask();const P2=ST.plan;
+  $('#pg-list').innerHTML=P2.cards.map((x,i)=>`<div class="pcard" data-i="${i}"><div class="row" style="justify-content:space-between"><strong>${esc(x.n)}${x.T?' <span class="tiny">(designed above)</span>':''}</strong><span class="row"><span class="tag ${KIND[x.k][1]}">${KIND[x.k][0]}</span>${x.T?'':`<button type="button" class="icon" data-rm="${i}" aria-label="Remove ${esc(x.n)}">✕</button>`}</span></div>
+    <p class="tiny">What job is this doing? Pick any that apply.</p><div class="jobs">${JOBS.map(([k,l])=>`<button type="button" class="chip ctx" data-j="${k}" aria-pressed="${x.jobs.includes(k)}">${l}</button>`).join('')}</div>
+    ${x.k==='cap'||x.k==='own'?`<div class="two"><label class="ctl"><span class="tiny">What finding supports it?</span><input type="text" data-f="why" value="${esc(x.why)}"></label><label class="ctl"><span class="tiny">How will you check it helped?</span><input type="text" data-f="chk" value="${esc(x.chk)}"></label></div>`:''}</div>`).join('');
+  const days=P2.days||[0,0,0,0,0,0,0],n=days.filter(Boolean).length,c=C();
+  $('#pg-week').innerHTML=`<p class="lab">Which days? Tap to plan sessions around what ${esc(c.name)} already does.</p><div class="week">${DAYS.map((d,i)=>`<button type="button" data-d="${i}" aria-pressed="${!!days[i]}">${d}</button>`).join('')}</div>
+    <p class="tiny">Already doing: ${esc(c.existing)} ${n?`· ${n} planned session${n>1?'s':''}${n>c.realistic?` <strong class="wrong">More than ${esc(c.name)} can realistically fit (${c.realistic}).</strong>`:''}`:''}</p>`;
+  $('#pg-lib').innerHTML=c.lib.map((l,i)=>{const on=P2.cards.some(x=>x.n===l[0]);return `<button type="button" class="opt${on?' ok':''}" data-l="${i}" ${on?'disabled':''}><span class="tag ${KIND[l[1]][1]}">${KIND[l[1]][0]}</span> ${esc(l[0])}</button>`;}).join('');}
+$('#pg-list').addEventListener('click',e=>{const card=e.target.closest('[data-i]');if(!card)return;const x=ST.plan.cards[+card.dataset.i];const j=e.target.closest('[data-j]'),rm=e.target.closest('[data-rm]');
+  if(rm){ST.plan.cards.splice(+rm.dataset.rm,1);save();drawList();return;}if(j){const k=j.dataset.j;x.jobs=x.jobs.includes(k)?x.jobs.filter(y=>y!==k):x.jobs.concat(k);save();drawList();}});
+$('#pg-list').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const x=ST.plan.cards[+e.target.closest('[data-i]').dataset.i];x[f]=e.target.value;save();});
+$('#pg-week').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=ST.plan.days||[0,0,0,0,0,0,0];d[+b.dataset.d]=d[+b.dataset.d]?0:1;ST.plan.days=d;save();drawList();});
+$('#pg-lib').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const l=C().lib[+b.dataset.l];ST.plan.cards.push({n:l[0],k:l[1],jobs:[],why:'',chk:''});save();drawList();});
+$('#pg-own-add').addEventListener('click',()=>{const v=$('#pg-own').value.trim();if(!v)return;ST.plan.cards.push({n:v,k:'own',jobs:[],why:'',chk:''});$('#pg-own').value='';save();drawList();});
+function drawCrit(){const s=ST.plan.crit||[];$('#pg-crit').innerHTML=`<h3>Progression, modification and review</h3><p class="tiny">Agree these with the client before you start.</p>${Object.entries(CG).map(([g,l])=>`<p class="lab">${l}</p><div class="checks">${CRIT.map((x,i)=>x[0]!==g?'':`<label for="cr${i}"><input type="checkbox" id="cr${i}" data-c="${i}" ${s.includes(i)?'checked':''}>${esc(x[1])}</label>`).join('')}</div>`).join('')}`;}
+$('#pg-crit').addEventListener('change',e=>{const i=+e.target.dataset.c;let s=ST.plan.crit||[];s=e.target.checked?s.concat(i):s.filter(x=>x!==i);ST.plan.crit=s;save();});
+const THREAT=/\b(damag\w*|degenerat\w*|wear and tear|worn|crumbl\w*|bone on bone|slipp?ed|torn|tear|fragile|unstable|permanent\w*)\b/gi;
+function drawExpl(){$('#pg-expl').innerHTML=`<h3>Explain it to ${esc(C().name)}</h3><label class="ctl" for="pg-ex"><span class="lab">Two or three sentences: what you will practise, why, and how you will both know it is working.</span><textarea id="pg-ex" style="min-height:120px">${esc(ST.plan.expl||'')}</textarea></label><p class="tiny" id="pg-ex-chk" role="status"></p>`;
+  const chk=()=>{const t=ST.plan.expl||'',w=(t.match(/\S+/g)||[]).length,th=(t.match(THREAT)||[]).filter(x=>!/^not\b/i.test(x));$('#pg-ex-chk').innerHTML=w?`${w} words.${th.length?` <span class="tag r">Threat words: ${esc([...new Set(th.map(x=>x.toLowerCase()))].join(', '))}</span>`:' <span class="tag g">No threat words</span>'}`:'Use their goal and their words.';};
+  $('#pg-ex').oninput=e=>{ST.plan.expl=e.target.value;save();chk();};chk();}
+function drawCheck(res){$('#pg-check').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Check my plan</h3><button type="button" class="btn primary" id="pg-go">Check it</button></div>${res||'<p class="tiny">Five things a good plan does. Several different plans can score well.</p>'}`;$('#pg-go').onclick=checkPlan;}
+function checkPlan(){const c=C(),P2=ST.plan,cards=P2.cards,d=taskD(),e=edgeNow(),n=(P2.days||[]).filter(Boolean).length,crit=P2.crit||[];
+  const caps=cards.filter(x=>x.k==='cap'||x.k==='own'),jobsOk=cards.every(x=>x.jobs.length),capOk=caps.every(x=>x.why.trim()&&x.chk.trim());
+  const grp=g=>crit.some(i=>CRIT[i][0]===g&&CRIT[i][2]===1),poor=crit.filter(i=>CRIT[i][2]===0);
+  const R=[['Connected to the goal',!!ST.goal.trim()&&cards.some(x=>x.jobs.includes('goal')),ST.goal.trim()?'At least one part practises the goal activity itself.':'Write the goal in the finish line first.'],
+   ['Every part has a job and a rationale',jobsOk&&capOk,!jobsOk?'Give every card a job.':!capOk?'For each capacity exercise, name the finding that supports it and how you will check it helped.':caps.length?'Each capacity exercise is justified and checkable.':'No supporting exercises. Do the chosen activities give enough relevant challenge? If yes, that is fine.'],
+   ['A feasible starting dose',n>=1&&n<=c.realistic&&d<=e+.15&&d>=e-.3,n<1?'Choose the days.':n>c.realistic?`More sessions than ${c.name} can fit.`:d>e+.15?'The task starts beyond the edge of the bubble.':d<e-.3?'The task starts well inside the bubble: how will it progress?':'Near the edge, and it fits the week.'],
+   ['Agreed progression, modification and review',grp('p')&&grp('m')&&grp('r')&&!poor.length,poor.length?`Reconsider: ${poor.map(i=>'“'+CRIT[i][1]+'”').join(', ')}.`:'One of each, agreed in advance.'],
+   ['Supports choice and independence',grp('c')||((P2.expl||'').match(/\S+/g)||[]).length>=25,'The client has a say, and a way to track it themselves.']];
+  const stars=R.filter(r=>r[1]).length;P2.checked=true;P2.stars=Math.max(P2.stars||0,stars);save();
+  drawCheck(`<div class="stars big">${[0,1,2,3,4].map(k=>k<stars?'★':'<span class="off">★</span>').join('')}</div><ul class="rcheck">${R.map(r=>`<li class="${r[1]?'ok':''}"><span class="tick" aria-hidden="true">${r[1]?'✓':'·'}</span><span><strong>${r[0]}.</strong> ${esc(r[2])}</span></li>`).join('')}</ul>
+    ${!caps.length?'<p class="callout">No strength or capacity work. That can be right. Ask: does the task practice give enough relevant challenge for the demands you marked “needs work”?</p>':''}<p class="row"><a class="btn" href="#followup">Next: the next appointment →</a></p>`);}
+function drawProgram(){ensureTask();drawCarry();drawTask();drawList();drawCrit();drawExpl();drawCheck();}
+REDRAW.push(drawProgram);
+
+/* ================= NEXT APPOINTMENT ================= */
+const FU={lena:[['progress','Lena did both court sessions. Pain was similar, but she reached more balls and felt less hesitant. She would like to play a social hit with Jo this weekend.',[['How did the knee feel the next morning?','A bit stiff, fine by lunch.'],['What would the hit with Jo involve?','Forty minutes of rallying, no games.'],['How confident is she?','7 out of 10, up from 3.'],['Anything new or different?','No.']]],
+   ['change','Lena’s knee swelled after Tuesday’s session. Since then it has caught and given way on the stairs twice.',[['Has this happened before?','“Never. It feels different.”'],['What did Tuesday involve?','Side-steps; felt fine at the time.'],['Can she straighten it fully?','Not quite.'],['Sleep?','Waking with it at night.']]]],
+ jared:[['spike','Jared did both walk–jog sessions, then moved the amp at three gigs in a row. Knees and shoulder flared, and he skipped Thursday.',[['How long did the flare last?','Three days, settling now.'],['Is it his usual flare?','Yes, familiar.'],['Sleep?','About five hours on gig nights.'],['What does he think caused it?','“The running, probably.”']]],
+   ['quiet','Four weeks in: every session done, it “feels like nothing”, and he is still on one-minute jogs. He is bored and has stopped logging.',[['Why hasn’t it progressed?','“I didn’t want to push it.”'],['Next-day response?','None.'],['What would he like to try?','“A proper parkrun, honestly.”'],['Anything else?','Gigs are fine.']]]],
+ mary:[['progress','Mary danced two songs at the bench three times this week. Her hip ache was similar, her legs felt less like concrete, and she went to the shops with her daughter.',[['How did she feel afterwards?','“Tired but happy.”'],['Next-day response?','Usual morning stiffness.'],['Confidence?','6 out of 10, up from 2.'],['What would she like next?','“A turn. Just one.”']]],
+   ['spike','Mary did one salsa session, then gardened for two hours on a sunny day. Her hips flared and she cancelled her next session.',[['Is it her usual flare?','Yes, the deep ache, settling over three days.'],['Why two hours?','“It was lovely out. I lost track of time.”'],['What does she think caused it?','“The dancing, I suppose.”'],['How is she feeling about the plan?','“Maybe I’m too old for this.”']]]],
+ kath:[['quiet','Kath has done her flat walks twice a week for four weeks. Nothing has flared. Nothing has changed: she still avoids the hill loop.',[['How hard are the walks?','“Easy.”'],['What stops her trying the hill?','“If it locks halfway, I’m stuck.”'],['Has Pilates changed?','No.'],['Confidence about Easter?','3 out of 10.']]],
+   ['spike','Marking week, plus a 90-minute hill walk on Sunday. Her back locked the next day and settled over two days: her usual pattern.',[['How much marking?','Ten-hour days for a week.'],['Sleep?','Poor all week.'],['How did the walk itself feel?','“Good, actually. Until the next day.”'],['What does she think caused it?','“The hill.”']]]],
+ greg:[['progress','Greg shot hoops with the kids twice for 20 minutes. His back was stiff the next morning and eased by lunch. He helped at Saturday training for 30 minutes.',[['How does he feel about it?','“Pain’s the same, but I was out there.”'],['Any flares?','No.'],['What did his daughter say?','“Can you come every week?”'],['What would he like next?','The full hour.']]],
+   ['spike','A deadline fortnight, overtime every night, and he moved a bunk bed on Sunday. His back flared for three days, familiar. He skipped both driveway sessions.',[['Is it his usual flare?','Yes.'],['Sleep?','Short, all fortnight.'],['How is he feeling?','“Back to square one.”'],['What does he think caused it?','“The bed. And work.”']]]]};
+const FI=[['i1','The plan was too hard'],['i2','Total demand that week was higher than planned'],['i3','Real progress: participation and confidence up, symptoms similar'],['i4','The stimulus may be too small or not relevant enough'],['i5','Something has changed that needs reassessment'],['i6','Too early to say']];
+const FA=[['a1','Progress one variable'],['a2','Keep the same dose'],['a3','Reduce one variable, keep the task'],['a4','Plan a lighter day around big commitments'],['a5','Pause that task and reassess'],['a6','Swap to a more relevant task']];
+const FR=[['r1','Participation in the goal activity'],['r2','Confidence, 0 to 10'],['r3','The next-day response'],['r4','Total weekly demand'],['r5','Pain score only'],['r6','Any new symptoms']];
+const FRAT={progress:{i:{i3:1,i6:2},a:{a1:1,a2:2,a4:2},r:{r1:1,r2:1,r3:1,r4:2,r6:2}},spike:{i:{i2:1,i1:2,i6:2},a:{a4:1,a3:1,a2:2},r:{r4:1,r3:1,r1:2,r2:2,r6:2}},quiet:{i:{i4:1,i6:2},a:{a1:1,a6:1},r:{r1:1,r2:1,r3:2,r4:2,r6:2}},change:{i:{i5:1,i6:2},a:{a5:1,a3:2},r:{r6:1,r3:2,r1:2}}};
+const FWHY={progress:'Participation and confidence are rising with familiar symptoms. That is progress, and it earns a step forward agreed with the client.',spike:'The week’s total demand jumped. The program may not be the cause, so look at the whole week before cutting the plan.',quiet:'Nothing flares and nothing changes. The stimulus has probably stopped being a challenge, or is not relevant enough to the goal.',change:'This is not the familiar pattern. A substantial change calls for reassessment before routine progression.'};
+const FREP={progress:[['“That’s real progress. Same symptoms, but you’re doing more and feeling surer. Shall we plan the next step together?”',1,'Names the progress and keeps the decision shared.'],['“Great, so the pain should start dropping soon.”',0,'Sets an expectation that may not hold, and ties success to pain.'],['“Let’s hold off until it stops hurting.”',0,'Discards the progress and makes pain the only gate.']],
+ spike:[['“That was a big week. Let’s look at everything you did, not just the program, and plan around the next one.”',1,'Widens the lens without blame, and plans ahead.'],['“The exercises must be too hard. Let’s cut them right back.”',0,'Blames the program without evidence, and loses ground.'],['“You shouldn’t have done that.”',0,'Blames them. Next time they may not tell you.']],
+ quiet:[['“You’ve been really consistent, and it sounds like this has got easy. What would feel like a good next challenge?”',1,'Affirms, names the plateau, and invites their choice.'],['“Let’s keep it as is, just to be safe.”',0,'Safe for now, and nothing changes.'],['“You need to push harder.”',2,'Right direction, but imposed rather than agreed.']],
+ change:[['“That’s different from your usual pattern, so I want to check it properly before we carry on. Let’s pause that drill and reassess.”',1,'Takes the change seriously without alarm.'],['“Flare-ups are normal. Keep going.”',0,'This is not a familiar flare.'],['“You’ve probably torn something.”',0,'Alarming, and a diagnosis you cannot make yet.']]};
+let fuI=0,fuS={};
+function fuState(){const k=cur+fuI;if(!fuS[k])fuS[k]={asked:[],i:[],a:[],r:[],rep:null,done:false};return fuS[k];}
+function drawFU(){const c=C(),F=FU[cur][fuI],t=F[0],s=fuState(),R=FRAT[t];
+  $('#fu-pick').innerHTML=FU[cur].map((f,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===fuI}">Follow-up ${i+1}</button>`).join('');
+  const chips=(list,key,sel)=>`<div class="jobs">${list.map(([k,l])=>{const r=R[key][k];return `<button type="button" class="chip ctx${s.done?(r===1?' ch-good':r===2?' ch-ok':sel.includes(k)?' ch-bad':''):''}" data-${key}="${k}" aria-pressed="${sel.includes(k)}" ${s.done?'disabled':''}>${l}</button>`;}).join('')}</div>`;
+  const fbFor=(key,sel)=>{if(!s.done)return '';const good=sel.filter(k=>R[key][k]===1).length,bad=sel.filter(k=>!R[key][k]).length;return `<div class="fbk ${good&&!bad?'good':bad?'bad':'ok'}">${good&&!bad?'Well supported.':bad?'Some of these are not well supported by what you know.':'Defensible, with trade-offs.'} <span class="tiny">Teal: strongest. Amber: defensible.</span></div>`;};
+  $('#fu-main').innerHTML=`<div class="gm-head">${avatar(c)}<div><strong>${esc(c.name)}, two weeks later</strong><p class="quote2">${esc(F[1])}</p></div></div>
+    <p class="lab">1. What do you think happened? Pick any.</p>${chips(FI,'i',s.i)}${fbFor('i',s.i)}
+    <p class="lab">2. How will you adapt the plan?</p>${chips(FA,'a',s.a)}${fbFor('a',s.a)}
+    <p class="lab">3. What do you say to ${esc(c.name)}?</p><div class="opts">${FREP[t].map((r,j)=>`<button type="button" class="opt${s.rep===j?' '+(s.done?['bad','good','ok'][r[1]]:'ok'):''}" data-rep="${j}" ${s.done?'disabled':''}>${esc(r[0])}</button>`).join('')}</div>${s.done&&s.rep!=null?`<div class="fbk ${['bad','good','ok'][FREP[t][s.rep][1]]}">${esc(FREP[t][s.rep][2])}</div>`:''}
+    <p class="lab">4. What will you review next time?</p>${chips(FR,'r',s.r)}${fbFor('r',s.r)}
+    ${s.done?`<div class="callout"><strong>One reasonable read.</strong> ${esc(FWHY[t])}</div><button type="button" class="btn" id="fu-again">Try again</button>`:`<button type="button" class="btn primary" id="fu-go" ${s.i.length&&s.a.length&&s.rep!=null&&s.r.length?'':'disabled'}>Commit my response</button>`}`;
+  $('#fu-side').innerHTML=`<h3>What else do you need to know?</h3><p class="tiny">Ask up to two questions.</p>${s.asked.map(i=>`<div class="qa"><p class="lab">${esc(F[2][i][0])}</p><p>${esc(F[2][i][1])}</p></div>`).join('')}<div class="opts">${s.asked.length<2?F[2].map((q,i)=>s.asked.includes(i)?'':`<button type="button" class="opt" data-q="${i}">${esc(q[0])}</button>`).join(''):''}</div>
+    <h3 style="margin-top:8px">Your plan</h3><p class="tiny">${ST.plan.checked?`${ST.plan.cards.length} parts, ${(ST.plan.days||[]).filter(Boolean).length} days a week. <a href="#program">Open the plan</a> to change it after this conversation.`:'<a href="#program">Build a plan first</a> for the full experience. You can still reason through this follow-up.'}</p>`;
+  const ag=$('#fu-again');if(ag)ag.onclick=()=>{delete fuS[cur+fuI];drawFU();};const go=$('#fu-go');if(go)go.onclick=()=>{s.done=true;ST.fu[fuI]=1;save();drawFU();};}
+$('#fu-main').addEventListener('click',e=>{const s=fuState();if(s.done)return;const b=e.target.closest('[data-i],[data-a],[data-r],[data-rep]');if(!b)return;
+  if(b.dataset.rep!=null)s.rep=+b.dataset.rep;else for(const k of ['i','a','r'])if(b.dataset[k]){const v=b.dataset[k];s[k]=s[k].includes(v)?s[k].filter(x=>x!==v):s[k].concat(v);}drawFU();});
+$('#fu-side').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const s=fuState();if(s.asked.length<2)s.asked.push(+b.dataset.q);drawFU();});
+$('#fu-pick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;fuI=+b.dataset.v;drawFU();});
+REDRAW.push(()=>{fuI=0;drawFU();});
+
+/* ================= TAKE IT TO CLINIC ================= */
+function planText(){const c=C(),P2=ST.plan,T=c.task,days=(P2.days||[]).map((d,i)=>d?DAYS[i]:null).filter(Boolean),crit=(P2.crit||[]).map(i=>CRIT[i][1]),lad=ST.start>=0?c.ladder[ST.lad[ST.start]][0]:'(not chosen)';
+  const needs=c.demands.filter((d,i)=>d[1]&&(ST.dem[i]&&ST.dem[i].c?ST.dem[i].c!=='ok':d[2]!=='ok')).map(d=>d[0]);
+  return [`PLAN FOR ${c.name.toUpperCase()} (fictional client)`,'',`Goal: ${ST.goal||c.goal}`,`Needs and unknowns: ${needs.join('; ')}`,`Starting task: ${lad}`,'',`Task practice: ${T.name}`,...T.iv.map((v,i)=>`  ${v[0]}: ${v[1][P2.tv[i]]}`),...T.vv.map((v,i)=>`  ${v[0]}: ${v[1][P2.vv[i]]}`),'','Parts of the plan:',...P2.cards.map(x=>`  ${x.n} [${x.jobs.map(j=>JOBS.find(y=>y[0]===j)[1].toLowerCase()).join(', ')||'no job yet'}]${x.why?` Finding: ${x.why}.`:''}${x.chk?` Check: ${x.chk}.`:''}`),`Days: ${days.join(', ')||'(not chosen)'}. Already doing: ${c.existing}`,'','Agreed criteria:',...crit.map(x=>'  '+x),'',`Abilities, barriers, questions: ${P2.ab||'(not written)'}`,'',`In ${c.name}’s words: ${P2.expl||'(not written)'}`].join('\n');}
+function drawSum(){const t=planText();$('#sum').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${esc(C().name)}’s plan</h3><button type="button" class="btn primary sm" id="sum-copy">Copy</button></div><pre class="plan-pre" id="sum-pre" tabindex="0">${esc(t)}</pre><p class="tiny" id="sum-msg" role="status">Kept on this device. Fictional client only.</p>`;
+  $('#sum-copy').onclick=()=>{const done=()=>{$('#sum-msg').textContent='Copied.';};try{navigator.clipboard.writeText(t).then(done,()=>sel());}catch(e){sel();}};
+  const sel=()=>{const r=document.createRange();r.selectNodeContents($('#sum-pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#sum-msg').textContent='Selected. Press Ctrl+C or Cmd+C to copy.';};}
+REDRAW.push(drawSum);
+P.commit('#commit',{actions:['Ask one client three questions that turn their wish into a detailed finish line.','Give every exercise in one client’s program a job, and drop one that has none.','Start one client on a modified version of their meaningful activity this week.','At one follow-up, ask about the whole week before changing the program.','Offer one client an outward focus instead of an inward one, and see what changes.'],
+  mentorQ:'Bring one real program (no names). Talk your mentor through the job of each exercise, and what would make you progress, modify or review it.'});
+$('#clinic-links').innerHTML='<div id="cl1"></div><div id="cl2"></div>';
+P.painLink('#cl1',{hash:'my-plan',label:'My plan.',why:'Clients set their own goal and name their own SIMs.'});
+P.painLink('#cl2',{hash:'healing',label:'Twin Peaks: protection over time.',why:'For explaining why the edge moves.'});
+
+/* ================= CHECK ================= */
+const TT=[
+ {c:'Specificity means every exercise should look like the goal activity.',a:'f',r:[['It means training the demands of the goal so they transfer; supporting exercises can look different.',1],['It means only practising the activity itself.',0],['Specificity only matters for athletes.',0]],x:'Train the demands (speed, direction, load, duration, predictability) so they transfer. Looks can deceive.'},
+ {c:'Pain staying the same while participation rises can be meaningful progress.',a:'t',r:[['Only if the pain drops later.',0],['Participation and quality of life are outcomes in their own right.',1],['It means the client is ignoring their pain.',0]],x:'NICE recognises that quality of life can improve while pain stays the same.'},
+ {c:'If a client flares after a heavy week, the exercise program caused it.',a:'f',r:[['Exercise is always the cause of flares.',0],['Flares are random.',0],['Look at total demand: work, sleep, extra activity and stress add up.',1]],x:'Consider the whole week before blaming one exercise.'},
+ {c:'A capacity exercise belongs in the plan only if you can say what finding supports it and how you will check it helped.',a:'t',r:[['Every part of the plan has a job you can name and check.',1],['Strength exercises are always required.',0],['Only if the client asks for one.',0]],x:'Capacity work can be essential. It earns its place with a reason and a check.'},
+ {c:'Inward-focused mindfulness helps everyone.',a:'f',r:[['It only helps people with anxiety.',0],['Attention can go inward, outward or to movement; for some people an inward focus feeds worry.',1],['It only works if the client relaxes.',0]],x:'Noticing, not worrying, and moving attention are different skills. Offer options.'},
+ {c:'A program that stays easy for weeks with no flares is working well.',a:'f',r:[['No flares always means success.',0],['Easy programs build the most confidence.',0],['It may be underloading: nothing flares and nothing changes. Check the stimulus and its relevance.',1]],x:'Quiet can mean underloaded. Ask what is holding progression back.'}];
+let tt={i:0,a:null,r:null,bet:null,score:0,log:[],done:false};
+const st3=n=>[0,1,2].map(k=>k<n?'★':'<span class="off">★</span>').join('');
+function ttDraw(){const e=$('#tt');if(tt.done){const max=TT.length*3,st=tt.score>=max*.7?3:tt.score>=max*.4?2:tt.score>0?1:0,cw=tt.log.filter(l=>!l.ok&&l.bet===3);store.set('tt',Math.max(store.get('tt',0),st));
+    e.innerHTML=`<p class="eyebrow">Done</p><p class="kit-q">${tt.score} of ${max} points</p><span class="stars big">${st3(st)}</span>${cw.length?`<div class="callout warn"><strong>Confidently wrong:</strong> ${cw.map(l=>esc(TT[l.i].c)).join(' · ')}</div>`:'<div class="callout">No confidently wrong answers.</div>'}<button type="button" class="btn" id="tt-again">Play again</button>`;
+    $('#tt-again').onclick=()=>{tt={i:0,a:null,r:null,bet:null,score:0,log:[],done:false};ttDraw();};return;}
+  const q=TT[tt.i],rev=tt.bet!=null;
+  e.innerHTML=`<div class="row" style="justify-content:space-between"><p class="eyebrow">Statement ${tt.i+1} of ${TT.length}</p><span class="mono tiny">${tt.score} points</span></div><p class="kit-q">“${esc(q.c)}”</p>
+    <div class="two">${[['t','True'],['f','False']].map(([v,l])=>`<button type="button" class="opt${tt.a===v?(rev?(v===q.a?' good':' bad'):' ok'):''}${rev&&tt.a!==v&&v===q.a?' good':''}" data-a="${v}" ${rev?'disabled':''}>${l}</button>`).join('')}</div>
+    ${tt.a?`<p class="lab">Why?</p><div class="opts">${q.r.map((r,i)=>`<button type="button" class="opt${tt.r===i?(rev?(r[1]?' good':' bad'):' ok'):''}${rev&&tt.r!==i&&r[1]?' good':''}" data-r="${i}" ${rev?'disabled':''}>${esc(r[0])}</button>`).join('')}</div>`:''}
+    ${tt.r!=null?`<p class="lab">How sure? Bet points.</p><div class="bets">${[[1,'1 · A guess'],[2,'2 · Fairly sure'],[3,'3 · Certain']].map(([b,l])=>`<button type="button" class="opt${tt.bet===b?' ok':''}" data-b="${b}" ${rev?'disabled':''}>${l}</button>`).join('')}</div>`:''}
+    ${rev?(()=>{const l=tt.log[tt.log.length-1];return `<div class="fbk ${l.ok?'good':'bad'}"><strong>${l.ok?'+'+l.bet+'. Both tiers right.':'−'+l.bet+'. '+(l.t1?'Right answer, wrong reason.':'Not this time.')}</strong> ${esc(q.x)}</div><button type="button" class="btn primary" id="tt-next">${tt.i<TT.length-1?'Next →':'See your result'}</button>`;})():''}`;
+  const nx=$('#tt-next');if(nx)nx.onclick=()=>{if(tt.i<TT.length-1){tt.i++;tt.a=tt.r=tt.bet=null;}else tt.done=true;ttDraw();};}
+$('#tt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||tt.done)return;if(b.dataset.a){tt.a=b.dataset.a;ttDraw();return;}if(b.dataset.r!=null){tt.r=+b.dataset.r;ttDraw();return;}
+  if(b.dataset.b){tt.bet=+b.dataset.b;const q=TT[tt.i],t1=tt.a===q.a,ok=t1&&q.r[tt.r][1]===1;tt.score+=ok?tt.bet:-tt.bet;tt.log.push({i:tt.i,ok,t1,bet:tt.bet});ttDraw();}});
+ttDraw();
+const TX={who:'Rosa, 66',line:'Persistent low back pain for 3 years. Wants to play pennant lawn bowls again: 2.5-hour games, bending to deliver about 80 bowls. Plays 20 minutes of social bowls, then stops. Avoids repeated bending. Walks 30 minutes daily.',
+  opts:[['Six weeks of strength work (deadlifts, back extensions) before any bowls.',0,'A prerequisite that delays the goal. Strength may help alongside, not as a gate.'],['Bowl two ends at the club twice this week with standing breaks, plus hip-hinge practice with a light bag. Add an end when the next morning feels familiar.',1,'The activity itself, near the edge, with a supporting exercise that has a job and a clear progression rule.'],['Play a full pennant game this weekend and see how it goes.',0,'Well beyond the edge of her bubble.'],['Practise delivering ten bowls on the carpet at home, then two ends at the club; Rosa chooses the day.',2,'Also reasonable: graded and her choice. It needs a progression rule.']],
+  q2:['What job is the hip-hinge practice doing in the second plan?',[['Building capacity for repeated bending',2],['Exploring her expectation about bending',2],['Both',1],['Neither: it is a warm-up',0]],'Often both: it builds capacity and tests the prediction that bending is dangerous.']};
+let tx={a:null,b:null};
+function txDraw(){$('#tx').innerHTML=`<p class="eyebrow">A new client</p><h3>${TX.who}</h3><p>${esc(TX.line)}</p><p class="lab">Choose a first-week plan</p><div class="opts">${TX.opts.map((o,i)=>`<button type="button" class="opt${tx.a===i?' '+['bad','good','ok'][o[1]]:''}" data-a="${i}">${esc(o[0])}</button>`).join('')}</div>${tx.a!=null?`<div class="fbk ${['bad','good','ok'][TX.opts[tx.a][1]]}">${esc(TX.opts[tx.a][2])}</div>`:''}
+  ${tx.a!=null?`<p class="lab">${TX.q2[0]}</p><div class="opts">${TX.q2[1].map((o,i)=>`<button type="button" class="opt${tx.b===i?' '+['bad','good','ok'][o[1]]:''}" data-b="${i}">${esc(o[0])}</button>`).join('')}</div>${tx.b!=null?`<div class="fbk ${['bad','good','ok'][TX.q2[1][tx.b][1]]}">${esc(TX.q2[2])}</div>`:''}`:''}`;}
+$('#tx').addEventListener('click',e=>{const a=e.target.closest('[data-a]'),b=e.target.closest('[data-b]');if(a)tx.a=+a.dataset.a;if(b)tx.b=+b.dataset.b;txDraw();});txDraw();
+function drawRevisit(){const d=store.get('dil',{}),d2=store.get('dil2',{});$('#revisit').innerHTML=DIL.map((x,i)=>{const v=d[i]||{};return `<div class="sit" data-i="${i}"><p><strong>${i+1}.</strong> ${esc(x.q)}</p><p class="tiny">You said: <strong>${v.a!=null?x.o[v.a]:'(not answered)'}</strong>${v.c?`, ${v.c}/5 sure`:''}. Most defensible: <strong>${x.o[x.b]}</strong>.</p><p class="tiny">${esc(x.why)}</p>
+  <p class="lab">How sure are you now?</p><div class="scale">${[1,2,3,4,5].map(n=>`<button type="button" data-c="${n}" aria-pressed="${d2[i]===n}" aria-label="${n} of 5">${n}</button>`).join('')}</div></div>`;}).join('');}
+$('#revisit').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const d2=store.get('dil2',{});d2[+b.closest('[data-i]').dataset.i]=+b.dataset.c;store.set('dil2',d2);drawRevisit();});
+
+/* ================= APP ================= */
+drawBars();REDRAW.forEach(f=>f());
+let lastNarrow=narrow();
+window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{const n=narrow();if(n!==lastNarrow){lastNarrow=n;ptChart();bbSvg();}},150);});
+P.app({id:'m1-s5',views:[['start','Start'],['finish','Finish line'],['bubble','The bubble'],['notice','Notice and choose'],['pattern','Read the pattern'],['backwards','Work backwards'],['program','Programming clinic'],['followup','Next appointment'],['clinic','Take it to clinic'],['check','Check yourself']],
+  onShow:v=>{if(v==='program')drawProgram();if(v==='clinic')drawSum();if(v==='check')drawRevisit();if(v==='followup')drawFU();if(v==='start')drawPick();if(v!=='notice'&&ntOn){clearInterval(ntTimer);ntOn=false;ntDraw();}}});
+
+})();
+</script>
+</body>
+</html>

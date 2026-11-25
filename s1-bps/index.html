@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body style="margin:0">
+<title>PACE M1 Biopsychosocial Care</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Lato:wght@400;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+
+/* PACE workshop console: sticky navy header with tab nav; each view is a bench (stage + controls) that stacks on phones. Shared by every PACE workshop: do not change tokens. */
+:root{
+  --bg:#F5F6FB; --surface:#FFFFFF; --surface-2:#EDEFF8; --line:#D8DBEA;
+  --fg:#23264A; --muted:#5C607D; --head:#1F1B4F;
+  --navy:#1F1B4F; --on-navy:#FFFFFF;
+  --teal:#1A9C86; --teal-ink:#0F7D6B; --teal-soft:#E3F3EF; --orange:#D9841F; --orange-ink:#9A5A0B; --orange-soft:#FCEFD9;
+  --rose:#C2413A; --rose-soft:#FAE3E3; --lav-soft:#ECEFFA; --on-accent:#FFFFFF;
+  --f-display:"Noto Serif", Georgia, "Times New Roman", serif;
+  --f-body:"Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111228; --surface:#1A1B36; --surface-2:#232548; --line:#33365E;
+  --fg:#E8E9F6; --muted:#A4A7C6; --head:#DCDDFB;
+  --navy:#0B0B20; --on-navy:#F1F1FB;
+  --teal:#3CC3AA; --teal-ink:#5FD6BF; --teal-soft:#16352F; --orange:#F0A84A; --orange-ink:#F5BE74; --orange-soft:#3A2C17;
+  --rose:#F07467; --rose-soft:#3A1E22; --lav-soft:#22244A; --on-accent:#06221D; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
+h1,h2,h3{font-family:var(--f-display);color:var(--head);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:clamp(24px,3vw,32px)} h3{font-size:18px}
+p{margin:0} ul,ol{margin:0;padding-left:1.2em} li+li{margin-top:5px}
+a{color:var(--teal-ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .tiny{font-size:13px;color:var(--muted)}
+.wrap{max-width:1260px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stack{display:grid;gap:14px;align-content:start;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.mode-client .team-only{display:none!important} body.mode-team .client-only{display:none!important}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:var(--on-navy)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-block:10px}
+.brand{display:grid;line-height:1.15}
+.brand .eyebrow{color:rgba(255,255,255,.72)}
+.brand strong{font-family:var(--f-display);font-size:20px}
+.nav{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 480px}
+.nav a{color:var(--on-navy);text-decoration:none;font-weight:700;font-size:14.5px;padding:7px 11px;border-radius:999px;opacity:.84}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+.nav a[aria-current="page"]{opacity:1;background:var(--teal);color:var(--on-accent)}
+.modebox{display:flex;align-items:center;gap:8px;font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:22px;background:var(--surface-2);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:7px 13px;min-height:36px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
+.seg.teal button[aria-pressed="true"]{background:var(--teal);color:var(--on-accent)}
+.top .seg{background:transparent;border-color:rgba(255,255,255,.35)}
+.top .seg button{color:var(--on-navy);min-height:30px;padding:4px 12px}
+.top .seg button[aria-pressed="true"]{background:var(--on-navy);color:var(--navy)}
+
+main{padding-block:22px 60px}
+.view-head{display:grid;gap:8px;margin-bottom:18px;max-width:78ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel.soft{background:var(--surface-2);border-color:transparent}
+.bench{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);align-items:start}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.callout{border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:0 var(--r) var(--r) 0;padding:11px 14px}
+.callout.warn{border-color:var(--orange);background:var(--orange-soft)} .callout.stop{border-color:var(--rose);background:var(--rose-soft)}
+.callout.navy{border-color:var(--navy);background:var(--lav-soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--lav-soft)}
+.tag.g{background:var(--teal-soft);color:var(--teal-ink)} .tag.a{background:var(--orange-soft);color:var(--orange-ink)} .tag.r{background:var(--rose-soft);color:var(--rose)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--teal)} .btn.primary{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;min-height:38px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.chip[aria-pressed="true"].dim{background:var(--rose-soft);border-color:var(--rose)} .chip[aria-pressed="true"].sim{background:var(--teal-soft);border-color:var(--teal)}
+.chip[aria-pressed="true"].ctx{background:var(--orange-soft);border-color:var(--orange)}
+.svg-host svg{display:block;width:100%;height:auto}
+.svg-host{background:var(--surface-2);border-radius:8px;overflow:hidden}
+.ctl{display:grid;gap:4px;min-width:0}
+.ctl-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:700;font-size:14.5px}
+.ctl-top output{font-family:var(--f-mono);font-weight:600;font-size:13.5px;color:var(--teal-ink)}
+input[type=range]{width:100%;min-height:34px;accent-color:var(--teal-ink)}
+.lab{font-weight:700;font-size:14.5px}
+.meters{display:grid;gap:8px}
+.meter{display:grid;grid-template-columns:minmax(110px,150px) 1fr minmax(64px,auto);gap:10px;align-items:center;font-size:14px}
+.meter .track{height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.meter .track i{display:block;height:100%;border-radius:999px;background:var(--teal);transition:width .25s}
+.meter b{font-family:var(--f-mono);font-weight:600;font-size:12.5px;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.tile{background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font-family:var(--f-mono);font-size:20px;font-weight:600;color:var(--head)}
+.tile span{font-size:12.5px;color:var(--muted)}
+details.acc{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+details.acc>summary{cursor:pointer;list-style:none;padding:13px 15px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:center}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::before{content:"+";font-family:var(--f-mono);color:var(--teal-ink);width:1ch}
+details.acc[open]>summary::before{content:"\2212"}
+details.acc .body{padding:0 15px 15px;display:grid;gap:10px}
+.ladder{display:grid;gap:6px}
+.rung{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;min-height:46px;cursor:pointer;font-weight:700}
+.rung .n{font-family:var(--f-mono);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2)}
+.rung[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.rung.off{opacity:.5}
+.rung small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.light{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border-radius:var(--r);padding:12px 14px;border:2px solid var(--line)}
+.light .dot{width:34px;height:34px;border-radius:50%}
+.light.g{border-color:var(--teal);background:var(--teal-soft)} .light.g .dot{background:var(--teal)}
+.light.a{border-color:var(--orange);background:var(--orange-soft)} .light.a .dot{background:var(--orange)}
+.light.r{border-color:var(--rose);background:var(--rose-soft)} .light.r .dot{background:var(--rose)}
+select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 8px;width:100%;min-width:0}
+.quiz fieldset{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px;margin:0;min-width:0}
+.quiz legend{font-weight:700;padding:0 6px}
+.quiz label{display:flex;gap:10px;align-items:flex-start;min-height:42px;padding:7px 6px;border-radius:8px;cursor:pointer}
+.quiz label:hover{background:var(--surface-2)}
+.quiz input{margin-top:4px;width:18px;height:18px;accent-color:var(--teal-ink)}
+.quiz .fb{margin-top:6px;font-size:15px} .right{color:var(--teal-ink);font-weight:700} .wrong{color:var(--rose);font-weight:700}
+.sources{font-size:14px} .sources li{overflow-wrap:anywhere}
+svg text{font-family:var(--f-body)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* ---- PACE Module 1 kit components (keep with the kit JS) ---- */
+.nav a .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;background:rgba(255,255,255,.35);vertical-align:middle}
+.nav a.seen .dot{background:var(--teal)} .nav a[aria-current="page"] .dot{background:var(--on-accent)}
+.next-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.kit-q{font-family:var(--f-display);font-size:clamp(18px,2.1vw,22px);line-height:1.35;color:var(--head)}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:11px 14px;min-height:46px;cursor:pointer;font-weight:700}
+.opt:hover{border-color:var(--teal)}
+.opt[disabled]{cursor:default;opacity:.75}
+.opt.good{border-color:var(--teal);background:var(--teal-soft);opacity:1} .opt.bad{border-color:var(--rose);background:var(--rose-soft);opacity:1} .opt.ok{border-color:var(--orange);background:var(--orange-soft);opacity:1}
+.fbk{border-radius:var(--r);padding:10px 13px;background:var(--surface-2)}
+.fbk.good{background:var(--teal-soft)} .fbk.bad{background:var(--rose-soft)} .fbk.ok{background:var(--orange-soft)}
+.sort-card{border:2px dashed var(--line);border-radius:var(--r);padding:16px;background:var(--surface);font-family:var(--f-display);font-size:19px;color:var(--head);min-height:84px;display:grid;align-items:center}
+.sort-buckets{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.sort-log{display:grid;gap:6px;font-size:14px}
+.sort-log div{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.pips{display:flex;gap:4px;flex-wrap:wrap}
+.pips i{width:14px;height:6px;border-radius:3px;background:var(--surface-2)} .pips i.good{background:var(--teal)} .pips i.bad{background:var(--rose)} .pips i.ok{background:var(--orange)}
+.chat{display:grid;gap:10px}
+.bub{max-width:min(92%,620px);border-radius:14px;padding:10px 14px;background:var(--surface-2)}
+.bub.you{justify-self:end;background:var(--lav-soft);border:1px solid var(--line)}
+.bub .who{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.bub.note{justify-self:center;background:transparent;border:1px dashed var(--line);font-size:14px;max-width:100%}
+.scn-meters{display:grid;gap:8px}
+.scale{display:flex;gap:4px;flex-wrap:wrap}
+.scale button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-family:var(--f-mono);font-weight:600;cursor:pointer}
+.scale button[aria-pressed="true"]{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.plink{border:1px solid var(--line);border-left:4px solid var(--navy);background:var(--lav-soft);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;display:grid;gap:8px}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;resize:vertical}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal-ink)}
+@media (max-width:760px){.nav{flex-wrap:nowrap;overflow-x:auto;flex:1 1 100%;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex:none}}
+[hidden]{display:none!important}
+/* ---- Session 1 only ---- */
+h4{margin:0;font-size:13px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.maptile{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:grid;gap:4px;border:2px solid transparent;font-size:14.5px}
+.maptile.now{border-color:var(--teal);background:var(--teal-soft)}
+.maptile b{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.phr-list{display:flex;flex-wrap:wrap;gap:8px}
+.phr{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:15px;transition:opacity .3s,background .3s}
+.phr.off{opacity:.3}
+.phr.on{border-color:var(--teal);background:var(--teal-soft)}
+.goals{list-style:none;padding:0;display:grid;gap:10px}
+.goals li{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:0}
+.goals .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:transparent}
+.goals li.done .tick{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--on-accent)}
+.goals small{display:block;color:var(--teal-ink);font-weight:700;font-size:14px}
+.onions{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.onion-card{background:var(--surface-2);border-radius:8px;padding:10px;display:grid;gap:8px;min-width:0}
+.onion-card svg{display:block;width:100%;height:auto;max-width:420px;margin:0 auto}
+.onion-card .who{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.onion-card .who strong{font-family:var(--f-display);font-size:18px;color:var(--head)}
+.pb{display:grid;gap:4px}
+.pb .track{height:12px;border-radius:999px;background:var(--surface);overflow:hidden}
+.pb .track i{display:block;height:100%;border-radius:999px;transition:width .3s,background .3s}
+.placed{display:flex;flex-wrap:wrap;gap:4px}
+.placed button{font-size:12.5px;font-weight:700;padding:3px 9px;min-height:32px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left}
+.placed button.dim{border-color:var(--rose)} .placed button.sim{border-color:var(--teal)}
+.placed button[disabled]{cursor:default;opacity:.8}
+.tray{display:grid;gap:14px}
+.tray-group{display:grid;gap:6px}
+.fchip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-left:4px solid var(--rose);border-radius:8px;padding:6px 8px 6px 10px;background:var(--surface)}
+.fchip.sim{border-left-color:var(--teal)}
+.fchip span{font-weight:700;font-size:14.5px;line-height:1.3}
+.fchip small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.who-btns{display:flex;gap:4px}
+.who-btns button{min-height:40px;min-width:54px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;cursor:pointer}
+.who-btns button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+.who-btns button[disabled]{cursor:default;opacity:.8}
+.onion-mini{display:none;position:sticky;top:calc(var(--top-h,56px) + env(safe-area-inset-top,0px));z-index:10;background:var(--navy);color:var(--on-navy);border-radius:0 0 10px 10px;padding:7px 12px;font-family:var(--f-mono);font-size:12.5px;justify-content:space-around;gap:10px;margin-bottom:12px}
+@media (max-width:900px){.onion-mini{display:flex}}
+.tl{display:flex;flex-wrap:wrap;gap:6px}
+.story{line-height:2.1}
+.tap{border-bottom:2px dashed var(--orange);background:var(--orange-soft);padding:3px 4px;border-radius:5px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tap.sel{outline:3px solid var(--orange);outline-offset:1px}
+.tap.done{cursor:default;border-bottom-style:solid}
+.tap.done.dim{background:var(--rose-soft);border-color:var(--rose)} .tap.done.sim{background:var(--teal-soft);border-color:var(--teal)}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--navy);color:var(--on-navy);display:grid;place-items:center;font-family:var(--f-display);font-size:20px;font-weight:700;flex:none}
+.sit{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)} .sit:last-child{border:0;padding-bottom:0}
+.two{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pick{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.strat{display:grid;gap:8px}
+.keypts li{margin-top:4px}
+input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 10px;width:100%;min-width:0}
+.mt{margin-top:16px}
+.grid2{align-items:start}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="eyebrow">PACE Health · Module 1 · Session 1</span><strong>Evidence-based and ethical practice</strong></div>
+    <nav class="nav" id="nav" aria-label="Workshop sections"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ================= START ================= -->
+<section class="view" id="view-start">
+  <div class="view-head"><p class="eyebrow">The question for today</p>
+    <h2>Two people have the same disc bulge on their scan. One is in pain and one is not. What is different?</h2>
+    <p class="muted">Commit to three predictions, then go and test them. You will build two people's pain, layer by layer, and see what that means for how we treat them.</p></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="panel" id="pr1"></div>
+      <div class="panel" id="pr2"></div>
+      <div class="panel" id="pr3"></div>
+    </div>
+    <div class="stack">
+      <div class="panel stack"><h3>By the end you can</h3>
+        <ol><li>Describe the biomedical and biopsychosocial models, and the strengths and limits of each.</li>
+          <li>Use the onion model to map what contributes to a person's pain behaviour.</li>
+          <li>Tell a complicated problem from a complex one, and say how you approach each.</li>
+          <li>Apply the four pillars of ethical care to everyday clinic decisions.</li>
+          <li>Respond ethically to a client who expects biomedical treatment.</li></ol></div>
+      <div class="panel" id="checkin"></div>
+      <div class="panel stack"><h3>Why this module</h3>
+        <p>This program immerses you in the PACE ethos: how to interact with clients, encourage behaviour change, and take a biopsychosocial, client-centred approach.</p>
+        <p>Sessions also make room for self-care: checking your energy, managing workload, refining how you manage clients, and raising problems from your shifts. By the end we want you confident with complex clients, from the first consult to long-term management.</p>
+        <div class="grid3" id="modmap"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TWO MODELS ================= -->
+<section class="view" id="view-models" hidden>
+  <div class="view-head"><p class="eyebrow">Two models</p>
+    <h2>Put Greg's story through each lens</h2>
+    <p class="muted">Greg is 45 and has had low back pain for five years. Switch the lens and watch which parts of his story it can see.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3>Five facts about Greg</h3><span class="mono tiny" id="lens-count"></span></div>
+      <div class="phr-list" id="lens-phr"></div>
+      <div class="svg-host" id="lens-svg" role="img" aria-label="How this model explains pain"></div>
+      <div class="callout" id="lens-read" role="status" aria-live="polite"></div></div></div>
+    <div class="stack">
+      <div class="panel stack">
+        <p class="lab">Choose a lens</p>
+        <div class="seg teal" id="lens-seg" role="group" aria-label="Lens"><button type="button" data-v="bio">Biomedical</button><button type="button" data-v="bps">Biopsychosocial</button></div>
+        <h4 id="lens-kt"></h4><ul class="keypts" id="lens-kp"></ul></div>
+      <div class="panel"><ul class="goals" id="lens-goals"></ul></div>
+    </div>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Which lens says it?</h3><p class="muted">Ten things you might hear in a clinic. Which model is talking?</p><div id="lens-sort"></div></div>
+    <div class="panel stack"><h3>Is one lens enough?</h3><p class="muted">The biomedical model is very good at some jobs. Decide for each situation.</p><div class="stack" id="lens-sit"></div></div>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>How we got here</h3><p class="muted">Tap a year.</p>
+      <div class="tl" id="hist-tl" role="group" aria-label="Timeline"></div>
+      <div class="callout navy" id="hist-card" role="status" aria-live="polite"></div></div>
+    <div class="panel stack"><h3>Evidence-based practice has three parts</h3><p class="muted">Take one away and see what is left.</p>
+      <div class="svg-host" id="ebp-svg" role="img" aria-label="Three overlapping circles: research evidence, clinical expertise, client values and circumstances"></div>
+      <div class="pick" id="ebp-btns" role="group" aria-label="Remove a part"></div>
+      <div class="callout" id="ebp-read" role="status" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<!-- ================= ONION ================= -->
+<section class="view" id="view-onion" hidden>
+  <div class="view-head"><p class="eyebrow">The onion</p>
+    <h2>Same scan. Build each person's onion.</h2>
+    <p class="muted">Greg and Sam are both 45 and both have an L4 disc bulge on a scan. Add layers to each person and watch their pain behaviour change.</p></div>
+  <div class="onion-mini" id="onion-mini" aria-hidden="true"></div>
+  <div class="panel mt" id="onion-pred" style="margin-top:0;margin-bottom:16px"></div>
+  <div class="bench">
+    <div class="stack">
+      <div class="panel stack">
+        <div class="row" style="justify-content:space-between"><h3>Two onions</h3><span class="tag">Illustrative</span></div>
+        <div class="onions">
+          <div class="onion-card" id="on-greg"></div>
+          <div class="onion-card" id="on-sam"></div>
+        </div>
+        <div class="callout" id="onion-read" role="status" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn sm" id="on-story">Load Greg's story</button><button type="button" class="btn sm" id="on-copy">Copy Greg's layers to Sam</button><button type="button" class="btn sm" id="on-reset">Start again</button></div>
+      </div>
+      <div class="panel"><h3 style="margin-bottom:10px">Challenges</h3><ul class="goals" id="onion-goals"></ul></div>
+      <blockquote class="callout navy" style="margin:0">“Like an onion, pain is made up of many different layers. The layers are unique to each person and circumstance. The same injury may be painful for one person and not for another. To understand and treat someone's pain we need to understand their layers.”</blockquote>
+    </div>
+    <div class="stack">
+      <div class="panel stack"><h3>Layers to add</h3>
+        <p class="tiny">Tap Greg or Sam to add a factor to that person. Tap again to take it away. Red edge: turns protection up (a DIM). Green edge: turns protection down (a SIM).</p>
+        <div class="tray" id="onion-tray"></div>
+        <details class="acc"><summary>Add your own factor</summary><div class="body">
+          <label class="ctl" for="oc-text"><span class="lab">Factor</span><input type="text" id="oc-text" maxlength="60" placeholder="No client names or details"></label>
+          <label class="ctl" for="oc-layer"><span class="lab">Layer</span><select id="oc-layer"><option value="bel">Beliefs</option><option value="str">Stress</option><option value="env">Environment</option><option value="noc">Nociception</option></select></label>
+          <div class="seg" id="oc-kind" role="group" aria-label="Direction"><button type="button" data-v="1">Turns protection up</button><button type="button" data-v="-1">Turns protection down</button></div>
+          <button type="button" class="btn sm" id="oc-add">Add to the tray</button></div></details>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2 mt">
+    <div class="panel" id="note-q1"></div>
+    <div class="panel" id="note-q2"></div>
+  </div>
+
+  <div class="view-head mt" style="margin-top:28px"><h3>Manage, don't solve</h3>
+    <p class="muted">Greg's onion, as he arrives. Choose how you would manage each layer. Good choices soften that ring.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3>Greg today</h3><span class="tag">Illustrative</span></div>
+      <div class="onions"><div class="onion-card" id="on-manage"></div></div>
+      <div class="callout" id="manage-read" role="status" aria-live="polite"></div>
+      <div class="row"><button type="button" class="btn sm" id="manage-reset">Start again</button></div></div>
+      <div id="onion-pain"></div></div>
+    <div class="stack" id="manage-cards"></div>
+  </div>
+</section>
+
+<!-- ================= SYSTEMS ================= -->
+<section class="view" id="view-systems" hidden>
+  <div class="view-head"><p class="eyebrow">Complicated or complex</p>
+    <h2>A broken watch and tomorrow's weather are both hard. Only one has a recipe.</h2>
+    <p class="muted">Sort twelve problems. Then run Greg's first eight weeks and decide when to follow the plan and when to adapt.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel" id="sys-sort"></div></div>
+    <div class="stack">
+      <div class="panel stack"><h4>Complicated</h4><p>Hard to solve, but addressable with a set of rules or a recipe. If you memorise and follow the rules, the outcome is the same each time.</p>
+        <h4>Complex</h4><p>Following a set of rules will not give a predictable outcome. There are too many unknown or uncontrollable variables.</p></div>
+      <div class="panel" id="note-q3"></div>
+      <div class="panel" id="note-q4"></div>
+    </div>
+  </div>
+
+  <div class="view-head mt" style="margin-top:28px"><h3>Recipe or adapt? Greg's first eight weeks</h3>
+    <p class="muted">Six moments. Each time, choose between the plan as written and something else. Watch progress and trust.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel" id="sys-scn"></div></div>
+    <div class="stack"><div class="panel stack"><h3>Solving a complex problem</h3>
+      <ol><li>Recognise what kind of system you are dealing with.</li><li>Think “manage”, not “solve”.</li><li>Learn, try, adapt.</li><li>Educate the client and get them active in the rehab process.</li></ol>
+      <p class="tiny" id="sys-verdict" role="status"></p></div></div>
+  </div>
+</section>
+
+<!-- ================= ETHICS ================= -->
+<section class="view" id="view-ethics" hidden>
+  <div class="view-head"><p class="eyebrow">Ethical care</p>
+    <h2>Four pillars. Every clinic decision leans on at least one.</h2>
+    <p class="muted">Start with a dilemma. Each reply supports some pillars and strains others.</p></div>
+  <div class="bench">
+    <div class="stack"><div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3>The ethics compass</h3>
+        <div class="seg" id="dil-seg" role="group" aria-label="Dilemma"><button type="button" data-v="0">“Just fix it”</button><button type="button" data-v="1">Another scan?</button><button type="button" data-v="2">Keep doing what works</button></div></div>
+      <div id="dil-0"></div><div id="dil-1" hidden></div><div id="dil-2" hidden></div></div></div>
+    <div class="stack" id="pillars"></div>
+  </div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Which pillar?</h3><p class="muted">Ten everyday actions. Some lean on two pillars, and either is accepted.</p><div id="eth-sort"></div></div>
+    <div class="stack">
+      <div class="panel" id="note-q5"></div>
+      <div class="panel" id="note-q6"></div>
+      <div class="panel" id="note-q7"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GREG ================= -->
+<section class="view" id="view-greg" hidden>
+  <div class="view-head"><p class="eyebrow">Meet Greg</p>
+    <h2>Find the layers in Greg's story</h2>
+    <p class="muted">Tap a highlighted phrase. Decide whether it turns protection up or down, and which layer it sits in. Each one you place builds his onion.</p></div>
+  <div class="bench">
+    <div class="stack">
+      <div class="panel stack">
+        <div class="row"><div class="avatar" aria-hidden="true">G</div><div><strong>Greg, 45</strong><div class="tiny">Fictional client. Persistent low back pain for 5 years.</div></div></div>
+        <p class="story" id="greg-story"></p>
+      </div>
+      <div class="panel stack" id="greg-pick" role="status" aria-live="polite"></div>
+      <details class="acc"><summary>Greg's full notes</summary><div class="body">
+        <p><strong>Presentation:</strong> persistent low back pain for 5 years. MRI: disc bulge L3, L4.</p>
+        <p><strong>Beliefs:</strong> describes his back as “a crumbling spine with flattened discs and bone rubbing on bone” as he shows you the MRI he brought in.</p>
+        <p><strong>Work and home:</strong> full-time graphic designer, 9 to 5, two days in the office and three at home, often 1 to 2 hours overtime to meet deadlines. Lives with his wife and three kids aged 7, 11 and 14. Would love to be more active with his kids and be a healthy role model.</p>
+        <p><strong>Aggravated by:</strong> standing more than 10 min, sitting more than 30 min, driving more than 20 min, lifting and carrying any weight, prolonged “hovering” tasks such as ironing and washing dishes.</p>
+        <p><strong>Active range limited:</strong> lumbar flexion, lateral flexion (right more than left), rotation (right more than left).</p>
+        <p><strong>Eased by:</strong> alternating walking and sitting, medication.</p>
+        <p><strong>Activity:</strong> weightlifting at a commercial gym from 20 to 35, stopped when work and family demands grew; basketball through school and university; coached his daughter's basketball team but stopped when the pain started. Now walks the dog 20 min, 4 to 5 days a week.</p></div></details>
+    </div>
+    <div class="stack">
+      <div class="panel stack"><div class="row" style="justify-content:space-between"><h3>Greg's onion</h3><span class="mono tiny" id="greg-count"></span></div>
+        <div class="onions"><div class="onion-card" id="on-find"></div></div>
+        <div class="row"><button type="button" class="btn sm" id="greg-reset">Start again</button></div></div>
+      <div class="panel" id="greg-start" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLINIC ================= -->
+<section class="view" id="view-clinic" hidden>
+  <div class="view-head"><p class="eyebrow">Take it to clinic</p><h2>One action for the next fortnight, one question for your mentor</h2></div>
+  <div class="grid2">
+    <div class="panel" id="commit"></div>
+    <div class="stack">
+      <div class="panel stack"><h3>After the session</h3>
+        <p class="muted">From the Session 1 handbook.</p>
+        <div class="row"><a class="btn" href="https://open.spotify.com/episode/3BekTwPXQNMqJGGvFAxPia" target="_blank" rel="noopener">Podcast ↗</a>
+          <a class="btn" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5746722/" target="_blank" rel="noopener">Further reading ↗</a></div></div>
+      <div id="clinic-pain"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHECK ================= -->
+<section class="view" id="view-check" hidden>
+  <div class="view-head"><p class="eyebrow">Check yourself</p><h2>Seven questions</h2>
+    <p class="muted">Six or more correct and you are ready for Session 2.</p></div>
+  <div id="quiz"></div>
+  <div class="grid2 mt">
+    <div class="panel stack"><h3>Take-aways</h3>
+      <ul><li>The biopsychosocial model adds to the biomedical model. It still includes biology.</li>
+        <li>Pain has layers, and the layers differ between people.</li>
+        <li>Persistent pain is complex: manage, learn, try, adapt.</li>
+        <li>Four pillars guide every decision: non-maleficence, beneficence, autonomy, informed consent.</li></ul></div>
+    <div class="panel stack"><h3>Sources</h3><ol class="sources">
+      <li>Engel GL. The need for a new medical model: a challenge for biomedicine. Science. 1977.</li>
+      <li>Sackett DL et al. Evidence based medicine: what it is and what it isn't. BMJ. 1996.</li>
+      <li>Loeser JD. Concepts of pain. 1982 (the onion).</li>
+      <li>Butler DS, Moseley GL. Explain Pain. 2nd ed. Noigroup; 2013.</li>
+      <li>Beauchamp TL, Childress JF. Principles of Biomedical Ethics.</li>
+      <li>PACE Health Mentorship Handbook, Session 1.</li></ol>
+      <p class="tiny">The onion and the game meters are illustrative teaching models. They show direction and reasoning. They are not measurements or a clinical tool.</p></div>
+  </div>
+</section>
+</main>
+
+<script>window.PACE_WORKSHOP={id:"m1-s1-bps",prefix:"pace-m1-s1-",rule:"quiz",min:2,title:"Session 1"};</script><script>/* PACE Learning bridge (GitHub trial build only). Records that this workshop was opened and,
+   when its end-of-session check is passed, that the app is complete. Progress lives in this
+   browser only (localStorage key pace-learning-progress-v1), where the hub reads it. */
+(function(){
+  var W = window.PACE_WORKSHOP, K = 'pace-learning-progress-v1', ls;
+  try { ls = window.localStorage; } catch (e) { return; }
+  var orig = Storage.prototype.setItem, lastTouch = 0;
+  function rd(){ try { return JSON.parse(ls.getItem(K) || '{}') || {}; } catch (e) { return {}; } }
+  function mark(field){
+    var p = rd(), r = p[W.id] = p[W.id] || {}, now = new Date().toISOString(), first = field && !r[field];
+    if (first) r[field] = now; r.last = now;
+    try { orig.call(ls, K, JSON.stringify(p)); } catch (e) {}
+    if (first && field === 'app') done();
+  }
+  function check(k, raw){
+    var v; try { v = JSON.parse(raw); } catch (e) { return; }
+    if (W.rule === 'quiz' && k === 'quiz') { var t = document.querySelectorAll('#quiz fieldset[data-q]').length; if (t && v / t >= 0.8) return mark('app'); }
+    if (W.rule === 'tt' && k === 'tt' && v >= W.min) return mark('app');
+    if (W.rule === 'c6' && k === 'c6' && v && v.task >= 0) return mark('app');
+    if (Date.now() - lastTouch > 15000) { lastTouch = Date.now(); mark(null); }
+  }
+  Storage.prototype.setItem = function(k, v){
+    orig.apply(this, arguments);
+    try { if (this === ls && String(k).indexOf(W.prefix) === 0) check(String(k).slice(W.prefix.length), v); } catch (e) {}
+  };
+  function done(){
+    var t = document.createElement('div');
+    t.className = 'pl-done'; t.setAttribute('role', 'status');
+    t.innerHTML = '<b>' + W.title + ' is complete.</b> It is saved on your journey. <a href="../#journey">Back to my journey</a> <button type="button" aria-label="Close">×</button>';
+    t.querySelector('button').onclick = function(){ t.remove(); };
+    document.body.appendChild(t);
+  }
+  function addBack(){
+    var w = document.querySelector('.top .wrap'); if (!w || document.querySelector('.pl-back')) return;
+    var a = document.createElement('a'); a.className = 'pl-back'; a.href = '../#journey';
+    a.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> My journey';
+    w.insertBefore(a, w.firstChild);
+  }
+  var css = document.createElement('style');
+  css.textContent = '.pl-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;color:var(--on-navy,#fff);text-decoration:none;font-size:14px;white-space:nowrap}.pl-back:hover{background:rgba(255,255,255,.1)}'
+    + '.pl-done{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--navy,#1F1B4F);color:var(--on-navy,#fff);padding:14px 44px 14px 18px;border-radius:12px;max-width:calc(100% - 32px);width:max-content;font-size:15px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.25)}'
+    + '.pl-done a{color:inherit;font-weight:700}.pl-done button{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer;border-radius:8px}';
+  document.head.appendChild(css);
+  mark('open');
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBack); else addBack();
+})();
+</script><script>
+/* ================= PACE Module 1 kit =================
+   Shared helpers for every Module 1 workshop. Copy unchanged; build the workshop below it.
+   P.setId(id)           call FIRST (e.g. 'm1-s2'): sets the storage prefix before any component reads saved values
+   P.app(cfg)            call LAST: header nav, hash routing, visited dots, Next buttons
+   P.seg(el,attr,fn,val) segmented control
+   P.predict(el,cfg)     one predict-then-reveal question
+   P.sorter(el,cfg)      one card at a time into buckets, with reasons
+   P.scenario(el,cfg)    branching conversation or decision game with meters
+   P.quiz(el,items,cfg)  check yourself
+   P.checkIn(el)         "How are you going?" five sliders, kept on this device
+   P.scale(el,cfg)       0-10 scaling question
+   P.acc(el,rows)        reveal list
+   P.painLink(el,cfg)    link card into the Understanding Pain app
+   P.commit(el,cfg)      "Take it to clinic" action + mentor question, kept on this device
+   P.meters(el,rows)     labelled bars  [[label, 0..1, word, colour?]]
+   ====================================================== */
+const P=(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const el=q=>typeof q==='string'?$(q):q;
+let PREFIX='pace-m1-';
+const store={get(k,d){try{const v=localStorage.getItem(PREFIX+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}};
+const PAIN='https://banananadia13.github.io/pace-pain-sandbox/';
+
+function seg(q,attr,fn,val){const e=el(q);const set=v=>$$('button',e).forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute(attr)===String(v))));
+  e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;set(b.getAttribute(attr));fn(b.getAttribute(attr));});set(val);return set;}
+
+/* cfg: {id:'m1-s2', views:[['start','Start'],...], onShow(viewId)} — sections are <section class="view" id="view-<id>"> */
+function setId(id){PREFIX='pace-'+id+'-';}
+function app(cfg){setId(cfg.id);const seen=new Set(store.get('seen',[]));const nav=$('#nav');
+  function draw(cur){nav.innerHTML=cfg.views.map(v=>`<a href="#${v[0]}" class="${seen.has(v[0])?'seen':''}"${v[0]===cur?' aria-current="page"':''}>${esc(v[1])}<span class="dot" aria-hidden="true"></span></a>`).join('');}
+  function route(){let v=(location.hash||'').slice(1);if(!cfg.views.some(x=>x[0]===v))v=cfg.views[0][0];
+    $$('.view').forEach(s=>s.hidden=s.id!=='view-'+v);seen.add(v);store.set('seen',[...seen]);draw(v);window.scrollTo(0,0);const cu=$('[aria-current]',nav);if(cu)nav.scrollLeft=cu.offsetLeft-nav.clientWidth/2+cu.offsetWidth/2;topH();
+    const i=cfg.views.findIndex(x=>x[0]===v),sec=$('#view-'+v);let row=$('.next-row',sec);if(!row){row=document.createElement('div');row.className='next-row';sec.appendChild(row);}
+    const pv=cfg.views[i-1],nx=cfg.views[i+1];row.innerHTML=(pv?`<a class="btn" href="#${pv[0]}">← ${esc(pv[1])}</a>`:'<span></span>')+(nx?`<a class="btn primary" href="#${nx[0]}">Next: ${esc(nx[1])} →</a>`:'<span></span>');
+    if(cfg.onShow)cfg.onShow(v);}
+  const topH=()=>{const t=$('.top');if(t)document.documentElement.style.setProperty('--top-h',t.offsetHeight+'px');};window.addEventListener('resize',topH);
+  window.addEventListener('hashchange',route);route();return{route,seen};}
+
+/* cfg: {q, opts:[..], answer:index | [indexes], why, onAnswer(correct)} */
+function predict(q,cfg){const e=el(q);const right=i=>Array.isArray(cfg.answer)?cfg.answer.includes(i):cfg.answer===i;
+  e.innerHTML=`<div class="stack"><p class="eyebrow">${esc(cfg.label||'Predict first')}</p><p class="kit-q">${esc(cfg.q)}</p><div class="opts">${cfg.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`;
+  e.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;const i=+b.dataset.i,ok=right(i);
+    $$('.opt',e).forEach((x,k)=>{x.disabled=true;if(right(k))x.classList.add('good');});if(!ok)b.classList.add('bad');
+    const f=$('.fbk',e);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?(cfg.yes||'Yes.'):(cfg.no||'Not quite.')}</strong> ${esc(cfg.why)}`;if(cfg.onAnswer)cfg.onAnswer(ok);});}
+
+/* cfg: {buckets:[{id,label}], cards:[{t, b:'id' | ['id','id'], why}], shuffle:true, title, onDone(score,total)} */
+function sorter(q,cfg){const e=el(q);let order,i,log;
+  const start=()=>{order=cfg.cards.map((_,k)=>k);if(cfg.shuffle!==false)for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]];}i=0;log=[];draw();};
+  const fits=(c,b)=>Array.isArray(c.b)?c.b.includes(b):c.b===b, name=b=>(cfg.buckets.find(x=>x.id===b)||{}).label;
+  function draw(){const done=i>=order.length,c=done?null:cfg.cards[order[i]],n=log.filter(x=>x.ok).length;
+    e.innerHTML=`<div class="stack"><div class="row" style="justify-content:space-between"><p class="eyebrow">${esc(cfg.title||'Sort it')}</p><span class="mono tiny">${Math.min(i+1,order.length)} / ${order.length}</span></div>
+      <div class="pips" aria-hidden="true">${order.map((_,k)=>`<i class="${log[k]?(log[k].ok?'good':'bad'):''}"></i>`).join('')}</div>
+      ${done?`<div class="fbk good"><strong>${n} of ${order.length} first time.</strong> ${esc(cfg.doneText||'')}</div><button type="button" class="btn" data-again>Shuffle and go again</button>`
+        :`<div class="sort-card">${esc(c.t)}</div><div class="sort-buckets">${cfg.buckets.map(b=>`<button type="button" class="opt" data-b="${esc(b.id)}">${esc(b.label)}</button>`).join('')}</div>`}
+      <div class="fbk" role="status" aria-live="polite" ${log.length&&!done?'':'hidden'}>${log.length?`<strong>${log[log.length-1].ok?'Yes.':'Not quite: '+esc(name(log[log.length-1].want))+'.'}</strong> ${esc(log[log.length-1].why||'')}`:''}</div>
+      ${done?`<div class="sort-log">${log.map(l=>`<div><span class="tag ${l.ok?'g':'r'}">${esc(name(l.want))}</span><span>${esc(l.t)}</span></div>`).join('')}</div>`:''}</div>`;
+    if(log.length&&!done){const f=$('.fbk',e);f.className='fbk '+(log[log.length-1].ok?'good':'bad');}
+    if(done&&cfg.onDone)cfg.onDone(n,order.length);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return start();const b=ev.target.closest('[data-b]');if(!b)return;const c=cfg.cards[order[i]],ok=fits(c,b.dataset.b);
+    log.push({ok,t:c.t,why:c.why,want:Array.isArray(c.b)?c.b[0]:c.b});i++;draw();});
+  start();return{restart:start};}
+
+/* cfg: {start:'n1', meters:[{id,label,max,start,good:true}], you:'You', them:'Greg',
+         nodes:{id:{say, note, opts:[{t, tag, fb, tone:'good'|'ok'|'bad', d:{meterId:+1}, to:'id'}], end:true, endText}},
+         onEnd(state)}  — tag is a short label shown after choosing (e.g. "Open question", "Righting reflex") */
+function scenario(q,cfg){const e=el(q);let st;
+  const begin=()=>{st={node:cfg.start,m:Object.fromEntries((cfg.meters||[]).map(m=>[m.id,m.start||0])),log:[],tags:[]};draw();};
+  function draw(){const n=cfg.nodes[st.node],ms=cfg.meters||[];
+    e.innerHTML=`<div class="stack">${ms.length?`<div class="scn-meters">${ms.map(m=>`<div class="meter"><span>${esc(m.label)}</span><div class="track"><i style="width:${clamp(st.m[m.id]/m.max,0,1)*100}%;background:${m.good===false?'var(--rose)':'var(--teal)'}"></i></div><b>${st.m[m.id]} / ${m.max}</b></div>`).join('')}</div>`:''}
+      <div class="chat" role="log" aria-live="polite">${st.log.map(l=>`<div class="bub ${l.c}">${l.who?`<span class="who">${esc(l.who)}</span>`:''}${l.h}</div>`).join('')}
+        ${n.note?`<div class="bub note">${esc(n.note)}</div>`:''}${n.say?`<div class="bub"><span class="who">${esc(cfg.them||'Client')}</span>${esc(n.say)}</div>`:''}</div>
+      ${n.end?`<div class="fbk good"><strong>${esc(n.endTitle||'End of conversation.')}</strong> ${esc(n.endText||'')}</div>${st.tags.length?`<p class="tiny">You used: ${esc([...new Set(st.tags)].join(', '))}.</p>`:''}<button type="button" class="btn" data-again>Replay and try other choices</button>`
+        :`<div class="opts">${n.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`}</div>`;
+    const lg=$('.chat',e);if(lg&&lg.lastElementChild&&st.log.length)lg.lastElementChild.scrollIntoView({block:'nearest'});
+    if(n.end&&cfg.onEnd)cfg.onEnd(st);}
+  e.addEventListener('click',ev=>{if(ev.target.closest('[data-again]'))return begin();const b=ev.target.closest('[data-k]');if(!b)return;const n=cfg.nodes[st.node],o=n.opts[+b.dataset.k];
+    if(n.say)st.log.push({c:'',who:cfg.them||'Client',h:esc(n.say)});
+    st.log.push({c:'you',who:cfg.you||'You',h:esc(o.t)});
+    if(o.fb||o.tag)st.log.push({c:'note',h:`${o.tag?`<span class="tag ${o.tone==='good'?'g':o.tone==='bad'?'r':'a'}">${esc(o.tag)}</span> `:''}${esc(o.fb||'')}`});
+    if(o.tag)st.tags.push(o.tag);Object.entries(o.d||{}).forEach(([k,v])=>{const m=(cfg.meters||[]).find(x=>x.id===k);st.m[k]=clamp((st.m[k]||0)+v,0,m?m.max:99);});
+    st.node=o.to;draw();});
+  begin();return{restart:begin};}
+
+/* items: [[question, [4 options], answerIndex, explanation]]  cfg:{pass:.8, onPass()} */
+function quiz(q,items,cfg){cfg=cfg||{};const e=el(q),id=e.id||'quiz';e.classList.add('quiz','stack');
+  e.innerHTML=items.map((it,i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${esc(it[0])}</legend>${it[1].map((o,j)=>`<label><input type="radio" name="${id}q${i}" id="${id}q${i}o${j}" value="${j}"><span>${esc(o)}</span></label>`).join('')}<p class="fb" hidden></p></fieldset>`).join('')+
+    `<div class="panel" role="status" aria-live="polite"><p class="kit-q" data-res>Answer every question, then check.</p></div><div class="row"><button class="btn primary" type="button" data-check>Check my answers</button><button class="btn" type="button" data-clear>Clear</button></div>`;
+  e.addEventListener('click',ev=>{const res=$('[data-res]',e);
+    if(ev.target.closest('[data-clear]')){$$('input',e).forEach(x=>x.checked=false);$$('.fb',e).forEach(f=>f.hidden=true);res.textContent='Answer every question, then check.';return;}
+    if(!ev.target.closest('[data-check]'))return;let n=0;const miss=items.findIndex((_,i)=>!$(`input[name=${id}q${i}]:checked`,e));
+    if(miss>=0){res.textContent=`Question ${miss+1} still needs an answer.`;$(`#${id}q${miss}o0`).focus();return;}
+    items.forEach((it,i)=>{const ok=+$(`input[name=${id}q${i}]:checked`,e).value===it[2];if(ok)n++;const fb=$(`[data-q="${i}"] .fb`,e);fb.hidden=false;fb.innerHTML=`<span class="${ok?'right':'wrong'}">${ok?'Correct.':'Not quite.'}</span> ${esc(it[3])}`;});
+    const pass=n/items.length>=(cfg.pass||.8);res.textContent=`${n} of ${items.length}. ${pass?'Well done.':'Read the explanations and try again.'}`;if(pass){store.set('quiz',n);if(cfg.onPass)cfg.onPass(n);}});}
+
+const CHECKIN=['Workload','Stress management','Sleep quality','Diet and hydration','Social life'];
+function checkIn(q){const e=el(q);let v=store.get('checkin',null);try{const g=localStorage.getItem('pace-m1-checkin');if(!v&&g)v=JSON.parse(g);}catch(x){}v=v||[5,5,5,5,5];
+  const msg=()=>{const lo=CHECKIN.filter((_,i)=>v[i]<=3);return lo.length?`Low right now: ${lo.join(', ').toLowerCase()}. Worth raising with your mentor. Your own DIMs and SIMs shape how you show up for clients.`:'Thanks for checking in. This stays on your device.';};
+  e.innerHTML=`<div class="stack"><h3>How are you going?</h3><p class="tiny">1 = struggling, 10 = going really well. Only you can see this.</p>${CHECKIN.map((c,i)=>`<label class="ctl" for="ci${i}"><span class="ctl-top"><span>${c}</span><output id="ci${i}o">${v[i]}</output></span><input id="ci${i}" type="range" min="1" max="10" value="${v[i]}" data-i="${i}"></label>`).join('')}<p class="tiny" data-msg role="status">${esc(msg())}</p></div>`;
+  e.addEventListener('input',ev=>{const i=+ev.target.dataset.i;v[i]=+ev.target.value;$('#ci'+i+'o').textContent=v[i];store.set('checkin',v);try{localStorage.setItem('pace-m1-checkin',JSON.stringify(v));}catch(x){}$('[data-msg]',e).textContent=msg();});}
+
+/* cfg: {id, q, lo:'Least', hi:'Most', value, onChange(v)} */
+function scale(q,cfg){const e=el(q);let v=cfg.value==null?null:cfg.value;
+  const draw=()=>{e.innerHTML=`<div class="stack"><p class="lab">${esc(cfg.q)}</p><div class="scale" role="group" aria-label="${esc(cfg.q)}">${Array.from({length:11},(_,i)=>`<button type="button" data-v="${i}" aria-pressed="${v===i}">${i}</button>`).join('')}</div><p class="tiny">0 = ${esc(cfg.lo||'least')} · 10 = ${esc(cfg.hi||'most')}</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;v=+b.dataset.v;draw();if(cfg.onChange)cfg.onChange(v);});draw();return{get:()=>v};}
+
+function acc(q,rows){el(q).innerHTML=rows.map(r=>`<details class="acc"><summary>${esc(r[0])}</summary><div class="body">${r[1]}</div></details>`).join('');}
+function meters(q,rows){el(q).innerHTML=`<div class="meters">${rows.map(m=>`<div class="meter"><span>${esc(m[0])}</span><div class="track"><i style="width:${Math.round(clamp(m[1],0,1)*100)}%${m[3]?';background:'+m[3]:''}"></i></div><b>${esc(m[2]||'')}</b></div>`).join('')}</div>`;}
+
+/* cfg: {hash:'healing', label:'Twin Peaks: protection over time', why:'See the two lines move as tissue heals.'} */
+function painLink(q,cfg){el(q).innerHTML=`<div class="plink"><p class="eyebrow">Understanding Pain</p><p><strong>${esc(cfg.label)}</strong> ${esc(cfg.why||'')}</p><div class="row"><a class="btn sm" href="${PAIN}#${esc(cfg.hash||'start')}" target="_blank" rel="noopener">Open in Understanding Pain ↗</a></div></div>`;}
+
+/* cfg: {actions:[..], mentorQ:'Question to take to your mentor'} */
+function commit(q,cfg){const e=el(q);let s=store.get('commit',{a:-1,own:'',q:''});
+  const draw=()=>{e.innerHTML=`<div class="stack"><h3>Take it to clinic</h3><p class="muted">Pick one thing to try before the next session.</p><div class="opts">${cfg.actions.map((a,i)=>`<button type="button" class="opt${s.a===i?' good':''}" data-a="${i}">${esc(a)}</button>`).join('')}</div>
+    <label class="ctl" for="cm-own"><span class="lab">Or write your own</span><textarea id="cm-own" placeholder="No client names or details.">${esc(s.own)}</textarea></label>
+    <div class="callout navy"><strong>Bring to your mentor:</strong> ${esc(cfg.mentorQ)}</div>
+    <label class="ctl" for="cm-q"><span class="lab">A question of your own for your mentor</span><textarea id="cm-q">${esc(s.q)}</textarea></label><p class="tiny">Kept on this device only.</p></div>`;};
+  e.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;s.a=+b.dataset.a;store.set('commit',s);draw();});
+  e.addEventListener('input',ev=>{if(ev.target.id==='cm-own')s.own=ev.target.value;if(ev.target.id==='cm-q')s.q=ev.target.value;store.set('commit',s);});draw();}
+
+return{$,$$,esc,clamp,store,setId,seg,app,predict,sorter,scenario,quiz,checkIn,scale,acc,meters,painLink,commit,PAIN};
+})();
+
+/* ================= Workshop code starts here: Session 1 ================= */
+(function(){
+const {$,$$,esc,clamp,store,seg}=P;
+P.setId('m1-s1');
+const narrow=()=>window.innerWidth<620;
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- small helpers ---------- */
+/* a text box kept on the device, with a "compare" reveal */
+function note(q,cfg){const e=$(q),k='note-'+cfg.id;
+  e.innerHTML=`<div class="stack"><label class="ctl" for="nt-${cfg.id}"><span class="lab">${esc(cfg.q)}</span><textarea id="nt-${cfg.id}" placeholder="Your own words. No client names or details.">${esc(store.get(k,''))}</textarea></label>
+    <div class="row"><button type="button" class="btn sm" data-cmp>Compare with some examples</button><span class="tiny">Kept on this device only.</span></div>
+    <div class="callout" hidden><ul>${cfg.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+  $('textarea',e).addEventListener('input',ev=>store.set(k,ev.target.value));
+  $('[data-cmp]',e).addEventListener('click',()=>{const c=$('.callout',e);c.hidden=!c.hidden;});}
+/* challenge list */
+function goals(q,list){const e=$(q);const done=list.map(()=>false);
+  const draw=()=>{e.innerHTML=list.map((g,i)=>`<li class="${done[i]?'done':''}"><span class="tick" aria-hidden="true">✓</span><span>${esc(g.t)}${done[i]?`<small>${esc(g.shows)}</small>`:''}</span></li>`).join('');};
+  draw();return{check(){let ch=false;list.forEach((g,i)=>{if(!done[i]&&g.test()){done[i]=true;ch=true;}});if(ch)draw();},reset(){done.fill(false);draw();}};}
+const sgn=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
+
+/* ================= START ================= */
+P.predict('#pr1',{q:'Two people have identical MRI findings. How likely is it that their pain is the same?',opts:['Very likely. The scan shows the cause','Somewhat likely','It tells you very little about their pain'],answer:2,why:'Scan findings such as disc bulges are common in people with no pain at all. Pain depends on many layers, and the tissue is only one of them.'});
+P.predict('#pr2',{q:'A client’s pain has lasted 5 years. The most useful first question is…',opts:['Which structure is damaged?','What is keeping this person’s protection system on high alert?','Which exercise fixes it?'],answer:1,why:'After tissues have had time to heal, ongoing pain says more about protection than about damage.'});
+P.predict('#pr3',{q:'Following the same protocol for every person with back pain will…',opts:['Give the same result each time','Give unpredictable results','Always fail'],answer:1,why:'Persistent pain is a complex problem. Recipes give predictable results only in complicated problems.'});
+P.checkIn('#checkin');
+$('#modmap').innerHTML=[['How to be ethical and evidence based.'],['Understand pain and how to communicate it.'],['Deal with pain using symptom modification.'],['Elicit behaviour change and address misconceptions.'],['Prescribe exercise and build action plans with a BPS approach.'],['Put it all together.']]
+  .map((m,i)=>`<div class="maptile${i===0?' now':''}"><b>SESSION ${i+1}${i===0?' · TODAY':''}</b><span>${esc(m[0])}</span></div>`).join('');
+
+/* ================= TWO MODELS: lens switch ================= */
+const PHR=[['MRI shows a disc bulge at L3 and L4','Body','g'],['calls it “a crumbling spine”','Mind','a'],['works overtime to meet deadlines','World',''],['stopped coaching his daughter’s team','World',''],['wants to be a role model for his kids','Mind','a']];
+const LENS={bio:{kt:'The biomedical model says',kp:['Tissue damage or anatomy is the problem.','When pain persists, it can cause mental or emotional problems.','The only way to get rid of pain is to fix the damaged tissue.','Mind and body are separate.'],
+    read:'This lens sees one thing clearly: the tissue. Everything else is treated as a consequence.'},
+  bps:{kt:'The biopsychosocial model says',kp:['Pain is a protective response to threat.','Pain relies on context from our tissues, nervous system and environment.','Pain arises from many influencing factors. Pinpointing one specific cause is often reductionist and unnecessary.'],
+    read:'This lens still sees the tissue. It also sees beliefs, stress, work and family, and treats pain as protection.'}};
+let lens='bio';const lensSeen=new Set();
+function sbox(x,y,w,h,lines,o){o=o||{};const fs=o.fs||13,y0=y+h/2-(lines.length-1)*fs*.6;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${o.fill||'var(--surface)'}" stroke="${o.stroke||'var(--line)'}" stroke-width="${o.sw||1.5}"/>`+lines.map((l,i)=>`<text x="${x+w/2}" y="${y0+i*fs*1.2}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" font-weight="700" fill="var(--fg)">${l}</text>`).join('');}
+function sarrow(x1,y1,x2,y2){const a=Math.atan2(y2-y1,x2-x1),h=8,p=(d,t)=>`${(x2-h*Math.cos(a)+d*Math.sin(a)*t).toFixed(1)},${(y2-h*Math.sin(a)-d*Math.cos(a)*t).toFixed(1)}`;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2-h*Math.cos(a)}" y2="${y2-h*Math.sin(a)}" stroke="var(--muted)" stroke-width="2.5"/><polygon points="${x2},${y2} ${p(5,1)} ${p(5,-1)}" fill="var(--muted)"/>`;}
+function drawLens(){const n=narrow(),W=n?340:640,H=212;let s='';
+  if(lens==='bio'){const bw=n?94:160,gap=(W-20-3*bw)/2,xs=[0,1,2].map(i=>10+i*(bw+gap)),y=16,h=64;
+    s+=sbox(xs[0],y,bw,h,['Tissue','damage'],{stroke:'var(--rose)',sw:3,fill:'var(--rose-soft)'})+sbox(xs[1],y,bw,h,['Pain'])+sbox(xs[2],y,bw,h,['Mental and','emotional','problems'],{fs:n?12:13});
+    s+=sarrow(xs[0]+bw+2,y+h/2,xs[1]-2,y+h/2)+sarrow(xs[1]+bw+2,y+h/2,xs[2]-2,y+h/2);
+    s+=`<text x="${xs[2]+bw/2}" y="${y+h+15}" text-anchor="middle" font-size="11.5" fill="var(--muted)">if pain persists</text>`;
+    const w=n?118:150,yy=122;s+=sbox(W/2-w-16,yy,w,46,['Body'])+sbox(W/2+16,yy,w,46,['Mind']);
+    s+=`<line x1="${W/2}" y1="${yy-8}" x2="${W/2}" y2="${yy+54}" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"/><text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">Mind and body are kept separate</text>`;
+  }else{const r=n?40:52,cx=n?72:140,cy=92,b=[cx-r*.55,cy-r*.45],m=[cx+r*.55,cy-r*.45],v=[cx,cy+r*.55];
+    const circ=(c,f)=>`<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="${f}" fill-opacity=".28" stroke="${f}" stroke-width="2"/>`;
+    s+=circ(b,'var(--teal)')+circ(m,'var(--orange)')+circ(v,'var(--muted)');
+    const lab=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="700" fill="var(--fg)">${t}</text>`;
+    s+=lab(b[0]-r*.32,b[1]-r*.3,'Body')+lab(m[0]+r*.32,m[1]-r*.3,'Mind')+lab(v[0],v[1]+r*.48,'Environment');
+    s+=`<text x="${cx}" y="${b[1]-r*.3}" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="700" fill="var(--fg)">⇄</text>`;
+    const tx=n?150:290,tw=n?70:120,px=n?242:470,pw=n?90:150,y=cy-32,h=64;
+    s+=sbox(tx,y,tw,h,['Threat?'])+sbox(px,y,pw,h,['Pain','(protection)'],{stroke:'var(--teal)',sw:3,fill:'var(--teal-soft)'});
+    s+=sarrow(cx+r*1.56+2,cy,tx-2,cy)+sarrow(tx+tw+2,cy,px-2,cy);
+    s+=`<text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">${n?'Many inputs, weighed together':'Many inputs are weighed together. Mind and body talk both ways.'}</text>`;}
+  $('#lens-svg').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;}
+function showLens(){lensSeen.add(lens);const L=LENS[lens],bio=lens==='bio';
+  $('#lens-phr').innerHTML=PHR.map((p,i)=>`<span class="phr ${bio?(i===0?'on':'off'):'on'}">${esc(p[0])}${bio?'':` <span class="tag ${p[2]}">${p[1]}</span>`}</span>`).join('');
+  $('#lens-count').textContent=bio?'Uses 1 of 5 facts':'Uses 5 of 5 facts';
+  $('#lens-read').textContent=L.read;$('#lens-kt').textContent=L.kt;$('#lens-kp').innerHTML=L.kp.map(k=>`<li>${esc(k)}</li>`).join('');
+  drawLens();lensGoals.check();}
+const lensGoals=goals('#lens-goals',[
+  {t:'Look through the biopsychosocial lens.',shows:'Nothing from the biomedical view was lost. The tissue is still in the picture.',test:()=>lensSeen.has('bps')},
+  {t:'Switch back to the biomedical lens and find what it leaves out.',shows:'Four of five facts fade. Those four are where most of Greg’s options live.',test:()=>lensSeen.has('bps')&&lens==='bio'}]);
+seg('#lens-seg','data-v',v=>{lens=v;showLens();},lens);showLens();
+
+P.sorter('#lens-sort',{title:'Which lens says it?',buckets:[{id:'bio',label:'Biomedical'},{id:'bps',label:'Biopsychosocial'}],doneText:'The biopsychosocial model includes biology. It adds to the biomedical model and keeps what works.',cards:[
+  {t:'“We need to find the structure that is causing this.”',b:'bio',why:'It looks for a single tissue cause.'},
+  {t:'“What do you think is going on in your back?”',b:'bps',why:'Beliefs are part of the picture.'},
+  {t:'“Your scan explains your pain.”',b:'bio',why:'It treats the image as the cause.'},
+  {t:'“How have work and sleep been lately?”',b:'bps',why:'Context changes protection.'},
+  {t:'“Once the tissue heals the pain will stop.”',b:'bio',why:'True for many acute injuries. Unreliable when pain persists.'},
+  {t:'“Pain is protecting you. Let’s work out what it is protecting you from.”',b:'bps',why:'Pain as protection.'},
+  {t:'“The stress is because of the pain. It isn’t part of it.”',b:'bio',why:'Mind and body are kept separate.'},
+  {t:'“Hurt does not always mean harm.”',b:'bps',why:'It separates pain from tissue state.'},
+  {t:'“Rest it until it stops hurting.”',b:'bio',why:'It assumes pain tracks tissue state.'},
+  {t:'“The same injury can hurt one person and not another.”',b:'bps',why:'Layers differ between people.'}]});
+
+const SITS=[
+  {t:'A suspected ankle fracture after a fall today.',a:['bio'],why:'A clear tissue injury with a clear pathway. This is where the biomedical model shines.'},
+  {t:'Low back pain for 5 years, three clear scans, fearful of bending.',a:['bps'],why:'The tissues have had years to heal and the scans are clear. Fear of bending is a layer the biomedical lens cannot see.'},
+  {t:'Week 2 after an ACL reconstruction.',a:['bio','bps'],why:'Both. Biomedical first: graft healing and the surgeon’s protocol set the limits. The wider lens matters too: confidence and fear of re-injury shape the return to sport.'},
+  {t:'Widespread pain, poor sleep, caring for a parent.',a:['bps'],why:'Sleep, stress and caring load all turn protection up. No single tissue explains widespread pain.'}];
+$('#lens-sit').innerHTML=SITS.map((s,i)=>`<div class="sit" data-i="${i}"><p><strong>${i+1}.</strong> ${esc(s.t)}</p><div class="two"><button type="button" class="opt" data-a="bio">Biomedical lens is enough</button><button type="button" class="opt" data-a="bps">Needs the wider lens</button></div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`).join('');
+$('#lens-sit').addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;const box=b.closest('.sit'),s=SITS[+box.dataset.i],ok=s.a.includes(b.dataset.a);
+  $$('.opt',box).forEach(x=>{x.classList.remove('good','bad');if(s.a.includes(x.dataset.a))x.classList.add('good');});if(!ok)b.classList.add('bad');
+  const f=$('.fbk',box);f.hidden=false;f.className='fbk '+(ok?'good':'bad');f.innerHTML=`<strong>${ok?'Yes.':'Have another look.'}</strong> ${esc(s.why)}`;});
+
+const HIST=[['1600s','Descartes describes pain as a signal travelling up a wire from the tissue. This is the root of the biomedical view.'],
+  ['1965','Melzack and Wall publish the gate control theory. The spinal cord and brain can turn danger signals up or down.'],
+  ['1977','George Engel proposes the biopsychosocial model.'],
+  ['1980s','Loeser’s onion: nociception, pain, suffering and pain behaviour.'],
+  ['1996','Sackett defines evidence-based practice: best research evidence, clinical expertise and the patient’s values, together.'],
+  ['2003 on','Explain Pain (Butler and Moseley) brings pain science education into clinics.']];
+function drawHist(i){$('#hist-tl').innerHTML=HIST.map((h,k)=>`<button type="button" class="chip ctx" data-i="${k}" aria-pressed="${k===i}">${h[0]}</button>`).join('');$('#hist-card').innerHTML=`<strong>${HIST[i][0]}.</strong> ${esc(HIST[i][1])}`;}
+$('#hist-tl').addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(b)drawHist(+b.dataset.i);});drawHist(0);
+
+const EBP=[{n:'Research evidence',lines:['Research','evidence'],c:[118,84],lp:[92,66],f:'var(--teal)',wo:'Without research evidence: habit and opinion, delivered with confidence.'},
+  {n:'Clinical expertise',lines:['Clinical','expertise'],c:[222,84],lp:[248,66],f:'var(--orange)',wo:'Without clinical expertise: a study result applied to the wrong person on the wrong day.'},
+  {n:'Client values and circumstances',lines:['Client values and','circumstances'],c:[170,152],lp:[170,180],f:'var(--muted)',wo:'Without client values: a perfect program nobody does.'}];
+let ebpOff=-1;
+function drawEbp(){$('#ebp-svg').innerHTML=`<svg viewBox="0 0 340 232" style="max-width:440px;margin:0 auto">${EBP.map((c,i)=>`<circle cx="${c.c[0]}" cy="${c.c[1]}" r="70" fill="${c.f}" fill-opacity="${i===ebpOff?0:.26}" stroke="${c.f}" stroke-width="2" ${i===ebpOff?'stroke-dasharray="5 5" opacity=".5"':''}/>`).join('')}
+    ${EBP.map((c,i)=>c.lines.map((l,k)=>`<text x="${c.lp[0]}" y="${c.lp[1]+k*15}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fg)" opacity="${i===ebpOff?.4:1}">${l}</text>`).join('')).join('')}
+    ${ebpOff<0?'<text x="170" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="var(--head)">EBP</text>':''}</svg>`;
+  $('#ebp-btns').innerHTML=EBP.map((c,i)=>`<button type="button" class="chip ctx" data-i="${i}" aria-pressed="${i===ebpOff}">Remove ${esc(c.n.toLowerCase())}</button>`).join('');
+  $('#ebp-read').textContent=ebpOff<0?'All three together: the best research, your clinical judgement, and what matters to this person.':EBP[ebpOff].wo;}
+$('#ebp-btns').addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;ebpOff=ebpOff===i?-1:i;drawEbp();});drawEbp();
+
+/* ================= THE ONION ================= */
+const LAYERS=[['noc','Nociception'],['bel','Beliefs'],['str','Stress'],['env','Environment']];
+const LNAME=Object.fromEntries(LAYERS);
+const BANDS=[[2,'Low','Moves freely. Back at work and sport.','var(--teal)'],[5,'Moderate','Some guarding. Still doing most things.','var(--orange)'],[8,'High','Guards when bending. Avoiding the gym.','var(--rose)'],[99,'Very high','Off work. Avoiding most activity.','var(--rose)']];
+const band=s=>BANDS.find(b=>Math.round(s)<=b[0]);
+const disp={};
+/* nets: [noc,bel,str,env] */
+function onionSvg(nets,score){const cx=98,baseY=194,maxR=84;let t=nets.map((n,i)=>i===0?clamp(17+3*n,10,23):clamp(13+2*n,5,26));
+  const tot=t.reduce((a,b)=>a+b,0);if(tot>maxR)t=t.map(x=>x*maxR/tot);
+  const R=[];t.reduce((a,x,i)=>(R[i]=a+x),0);const bd=band(score),Ro=R[3]+7;let s='';
+  s+=`<circle cx="${cx}" cy="${baseY-Ro}" r="${Ro-3.5}" fill="var(--surface)" stroke="${bd[3]}" stroke-width="7" ${bd[1]==='Very high'?'':'stroke-opacity=".8"'}/>`;
+  for(let i=3;i>=0;i--){const n=nets[i],col=n>0?'var(--rose)':'var(--teal)',op=n>0?Math.min(.78,.14+.11*n):n<0?Math.min(.6,.16+.12*-n):0;
+    s+=`<circle cx="${cx}" cy="${baseY-R[i]}" r="${R[i]}" fill="var(--surface)"/><circle cx="${cx}" cy="${baseY-R[i]}" r="${R[i]}" fill="${col}" fill-opacity="${op.toFixed(2)}" stroke="var(--muted)" stroke-width="1"/>`;}
+  const rows=[['Pain behaviour',bd[1],Ro-3.5,Ro],['Environment',null,R[3]-t[3]/2,R[3]],['Stress',null,R[2]-t[2]/2,R[2]],['Beliefs',null,R[1]-t[1]/2,R[1]],['Nociception',null,0,R[0]]];
+  rows.forEach((r,k)=>{const y=26+k*37,i=4-k,ax=cx+r[2]*.7071,ay=baseY-r[3]-r[2]*.7071,n=i<4?Math.round(nets[i]*10)/10:0;
+    const sub=r[1]||(n>0?sgn(n)+' turned up':n<0?sgn(n)+' calmer':'0 neutral');
+    s+=`<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="198" y2="${y-4}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="2.5" fill="var(--fg)"/>
+      <text x="203" y="${y}" font-size="13" font-weight="700" fill="var(--fg)">${r[0]}</text><text x="203" y="${y+14}" font-size="11.5" fill="var(--muted)" font-family="var(--f-mono)">${sub}</text>`;});
+  return `<svg viewBox="0 0 330 204">${s}</svg>`;}
+/* card: {name, sub, nets, score, placed:[{t,dim,lock,id}], removable} */
+function onionCard(q,c){const e=$(q),key=e.id,bd=band(c.score);
+  if(!$('.osvg',e))e.innerHTML=`<div class="who"><strong></strong><span class="tiny"></span></div><div class="osvg" role="img"></div><div class="pb"><div class="row" style="justify-content:space-between"><span class="lab">Pain behaviour: <span data-bw></span></span><span class="mono tiny" data-sc></span></div><div class="track"><i></i></div><p class="tiny" data-ds></p></div><div class="placed"></div>`;
+  $('.who strong',e).textContent=c.name;$('.who .tiny',e).textContent=c.sub||'';
+  $('[data-bw]',e).textContent=bd[1];$('[data-sc]',e).textContent=Math.round(c.score)+' / 10';$('[data-ds]',e).textContent=c.desc||bd[2];
+  const bar=$('.track i',e);bar.style.width=clamp(c.score/10,0.03,1)*100+'%';bar.style.background=bd[3];
+  $('.osvg',e).setAttribute('aria-label',`${c.name}'s onion. Pain behaviour ${bd[1]}. ${LAYERS.map((l,i)=>l[1]+' '+sgn(Math.round(c.nets[i]))).join(', ')}.`);
+  $('.placed',e).innerHTML=(c.placed||[]).map(p=>`<button type="button" class="${p.dim?'dim':'sim'}" ${p.lock||!c.removable?'disabled':''} data-id="${esc(p.id||'')}" ${p.lock||!c.removable?'':`aria-label="Remove ${esc(p.t)}"`}>${esc(p.t)}${p.lock?' (locked)':c.removable?' ×':''}</button>`).join('');
+  const from=disp[key]||c.nets.slice(),to=c.nets.slice(),s0=disp[key+'s']==null?c.score:disp[key+'s'];
+  if(reduced||!disp[key]){disp[key]=to;disp[key+'s']=c.score;$('.osvg',e).innerHTML=onionSvg(to,c.score);return;}
+  const t0=performance.now(),tok=(disp[key+'t']=(disp[key+'t']||0)+1);
+  (function step(now){if(disp[key+'t']!==tok)return;const k=clamp((now-t0)/320,0,1),ez=1-Math.pow(1-k,3),cur=from.map((f,i)=>f+(to[i]-f)*ez);
+    disp[key]=cur;disp[key+'s']=s0+(c.score-s0)*ez;$('.osvg',e).innerHTML=onionSvg(cur,k===1?c.score:disp[key+'s']);if(k<1)requestAnimationFrame(step);})(t0);}
+
+let CHIPS=[
+  {id:'b1',t:'“My disc is broken”',l:'bel',e:2},{id:'b2',t:'“My disc is adaptable living tissue”',l:'bel',e:-2},
+  {id:'b3',t:'“Pain means I’m doing damage”',l:'bel',e:2},{id:'b4',t:'“Hurt doesn’t always mean harm”',l:'bel',e:-1},
+  {id:'b5',t:'Told “you have the spine of an 80-year-old”',l:'bel',e:2},
+  {id:'s1',t:'Long and demanding work hours',l:'str',e:2},{id:'s2',t:'Good work–life balance',l:'str',e:-2},
+  {id:'s3',t:'Sleeping badly',l:'str',e:1},{id:'s4',t:'Sleeping well',l:'str',e:-1},
+  {id:'e1',t:'Family fear re-injury and don’t want a return to work',l:'env',e:2},{id:'e2',t:'Supportive family',l:'env',e:-2},
+  {id:'e3',t:'Workplace offers modified duties',l:'env',e:-1},{id:'e4',t:'Stopped all hobbies',l:'env',e:1},
+  {id:'n0',t:'Disc bulge at L4',l:'noc',e:1,lock:true},{id:'n1',t:'Recent heavy lift flare',l:'noc',e:1}];
+const chip=id=>CHIPS.find(c=>c.id===id);
+const PEOPLE=[['greg','Greg'],['sam','Sam']];
+let on={greg:new Set(['n0']),sam:new Set(['n0'])},gregWasHigh=false,lastMsg='';
+const nets=p=>LAYERS.map(l=>[...on[p]].reduce((a,id)=>a+(chip(id).l===l[0]?chip(id).e:0),0));
+const score=p=>clamp(nets(p).reduce((a,b)=>a+b,0),0,10);
+const nocSet=p=>[...on[p]].filter(id=>chip(id).l==='noc').sort().join();
+const sameSets=()=>on.greg.size===on.sam.size&&[...on.greg].every(id=>on.sam.has(id));
+function drawTray(){$('#onion-tray').innerHTML=[['bel','Beliefs'],['str','Stress'],['env','Environment'],['noc','Nociception']].map(g=>`<div class="tray-group"><h4>${g[1]}</h4>${CHIPS.filter(c=>c.l===g[0]).map(c=>`<div class="fchip ${c.e<0?'sim':''}"><span>${esc(c.t)}<small>${c.e>0?'Turns protection up':'Turns protection down'} ${sgn(c.e)}${c.lock?' · on both scans, cannot be removed':''}</small></span><div class="who-btns">${PEOPLE.map(p=>`<button type="button" data-p="${p[0]}" data-id="${c.id}" aria-pressed="${on[p[0]].has(c.id)}" ${c.lock?'disabled':''} aria-label="${esc(c.t)}: ${p[1]}">${p[1]}</button>`).join('')}</div></div>`).join('')}</div>`).join('');}
+function drawOnions(msg){PEOPLE.forEach(p=>{const s=score(p[0]);
+    onionCard('#on-'+p[0],{name:p[1],sub:p[0]==='greg'?'45, L4 disc bulge':'45, L4 disc bulge, found by chance',nets:nets(p[0]),score:s,removable:true,placed:[...on[p[0]]].map(id=>({id,t:chip(id).t,dim:chip(id).e>0,lock:chip(id).lock}))});});
+  const g=score('greg'),s=score('sam');if(g>=6)gregWasHigh=true;
+  $('#onion-mini').innerHTML=`<span>Greg: ${band(g)[1]} ${g}</span><span>Sam: ${band(s)[1]} ${s}</span>`;
+  if(msg)lastMsg=msg;
+  const cmp=g===s?(sameSets()?'Greg and Sam have the same layers, so their pain behaviour matches.':'Different layers, same total. Two different stories can produce the same amount of protection.')
+    :`${g>s?'Greg':'Sam'} shows more pain behaviour than ${g>s?'Sam':'Greg'}${nocSet('greg')===nocSet('sam')?', and the tissue is identical':''}.`;
+  $('#onion-read').textContent=(lastMsg?lastMsg+' ':'')+cmp;onionGoals.check();}
+const onionGoals=goals('#onion-goals',[
+  {t:'Make Sam’s pain behaviour High while the Nociception layer stays the same as Greg’s.',shows:'The tissue did not change. The layers around it did.',test:()=>score('sam')>=6&&nocSet('sam')===nocSet('greg')},
+  {t:'Load Greg’s story, then bring him from High down to Low. The disc bulge stays.',shows:'You managed the layers. The scan would look the same.',test:()=>gregWasHigh&&score('greg')<=2},
+  {t:'Give Greg and Sam the same layers (at least three each).',shows:'Same layers, same output. The layers explain the difference. The scan does not.',test:()=>on.greg.size>=3&&sameSets()}]);
+function toggle(p,id){const c=chip(id);if(!c||c.lock)return;const name=p==='greg'?'Greg':'Sam';
+  if(on[p].has(id)){on[p].delete(id);drawTray();drawOnions(`Removed from ${name}: ${c.t}.`);}
+  else{on[p].add(id);drawTray();drawOnions(`${name}’s ${LNAME[c.l].toLowerCase()} layer ${c.e>0?'thickens':'thins'}: ${c.t} turns protection ${c.e>0?'up':'down'}.`);}}
+$('#onion-tray').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(b)toggle(b.dataset.p,b.dataset.id);});
+PEOPLE.forEach(p=>$('#on-'+p[0]).addEventListener('click',ev=>{const b=ev.target.closest('.placed button');if(b&&!b.disabled)toggle(p[0],b.dataset.id);}));
+$('#on-story').addEventListener('click',()=>{on.greg=new Set(['n0','b1','s1','e1','e4']);drawTray();drawOnions('Greg’s story loaded: a belief, long hours, a worried family and no hobbies.');});
+$('#on-copy').addEventListener('click',()=>{on.sam=new Set(on.greg);drawTray();drawOnions('Sam now has Greg’s layers.');});
+$('#on-reset').addEventListener('click',()=>{on={greg:new Set(['n0']),sam:new Set(['n0'])};gregWasHigh=false;lastMsg='';onionGoals.reset();drawTray();drawOnions('Back to the start: one disc bulge each and nothing else.');});
+let ocKind=1,ocN=0;seg('#oc-kind','data-v',v=>{ocKind=+v;},1);
+$('#oc-add').addEventListener('click',()=>{const t=$('#oc-text').value.trim();if(!t){$('#oc-text').focus();return;}CHIPS.push({id:'u'+(++ocN),t,l:$('#oc-layer').value,e:ocKind});$('#oc-text').value='';drawTray();$('#onion-read').textContent=`Added “${t}” to the tray under ${LNAME[CHIPS[CHIPS.length-1].l]}. Give it to Greg or Sam.`;});
+P.predict('#onion-pred',{label:'Challenge',q:'Greg and Sam both have an L4 disc bulge. Can you make Sam hurt more than Greg without changing the tissue?',opts:['No. Same tissue, same pain','Yes. Other layers can turn protection up','Only if the scan missed something'],answer:1,yes:'Yes. Now prove it below.',no:'Test it below.',why:'Give Sam some layers from the tray and leave the Nociception layer alone.'});
+drawTray();drawOnions();
+
+note('#note-q1',{id:'q1',q:'Your turn: list some unhelpful beliefs that could contribute to pain.',ex:['“It’s wear and tear.”','“I’ll end up in a wheelchair.”','“Exercise will make it worse.”','“It’s just my age.”']});
+note('#note-q2',{id:'q2',q:'Your turn: list some social or environmental factors that could contribute to pain.',ex:['Job insecurity','A compensation claim','Caring duties','Family who do tasks for them','A workplace with no modified duties','Money worries','Isolation']});
+
+/* ---- Manage, don't solve ---- */
+const MAN=[
+  {l:0,h:'Nociception: disc bulge at L4',to:.5,good:'Strength training with progressive overload, and gradual, controlled exposure to aggravating activities',gfb:'The bulge is still on the scan. Loading builds what his back tolerates, and each good session is evidence against “broken”.',
+    bad:[['Rest until the scan is normal','Scans like his often look the same for years, in people with and without pain. He would be resting for a long time while his capacity shrinks.'],['Avoid bending for life','Avoidance teaches the system that bending is dangerous. Protection goes up.']]},
+  {l:1,h:'Beliefs: “My disc is broken”',to:0,good:'Educate about tissue healing and what to expect',gfb:'A new explanation gives him a reason to move again.',
+    bad:[['Show him the scan again, slowly','More time with the picture feeds the belief. He needs a new explanation.'],['Tell him it’s all in his head','Pain is always real. This costs you his trust and helps nothing.']]},
+  {l:2,h:'Stress: long and demanding work hours',to:1,good:'Acknowledge and manage environmental stressors. Discuss workload with his employer',gfb:'Naming it matters. Even a small change in workload turns protection down.',
+    bad:[['Tell him to quit his job','Tempting. It removes the stressor and his income.'],['Ignore it. We only do exercise','Workload is turning his protection up. Leaving it out leaves a layer unmanaged.']]},
+  {l:3,h:'Environment: his family fear re-injury',to:.5,good:'Educate the family and discuss it with them',gfb:'When the people around him feel safe about his back, so does he.',
+    bad:[['Tell him to avoid his family','His family is also his biggest reason to get better. Bring them in.'],['Ask the family to do all the lifting','Kind, and it tells everyone his back cannot cope.']]}];
+const MAN0=[1,2,2,3];let manNets=MAN0.slice(),manDone=[false,false,false,false];
+MAN.forEach(m=>{m.opts=[[m.good,m.gfb,true],...m.bad.map(b=>[b[0],b[1],false])];const r=(m.l*2+1)%3;m.opts=m.opts.slice(r).concat(m.opts.slice(0,r));});
+function drawMan(msg){const sc=manNets.reduce((a,b)=>a+b,0),n=manDone.filter(Boolean).length;
+  onionCard('#on-manage',{name:'Greg',sub:'45, L4 disc bulge',nets:manNets,score:sc,placed:[{t:'Disc bulge at L4',dim:true,lock:true},!manDone[1]&&{t:'“My disc is broken”',dim:true},!manDone[2]&&{t:'Long work hours',dim:true},!manDone[3]&&{t:'Family fear re-injury',dim:true},{t:'Stopped hobbies',dim:true}].filter(Boolean)});
+  $('#manage-read').textContent=msg||(n===4?'None of these fixes Greg. Together they turn protection down. That is what managing a complex problem looks like. The scan would look the same.':n?`${n} of 4 layers managed. Keep going.`:'Four layers are turning Greg’s protection up. Pick a strategy for each.');}
+function drawManCards(){$('#manage-cards').innerHTML=MAN.map((m,i)=>`<div class="panel strat" data-m="${i}"><h4>${esc(m.h)}</h4><div class="opts">${m.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}">${esc(o[0])}</button>`).join('')}</div><div class="fbk" role="status" aria-live="polite" hidden></div></div>`).join('');}
+$('#manage-cards').addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;const box=b.closest('[data-m]'),i=+box.dataset.m,m=MAN[i],o=m.opts[+b.dataset.k];
+  const f=$('.fbk',box);f.hidden=false;f.className='fbk '+(o[2]?'good':'bad');f.innerHTML=`<strong>${o[2]?'Yes.':'Not this one.'}</strong> ${esc(o[1])}`;
+  if(o[2]){b.classList.add('good');$$('.opt',box).forEach(x=>x.disabled=true);manDone[i]=true;manNets[i]=m.to;drawMan(manDone.every(Boolean)?'':`${LAYERS[i][1]} layer softens. ${o[1]}`);}else b.classList.add('bad');});
+$('#manage-reset').addEventListener('click',()=>{manNets=MAN0.slice();manDone=[false,false,false,false];drawManCards();drawMan();});
+drawManCards();drawMan();
+P.painLink('#onion-pain',{hash:'compare',label:'Same body, different pain.',why:'The client-facing version of the onion. Use it when someone says “but my scan shows…”. Open it and find how it shows two people with the same body and different pain.'});
+
+/* ================= SYSTEMS ================= */
+P.sorter('#sys-sort',{title:'Complicated or complex?',buckets:[{id:'ced',label:'Complicated'},{id:'cex',label:'Complex'}],doneText:'Complicated problems reward following the rules. Complex problems reward learning, trying and adapting.',cards:[
+  {t:'Repairing a pocket watch',b:'ced',why:'Know the parts, replace the broken one, same result each time.'},
+  {t:'Forecasting the weather',b:'cex',why:'Too many interacting variables.'},
+  {t:'Baking a cake from a recipe',b:'ced',why:'Follow the steps, get the cake.'},
+  {t:'Raising a child',b:'cex',why:'No two respond the same way.'},
+  {t:'Assembling flat-pack furniture',b:'ced',why:'Hard, but the instructions work.'},
+  {t:'Treating a client’s persistent low back pain with a biopsychosocial approach',b:'cex',why:'The layers interact and change.'},
+  {t:'Treating low back pain with a fixed biomedical protocol',b:'ced',why:'It treats the problem as if a recipe applies. That is its limit.'},
+  {t:'Servicing a car engine',b:'ced',why:'Expertise plus a manual.'},
+  {t:'Helping someone change a long-standing habit',b:'cex',why:'Motivation, context and setbacks all shift.'},
+  {t:'Setting a simple fracture',b:'ced',why:'A well-defined procedure.'},
+  {t:'Running a busy clinic day',b:'cex',why:'People, timing and surprises interact.'},
+  {t:'Managing a flare-up in week 4 of rehab',b:'cex',why:'It depends on what changed for this person.'}]});
+note('#note-q3',{id:'q3',q:'Your turn: three examples of a complicated problem.',ex:['Changing a tyre','Filing a tax return','Building a deck from plans','Taking a blood pressure reading']});
+note('#note-q4',{id:'q4',q:'Your turn: three examples of a complex problem.',ex:['Coaching a junior sports team','Returning to work after a long absence','Managing a household budget through a hard year','Supporting a client through persistent pain']});
+
+P.scenario('#sys-scn',{start:'w1',them:'What happens',you:'You decide',meters:[{id:'prog',label:'Progress',max:8,start:2},{id:'trust',label:'Trust',max:8,start:4}],
+  nodes:{
+  w1:{say:'Week 1. Greg says the first session felt fine.',opts:[
+    {t:'Progress the plan as written.',tag:'Follow the plan',tone:'good',fb:'Nothing changed, so the plan still fits.',d:{prog:1},to:'w2'},
+    {t:'Rewrite the whole program.',tag:'Adapt',tone:'ok',fb:'Adapting without a reason is just noise.',to:'w2'}]},
+  w2:{say:'Week 2. A deadline week. Greg slept 5 hours a night and his back is more sensitive.',opts:[
+    {t:'Stick to the planned load increase.',tag:'Follow the plan',tone:'bad',fb:'The recipe ignores what changed. He flares.',d:{prog:-1,trust:-1},to:'w3'},
+    {t:'Keep him moving at an easier dose this week, and talk about sleep and workload.',tag:'Adapt',tone:'good',fb:'Learn, try, adapt.',d:{prog:1,trust:1},to:'w3'}]},
+  w3:{say:'Week 3. Greg asks: “Just tell me the three exercises that fix a disc.”',opts:[
+    {t:'Give him three exercises and say they will fix it.',tag:'Recipe promise',tone:'bad',fb:'A recipe promise in a complex problem sets him up to feel he failed.',d:{trust:-1},to:'w4'},
+    {t:'Explain that you are managing this together, and ask what he most wants to get back to.',tag:'Manage, not solve',tone:'good',fb:'Think manage, not solve. He becomes active in the process.',d:{trust:2},to:'w4'}]},
+  w4:{say:'Week 4. He hurt after mowing the lawn and thinks he has re-injured the disc.',opts:[
+    {t:'Stop all exercise for two weeks.',tag:'Retreat',tone:'bad',fb:'Stopping tells him the flare meant harm, and two weeks off lowers his capacity.',d:{prog:-2},to:'w6'},
+    {t:'Reassure him, explain flare-ups, drop back one step and rebuild.',tag:'Adapt',tone:'good',fb:'A flare-up is protection turning up. It settles, and the plan flexes.',d:{prog:1,trust:1},to:'w6'},
+    {t:'Tell him to push through.',tag:'Follow the plan',tone:'bad',fb:'Pushing through ignores his symptoms and his worry.',d:{trust:-2},to:'w6'}]},
+  w6:{say:'Week 6. A good fortnight. He played basketball in the driveway with his kids.',opts:[
+    {t:'Keep the same plan.',tag:'Follow the plan',tone:'ok',fb:'Steady is fine. You also passed up a chance to build on something that matters to him.',to:'w8'},
+    {t:'Build on it. Add something that matters to him.',tag:'Adapt',tone:'good',fb:'Meaningful activity is a strong SIM.',d:{prog:2,trust:1},to:'w8'}]},
+  w8:{say:'Week 8. His wife is worried he is overdoing it.',opts:[
+    {t:'Tell Greg to ignore her.',tag:'Dismiss',tone:'bad',fb:'His family is part of his environment layer. Shutting them out leaves their fear in place.',d:{trust:-1},to:'end'},
+    {t:'Invite her to a session, or send information home.',tag:'Educate',tone:'good',fb:'Educate the people around him.',d:{prog:1,trust:2},to:'end'}]},
+  end:{end:true,endTitle:'Eight weeks done.',endText:'The plan was right once, in week 1. Every other week, something had changed. Replay it and follow the recipe every time to see what happens.'}},
+  onEnd:st=>{$('#sys-verdict').textContent=`You finished on Progress ${st.m.prog} of 8 and Trust ${st.m.trust} of 8. ${st.m.prog>=7&&st.m.trust>=7?'You treated Greg as a complex problem.':'Replay and look for the moments where something had changed for Greg.'}`;}});
+
+/* ================= ETHICS ================= */
+const PM=[{id:'nm',label:'Non-maleficence',max:3,start:1},{id:'be',label:'Beneficence',max:3,start:1},{id:'au',label:'Autonomy',max:3,start:1},{id:'ic',label:'Informed consent',max:3,start:1}];
+const ALL={nm:1,be:1,au:1,ic:1},END={end:true,endTitle:'One dilemma, three paths.',endText:'Replay it and see how the other replies load the pillars.'};
+P.scenario('#dil-0',{start:'a',them:'New client',meters:PM,nodes:{a:{say:'My last therapist cracked my back and it was fine for a week. Can you just do that? I don’t want exercises.',opts:[
+  {t:'“We don’t do that here. You need exercise.”',tag:'Strains autonomy and informed consent',tone:'bad',fb:'True to your beliefs, but it shuts the conversation down.',d:{au:-1,ic:-1},to:'end'},
+  {t:'“Sure, whatever you like.” Passive treatment only, with no discussion.',tag:'Supports autonomy. Strains beneficence and non-maleficence',tone:'ok',fb:'It respects the request, builds reliance, and leaves the unhelpful belief untouched.',d:{au:1,be:-1,nm:-1},to:'end'},
+  {t:'“It makes sense you’d want what gave relief. Can I share what we know about why that helps for a while, and what tends to last longer? Then you choose.”',tag:'Supports all four',tone:'good',fb:'Validate, inform, offer options, let them decide. This is an ethical way to treat a client who expects the biomedical model.',d:ALL,to:'end'}]},end:END}});
+P.scenario('#dil-1',{start:'a',them:'Greg',meters:PM,nodes:{a:{say:'Should I get another scan? A new MRI would show what’s actually wrong.',opts:[
+  {t:'“Yes, it can’t hurt.”',tag:'Strains non-maleficence and informed consent',tone:'bad',fb:'Scans can hurt: more alarming words, the same findings, more fear.',d:{nm:-1,ic:-1},to:'end'},
+  {t:'“No. Scans are useless.”',tag:'Strains informed consent and autonomy',tone:'bad',fb:'It shuts down his question and hides the times a scan is useful.',d:{ic:-1,au:-1},to:'end'},
+  {t:'“A scan is useful if we suspect something serious, and you have no signs of that. Changes like yours are common in people without pain, so a new scan rarely changes the plan. It is your call. What would you hope it shows?”',tag:'Supports all four',tone:'good',fb:'Honest information, no added threat, and the decision stays with him.',d:ALL,to:'end'}]},end:END}});
+P.scenario('#dil-2',{start:'a',them:'The situation',meters:PM,nodes:{a:{say:'Meg has come weekly for a year for heat and stretching. She feels good for a day afterwards. She has not started any self-management.',opts:[
+  {t:'Keep the routine going.',tag:'Strains beneficence and autonomy',tone:'bad',fb:'She feels good for a day and stays reliant on you. A year on, nothing has changed for her.',d:{be:-1,au:-1},to:'end'},
+  {t:'Stop the treatment and switch her to a gym program today.',tag:'Strains non-maleficence and autonomy',tone:'bad',fb:'A sudden switch ignores her choice and may feel threatening. She may not come back.',d:{nm:-1,au:-1},to:'end'},
+  {t:'Name what is working, ask what she would like to be able to do without you, and agree one small thing she can do herself this week.',tag:'Supports all four',tone:'good',fb:'It respects what she values and moves her towards doing more for herself.',d:ALL,to:'end'}]},end:END}});
+seg('#dil-seg','data-v',v=>{[0,1,2].forEach(i=>$('#dil-'+i).hidden=String(i)!==v);},'0');
+$('#pillars').innerHTML=[['Non-maleficence','Don’t cause unnecessary harm to the client.',['Reduce threats','Decrease fear avoidance','Be aware of and respect symptoms']],
+  ['Beneficence','Benefit the client and promote their welfare.',['Encourage curiosity','Work towards a goal','Improve capacity']],
+  ['Autonomy','Let the client decide for themselves.',['Motivational interviewing','Know someone’s “why”','Active versus passive treatment','Avoid building dependence']],
+  ['Informed consent','Give the client all the information they need to decide.',['Treatment options','Tissue healing and rehab timeline','What effect a treatment will have','Cost']]]
+  .map((p,i)=>`<details class="acc"${i===0?' open':''}><summary>${p[0]}</summary><div class="body"><p>${p[1]}</p><h4>In practice</h4><ul>${p[2].map(x=>`<li>${x}</li>`).join('')}</ul></div></details>`).join('');
+P.sorter('#eth-sort',{title:'Which pillar?',buckets:[{id:'nm',label:'Non-maleficence'},{id:'be',label:'Beneficence'},{id:'au',label:'Autonomy'},{id:'ic',label:'Informed consent'}],doneText:'Most good decisions lean on more than one pillar at once.',cards:[
+  {t:'Explaining roughly how long healing takes before starting',b:'ic',why:'They need the timeline to decide.'},
+  {t:'Telling a client their spine is “crumbling”',b:'nm',why:'A breach. Words can raise threat and do harm.'},
+  {t:'Asking “What matters most to you about getting better?”',b:'au',why:'Their “why” steers the plan.'},
+  {t:'Building strength so they can lift their grandchild',b:'be',why:'It improves capacity towards their goal.'},
+  {t:'Booking weekly passive treatment indefinitely because they like it',b:['au','nm'],why:'A breach. It builds dependence and can do harm over time.'},
+  {t:'Laying out three options with likely effects and costs',b:'ic',why:'Options, effects and cost are the core of consent.'},
+  {t:'Teaching a self-management strategy they can use at home',b:['au','be'],why:'It builds independence and it benefits them.'},
+  {t:'Stopping a session when new numbness appears',b:'nm',why:'Respecting symptoms avoids harm.'},
+  {t:'Encouraging them to test a feared movement safely',b:['be','nm'],why:'It builds capacity while reducing threat and fear avoidance.'},
+  {t:'Accepting their choice not to start exercise yet',b:'au',why:'The decision is theirs.'}]});
+note('#note-q5',{id:'q5',q:'Your turn: examples of ethical care with a biomedical approach.',ex:['Prompt surgical referral for a fracture','Clear information about a diagnosis','Respecting healing times']});
+note('#note-q6',{id:'q6',q:'Your turn: examples of ethical care with a biopsychosocial approach.',ex:['Exploring beliefs','Shared goals','Teaching self-management','Involving family or an employer, with permission']});
+note('#note-q7',{id:'q7',q:'Your turn: how could practising with a biomedical approach be ethically problematic?',ex:['Threat-raising language (non-maleficence)','Passive care that builds dependence (autonomy)','Chasing a structural “fix” that delays helpful care (beneficence)','Not explaining that findings are common without pain (informed consent)']});
+
+/* ================= MEET GREG ================= */
+const A='noc',B='bel',S='str',E='env';
+const GP=[
+  {t:'a disc bulge at L3 and L4',k:1,l:[A],why:'A tissue finding. It sits at the centre of the onion.'},
+  {t:'“a crumbling spine with flattened discs and bone rubbing on bone”',k:1,l:[B],why:'His picture of his back. A strong belief that keeps protection high.'},
+  {t:'he brought the MRI in to show you',k:1,l:[B],why:'The scan has become the story. It tells you how much weight he gives the image.'},
+  {t:'1 to 2 hours of overtime to meet deadlines',k:1,l:[S],why:'Workload and pressure turn protection up.'},
+  {t:'works from home three days a week',k:0,l:[E],why:'It could go either way. Home may mean more flexibility to move, or long hours alone at a desk. Ask him.'},
+  {t:'would love to be more active with them and be a healthy role model',k:-1,l:[E,B],why:'His “why”. A reason to move that matters to him.'},
+  {t:'stopped coaching his daughter’s basketball team',k:1,l:[E],why:'A valued role lost. Less movement, less connection.'},
+  {t:'Lifting and carrying any weight',k:1,l:[A,B],why:'“Any weight” suggests a sensitive system and a belief that lifting is dangerous.'},
+  {t:'eased by alternating walking and sitting',k:-1,l:[A,E],why:'Movement and variety calm his back. That is useful evidence for him.'},
+  {t:'walks the dog 20 minutes, 4 to 5 days a week',k:-1,l:[E,S,A],why:'A regular, safe activity he already does.'},
+  {t:'lifted weights for 15 years and played basketball through school and university',k:-1,l:[B,E],why:'A history of capacity. He knows what being strong feels like.'}];
+const GTXT=['Greg is 45 and has had low back pain for 5 years. His MRI shows ','. He describes his back as ',', and ','. He is a graphic designer who often works ',', and he ','. He lives with his wife and three kids, and he ','. He ',' when the pain started. ',' aggravates his back. It is ','. He ',', and he ','.'];
+let gDone=GP.map(()=>null),gSel=-1,gKind=0,gFb='';
+function gregNets(){const n=[0,0,0,0];gDone.forEach(d=>{if(d)n[LAYERS.findIndex(l=>l[0]===d.l)]+=d.k;});return n;}
+function drawGreg(){const cnt=gDone.filter(Boolean).length;
+  $('#greg-story').innerHTML=GTXT.map((x,i)=>esc(x)+(GP[i]?`<span role="button" class="tap${gSel===i?' sel':''}${gDone[i]?' done '+(gDone[i].k>0?'dim':'sim'):''}" data-i="${i}" ${gDone[i]?`aria-disabled="true" aria-label="${esc(GP[i].t)}: placed in ${LNAME[gDone[i].l]}"`:'tabindex="0"'}>${esc(GP[i].t)}</span>`:'')).join('');
+  $('#greg-count').textContent=`${cnt} of ${GP.length} placed`;
+  const nn=gregNets(),sc=clamp(nn.reduce((a,b)=>a+b,0),0,10);
+  onionCard('#on-find',{name:'Greg',sub:'built from his story',nets:nn,score:sc,desc:cnt?null:'Nothing placed yet.',placed:gDone.map((d,i)=>d?{t:LNAME[d.l]+': '+GP[i].t.replace(/[“”]/g,'').slice(0,34)+(GP[i].t.length>36?'…':''),dim:d.k>0}:null).filter(Boolean)});
+  const pk=$('#greg-pick');
+  if(cnt===GP.length){pk.innerHTML=`<div class="fbk good"><strong>All eleven placed.</strong> One disc bulge at the centre, and ten other things around it. Several already turn protection down. Those SIMs are in his story, waiting to be built on.</div>`;$('#greg-start').hidden=false;}
+  else if(gSel<0){pk.innerHTML=`<p class="muted">${gFb||'Tap a highlighted phrase in Greg’s story to begin.'}</p>`;}
+  else{pk.innerHTML=`<p class="eyebrow">You picked</p><p class="kit-q">${esc(GP[gSel].t)}</p>
+    <p class="lab">1. Does it turn protection up or down?</p><div class="two"><button type="button" class="opt${gKind===1?' ok':''}" data-kind="1">Up (a DIM)</button><button type="button" class="opt${gKind===-1?' ok':''}" data-kind="-1">Down (a SIM)</button></div>
+    <p class="lab">2. Which layer?</p><div class="pick">${LAYERS.map(l=>`<button type="button" class="opt" data-layer="${l[0]}">${l[1]}</button>`).join('')}</div>
+    ${gFb?`<div class="fbk bad">${gFb}</div>`:''}<div class="row"><button type="button" class="btn sm" data-show>Show me this one</button></div>`;}
+}
+function gPlace(i,k,l){gDone[i]={k:k||1,l};gFb=`<strong>Placed in ${LNAME[l]}.</strong> ${esc(GP[i].why)}`;gSel=-1;gKind=0;drawGreg();}
+$('#greg-story').addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.closest('.tap')){ev.preventDefault();ev.target.click();}});
+$('#greg-story').addEventListener('click',ev=>{const b=ev.target.closest('.tap');if(!b||b.classList.contains('done'))return;gSel=+b.dataset.i;gKind=0;gFb='';drawGreg();$('#greg-pick').scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'});});
+$('#greg-pick').addEventListener('click',ev=>{if(gSel<0)return;const g=GP[gSel];
+  if(ev.target.closest('[data-show]'))return gPlace(gSel,g.k||1,g.l[0]);
+  const kb=ev.target.closest('[data-kind]');if(kb){gKind=+kb.dataset.kind;gFb='';return drawGreg();}
+  const lb=ev.target.closest('[data-layer]');if(!lb)return;
+  if(!gKind){gFb='Choose up or down first.';return drawGreg();}
+  const kOk=g.k===0||g.k===gKind,lOk=g.l.includes(lb.dataset.layer);
+  if(kOk&&lOk)return gPlace(gSel,gKind,lb.dataset.layer);
+  gFb=kOk?'<strong>Right direction.</strong> Try another layer. Where does this come from: the tissue, what he thinks, the pressure on him, or the world around him?':lOk?'<strong>The layer fits.</strong> Think again about whether it turns his protection up or down.':'<strong>Have another go.</strong> Ask whether this would make his system feel more threatened or safer, then where it comes from.';drawGreg();});
+$('#greg-reset').addEventListener('click',()=>{gDone=GP.map(()=>null);gSel=-1;gKind=0;gFb='';$('#greg-start').hidden=true;drawGreg();});
+drawGreg();
+P.predict('#greg-start',{label:'Decide',q:'Where would you start with Greg?',opts:['Explain the MRI findings in detail','Find out what he most wants to do with his kids, and what worries him about his back','Give him a core stability program'],answer:1,yes:'Yes.',no:'There is a better first step.',
+  why:'His “why” and his worries tell you which layers to manage first. More detail about the scan tends to feed the “crumbling spine” story, and a program with no shared understanding is a recipe for a complex problem.'});
+
+/* ================= CLINIC + CHECK ================= */
+P.commit('#commit',{actions:['With one client this fortnight, ask “What do you think is going on?” before explaining anything.','Sketch an onion for one client after their session (no names).','Catch one “fix” word in your own explanations and swap it for “manage”, “build” or “calm”.','Offer one client two options and let them choose.'],
+  mentorQ:'Tell your mentor about a client you treated as a complicated problem who turned out to be complex. What would you do differently?'});
+P.painLink('#clinic-pain',{hash:'compare',label:'Same body, different pain.',why:'Have this open in your next session with a client who keeps coming back to their scan.'});
+P.quiz('#quiz',[
+  ['In the biopsychosocial model, pain is best described as…',['a measure of tissue damage','a protective response influenced by tissues, the nervous system and context','a psychological problem','a sign of weakness'],1,'Pain is protection, and many layers feed it.'],
+  ['Two people have the same scan findings and different pain. The onion model explains this by…',['one scan being wrong','different pain tolerance','different layers around the same nociception','one person exaggerating'],2,'Beliefs, stress and environment differ.'],
+  ['Which is a complex problem?',['Replacing a watch battery','Following a recipe','Managing a client’s persistent pain','Assembling a bike'],2,'There are too many interacting, changing variables for a recipe.'],
+  ['When solving a complex problem you should…',['find the right protocol and stick to it','learn, try and adapt, and make the client active in the process','wait for more scans','treat only the tissue'],1,'Think manage, not solve.'],
+  ['Explaining treatment options, likely effects, timelines and costs supports which pillar?',['Beneficence','Non-maleficence','Informed consent','None of them'],2,'The client needs the information to decide.'],
+  ['A client wants only passive treatment. The most ethical response is to…',['refuse','agree without discussion','validate, share what is known, offer options and let them choose','refer them elsewhere'],2,'It respects autonomy and informed consent while still offering benefit.'],
+  ['Telling a client their spine is “crumbling” mainly risks breaching…',['autonomy','non-maleficence','informed consent','none of them: it is honest'],1,'Threatening words can raise protection and fear avoidance.']],{pass:6/7});
+
+window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(drawLens,150);});
+P.app({id:'m1-s1',views:[['start','Start'],['models','Two models'],['onion','The onion'],['systems','Complicated or complex'],['ethics','Ethical care'],['greg','Meet Greg'],['clinic','Take it to clinic'],['check','Check yourself']]});
+})();
+</script>
+</body>
+</html>
