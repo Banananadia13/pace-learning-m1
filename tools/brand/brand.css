@@ -1,0 +1,60 @@
+/* ===== Pace Health brand layer (Digital Guidelines 2025) =====
+   Palette: Navy #0C144F, Light Blue #DAF1FF (primary); Light Grey #F5F5F5, Charcoal #343434, Ecru #FBF8F1 (neutrals);
+   Peach #FF7E50, Light Peach #FFE7D7 (secondary); Forest Green #003A1D, Light Green #E7FFA3, Bright Blue #483FEC (tertiary).
+   Type: Satoshi Bold / Medium, letter spacing -2% to +3%. Satoshi © Indian Type Foundry, Fontshare licence.
+   Functional deviations (not brand colours): a red for "stop / refer" safety states, and darker ink tints of peach
+   and bright blue where text must meet 4.5:1 contrast. */
+@font-face{font-family:"Satoshi";src:url(data:font/woff2;base64,@@FONT@@) format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+:root{
+  --bg:#FBF8F1; --surface:#FFFFFF; --surface-2:#F5F5F5; --line:#E5E0D5;
+  --fg:#343434; --muted:#5C5A63; --head:#0C144F;
+  --navy:#0C144F; --on-navy:#FFFFFF;
+  --teal:#003A1D; --teal-ink:#003A1D; --teal-soft:#E7FFA3;
+  --orange:#FF7E50; --orange-ink:#9A3A12; --orange-soft:#FFE7D7;
+  --rose:#B3302A; --rose-soft:#FCE3E1; --lav-soft:#DAF1FF; --on-accent:#FFFFFF;
+  --ok:#003A1D; --warn:#A8401A; --bad:#B3302A; --on-rose:#FFFFFF;
+  --link:#483FEC; --focus:#483FEC; --primary:#0C144F; --on-primary:#FFFFFF; --lblue:#DAF1FF; --lgreen:#E7FFA3; --bblue:#483FEC;
+  --f-display:"Satoshi", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-body:"Satoshi", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-mono:"Satoshi", "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#060A26; --surface:#10173F; --surface-2:#182052; --line:#2B3470;
+  --fg:#EEF0F7; --muted:#AEB3D1; --head:#DAF1FF;
+  --navy:#0C144F; --on-navy:#FFFFFF;
+  --teal:#E7FFA3; --teal-ink:#E7FFA3; --teal-soft:#1D3A22;
+  --orange:#FF7E50; --orange-ink:#FFB494; --orange-soft:#3D2318;
+  --rose:#FF8A80; --rose-soft:#3D1D22; --lav-soft:#17205A; --on-accent:#003A1D;
+  --ok:#E7FFA3; --warn:#FFB494; --bad:#FF8A80; --on-rose:#2A0805;
+  --link:#A9A4FF; --focus:#A9A4FF; --primary:#DAF1FF; --on-primary:#0C144F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#060A26; --surface:#10173F; --surface-2:#182052; --line:#2B3470;
+  --fg:#EEF0F7; --muted:#AEB3D1; --head:#DAF1FF;
+  --navy:#0C144F; --on-navy:#FFFFFF;
+  --teal:#E7FFA3; --teal-ink:#E7FFA3; --teal-soft:#1D3A22;
+  --orange:#FF7E50; --orange-ink:#FFB494; --orange-soft:#3D2318;
+  --rose:#FF8A80; --rose-soft:#3D1D22; --lav-soft:#17205A; --on-accent:#003A1D;
+  --ok:#E7FFA3; --warn:#FFB494; --bad:#FF8A80; --on-rose:#2A0805;
+  --link:#A9A4FF; --focus:#A9A4FF; --primary:#DAF1FF; --on-primary:#0C144F; color-scheme:dark }
+body{font-weight:500;font-family:var(--f-body)}
+h1,h2,h3,h4,.brand strong{font-weight:700;letter-spacing:-.02em}
+strong,b,th,legend{font-weight:700}
+.eyebrow{font-family:var(--f-body);font-weight:700;letter-spacing:.03em}
+a{color:var(--link)}
+:focus-visible{outline-color:var(--focus)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{filter:none;opacity:.92}
+input[type=range],input[type=radio],input[type=checkbox]{accent-color:var(--primary)}
+.top .nav a[aria-current="page"]{background:#DAF1FF;color:#0C144F;box-shadow:none;opacity:1}
+.top .nav a.seen .dot{background:#E7FFA3}
+.top .nav a[aria-current="page"] .dot,.top .nav a[aria-current="page"].seen .dot{background:#0C144F}
+.ph-logo{display:inline-flex;align-items:center;flex:none;padding-right:16px;margin-right:2px;border-right:1px solid rgba(255,255,255,.28);min-height:34px}
+.ph-logo svg{height:18px;width:auto;display:block}
+@media (max-width:760px){.ph-logo svg{height:15px}.ph-logo{padding-right:0;border-right:0}}
+.tag.moderate,.callout.orange strong{color:var(--orange-ink)}
+.pill.ok,.tag.strong,.question strong,.myth .hint,.hero .tagline{color:var(--teal-ink)}
+.pill.warn{color:var(--orange-ink)}
+.seg.teal button[aria-pressed="true"]{color:var(--on-accent)}
+.step.on .n{color:var(--on-rose)}
+.step.on-v .n{color:#0C144F}
+.stars .off{color:var(--muted)}

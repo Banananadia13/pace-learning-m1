@@ -30,6 +30,12 @@ All clients in the workshops are fictional. Please do not type real client detai
 
 The Understanding Pain app is linked from Sessions 2 and 5 and lives at its own address. It is not part of this repository.
 
+## Brand
+
+Styled to the Pace Health Digital Guidelines 2025: Navy, Light Blue, Ecru and the supporting palette; Satoshi Bold and Medium; the Pace Health wordmark in the header; the brand's gestural figures on the welcome page. Satoshi is © Indian Type Foundry (Fontshare licence) and is embedded in each page. `tools/brand/` holds the brand layer and the script that applies it.
+
+Two functional exceptions to the palette, for safety and accessibility: a red for "stop / refer" states, and darker ink tints of peach and bright blue wherever text must meet 4.5:1 contrast.
+
 ## Notes for the build
 
 - Static files only: no build step, no server, no tracking. Fonts load from Google Fonts.
